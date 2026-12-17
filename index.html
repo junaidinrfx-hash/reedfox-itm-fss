@@ -449,12 +449,14 @@ const SES_KEY='itm-session',DIRTY_KEY='itm-dirty',SINCE_KEY='itm-since';
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+async function gasCall(fn,args){const j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error('Server tidak merespons. '+(e&&e.message||'')))).a2Rpc({fn,args}));
+  if(!j||!j.ok){const e=new Error(String(j&&j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j&&j.err||'');throw e}return j.res}
 async function api(fn,args){
-  if(GAS){const j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error('Server tidak merespons. '+(e&&e.message||''))))
-.a2Rpc({fn,args}));if(!j||!j.ok){const e=new Error(String(j&&j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j&&j.err||'');throw e}return j.res}
-  if(!API)throw new Error('Alamat server belum diatur.');
-  const r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'});
-  if(!r.ok)throw new Error('Server tidak merespons ('+r.status+').');
+  if(!API){if(GAS)return gasCall(fn,args);throw new Error('Alamat server belum diatur.')}
+  let r;
+  try{r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'})}
+  catch(x){if(GAS)return gasCall(fn,args);throw new Error('Tidak ada koneksi ke server.')}
+  if(!r.ok){if(GAS)return gasCall(fn,args);throw new Error('Server tidak merespons ('+r.status+').')}
   const j=await r.json();
   if(!j.ok){const e=new Error(String(j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j.err||'');throw e}
   return j.res;
