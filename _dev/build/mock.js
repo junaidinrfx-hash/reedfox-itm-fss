@@ -1,0 +1,21 @@
+// Server tiruan: meniru App2.gs (login, pull, push, photo, photoGet) + menyajikan out/
+const http=require('http'),fs=require('fs'),path=require('path');
+const OUT=process.argv[2]||'/home/user/web/outtest';const PORT=+process.argv[3]||8099;
+const st={ix:{},docs:{},photos:{},people:[],fail:0,calls:[]};
+const tok=r=>'tok-'+r;
+function auth(t,need){const r=String(t||'').replace('tok-','');if(!['admin','teknisi'].includes(r))throw new Error('AUTH: sesi tidak valid, silakan masuk lagi.');if(need==='admin'&&r!=='admin')throw new Error('Hanya Admin');return r}
+const API={
+ login(pin){if(pin==='8888')return{token:tok('admin'),role:'admin',exp:Date.now()+864e5};if(pin==='0000')return{token:tok('teknisi'),role:'teknisi',exp:Date.now()+864e5};throw new Error('PIN salah. Periksa lagi PIN dari Admin.')},
+ pull(t,since){const role=auth(t);const docs=Object.keys(st.ix).filter(id=>!st.ix[id].del&&st.ix[id].upd>(+since||0)).map(id=>JSON.parse(st.docs[id]));return{role,at:Date.now(),docs,ids:Object.keys(st.ix).filter(id=>!st.ix[id].del),people:st.people}},
+ push(t,doc,base){const role=auth(t);let e=st.ix[doc.id];if(!e){if(role!=='admin')throw new Error('Visit ini belum dibuat Admin di server.');e=st.ix[doc.id]={rev:0}}
+  e.rev++;e.upd=Date.now();doc._rev=e.rev;doc._upd=e.upd;st.docs[doc.id]=JSON.stringify(doc);return{rev:e.rev,upd:e.upd}},
+ photo(t,vid,meta,data){auth(t);if(!st.ix[vid])throw new Error('Visit belum tersimpan di server.');const id='F'+Object.keys(st.photos).length;st.photos[id]={data,meta,vid};return{id}},
+ photoGet(t,ids){auth(t);const o={};ids.forEach(i=>o[i]=st.photos[i]?st.photos[i].data:'');return o},
+};
+http.createServer((q,r)=>{
+ if(q.url.startsWith('/__state')){r.end(JSON.stringify({ix:st.ix,docs:Object.fromEntries(Object.entries(st.docs).map(([k,v])=>[k,JSON.parse(v)])),photos:Object.fromEntries(Object.entries(st.photos).map(([k,v])=>[k,{meta:v.meta,vid:v.vid,len:v.data.length}])),calls:st.calls}));return}
+ if(q.method==='POST'&&q.url.startsWith('/api')){let b='';q.on('data',d=>b+=d);q.on('end',()=>{let out;try{const j=JSON.parse(b);st.calls.push(j.fn);out={ok:true,res:API[j.fn](...(j.args||[]))}}catch(e){out={ok:false,err:e.message}}
+   r.setHeader('Access-Control-Allow-Origin','*');r.setHeader('Content-Type','application/json');r.end(JSON.stringify(out))});return}
+ let f=path.join(OUT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
+ fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':'application/octet-stream');r.end(d)})
+}).listen(PORT,()=>console.log('mock on',PORT));
