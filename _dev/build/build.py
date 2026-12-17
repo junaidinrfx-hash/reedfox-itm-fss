@@ -52,7 +52,8 @@ R("title=\"${on?'Online · data tersimpan di perangkat':'Offline · data tersimp
 # 9. login: tanda sedang memeriksa
 R('<div class="lg3f">Lupa PIN?', '${S.busy?\'<div class="lgbusy">Memeriksa PIN…</div>\':\'\'}<div class="lg3f">Lupa PIN?')
 # 10. kepala dokumen: manifest, ikon, service worker
-R('<title>Prototipe PM Report System</title>', '<title>ReedFOX ITM FSS</title>');R('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2143"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ReedFOX ITM"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script src="config.js"></script>\n<title>')
+R('<title>Prototipe PM Report System</title>', '<title>ReedFOX ITM FSS</title>');R('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2143"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ReedFOX ITM"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script>window.ITM_CONFIG={api:%s};</script>\n<title>')
+s = s.replace('window.ITM_CONFIG={api:%s};', 'window.ITM_CONFIG={api:'+json.dumps(API)+'};', 1)
 sync = open('/home/user/web/src/sync.js', encoding='utf-8').read()
 R("<script>\n{\nconst FM=", "<script>\n{\n" + sync + "\nconst FM=")
 boot = "render();\nwindow.__itm={get S(){return S},get DB(){return DB},SYNC,AUTH,PH};\n(()=>{if(AUTH.token()){const s=AUTH.ses();S.role=ROLEMAP[s.role];go(S.role==='admin'?'ahome':'home');SYNC.start()}})();\nif('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');\n}\n\nconst DEMOK="
@@ -70,11 +71,11 @@ open(os.path.join(OUT, 'manifest.webmanifest'), 'w').write(json.dumps({
     "background_color": "#FFFFFF", "theme_color": "#1C2143", "orientation": "any",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, indent=1))
-open(os.path.join(OUT, 'sw.js'), 'w').write("""const C='itm-%s',F=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+open(os.path.join(OUT, 'sw.js'), 'w').write("""const C='itm-%s',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
+e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
 """ % ver)
 for n in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']:
     shutil.copy('/home/user/web/icons/' + n, os.path.join(OUT, n))
