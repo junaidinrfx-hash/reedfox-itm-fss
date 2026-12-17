@@ -40,7 +40,7 @@ RX(r"(DB\.visits\.unshift\(\{id,client:p\.client.*?\)\}\);)\nsave\(\);", r"\1\nS
 R("app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();", "app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();PH.hydrate().then(()=>fitDocs());SYNC.paint();")
 # 7. tanpa panel demo & foto demo
 R("demoBox.checked=localStorage.getItem(DEMOK)!=='0';", "demoBox.checked=false;")
-k = s.find('</style>'); s = s[:k] + '#sidet,#side{display:none!important}\n.g4{font-size:11px;color:#B8BDD6;margin-top:2px}.g4.on{color:#8FD3B0}\n.lgbusy{font-size:12px;color:var(--muted);margin-top:8px}\n' + s[k:]
+k = s.find('</style>'); s = s[:k] + '#sidet,#side{display:none!important}\n#wrap{padding:0!important}#app,#app.wide{width:100%!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important}\n#app:not(.wide) main.hb,#app:not(.wide) header.apb{padding-left:max(16px,calc((100% - 1120px)/2))!important;padding-right:max(16px,calc((100% - 1120px)/2))!important}\n#app.wide main,#app.wide>header{padding-left:max(16px,calc((100% - 1280px)/2));padding-right:max(16px,calc((100% - 1280px)/2))}\n.g4{font-size:11px;color:#B8BDD6;margin-top:2px}.g4.on{color:#8FD3B0}\n.lgbusy{font-size:12px;color:var(--muted);margin-top:8px}\n' + s[k:]
 # 8. nama & status di header teknisi
 R("return apbar('Budiman','Tim Teknisi','B')", "const _ld=(act[0]&&act[0].lead)||'';return apbar(_ld?_ld.split(' ')[0]:'Tim Teknisi','Tim Teknisi',(_ld||'T').charAt(0))")
 R("<div class=\"g3\">${fdateL()} · ${role}</div></div></header>`}", "<div class=\"g3\">${fdateL()} · ${role}</div><div class=\"g4\" data-sync></div></div></header>`}")
