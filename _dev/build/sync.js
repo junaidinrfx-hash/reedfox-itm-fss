@@ -4,7 +4,10 @@ const ROLEMAP={teknisi:'tek',admin:'admin'};
 const SES_KEY='itm-session',DIRTY_KEY='itm-dirty',SINCE_KEY='itm-since';
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 async function api(fn,args){
+  if(GAS){const j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error('Server tidak merespons. '+(e&&e.message||''))))
+.a2Rpc({fn,args}));if(!j||!j.ok){const e=new Error(String(j&&j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j&&j.err||'');throw e}return j.res}
   if(!API)throw new Error('Alamat server belum diatur.');
   const r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'});
   if(!r.ok)throw new Error('Server tidak merespons ('+r.status+').');
@@ -39,7 +42,7 @@ const AUTH={
   async login(pin){
     S.pin='';S.busy=true;render();
     const h=await sha('itm|'+pin);let role=null,err=null;
-    if(navigator.onLine&&API){try{const r=await api('login',[pin]);role=ROLEMAP[r.role]||null;const old=this.ses()||{};const hs=Object.assign({},old.hs||{});hs[r.role]=h;ls.set(SES_KEY,{token:r.token,role:r.role,exp:r.exp,hs})}catch(e){err=e}}
+    if(navigator.onLine&&(API||GAS)){try{const r=await api('login',[pin]);role=ROLEMAP[r.role]||null;const old=this.ses()||{};const hs=Object.assign({},old.hs||{});hs[r.role]=h;ls.set(SES_KEY,{token:r.token,role:r.role,exp:r.exp,hs})}catch(e){err=e}}
     if(!role&&(!err||/Failed to fetch|NetworkError|Load failed|merespons/.test(err.message))){const s=this.ses();if(s&&s.exp>Date.now()&&s.hs&&s.hs[s.role]===h)role=ROLEMAP[s.role]}
     S.busy=false;
     if(!role){render();return toast(err&&!/Failed to fetch|NetworkError|Load failed/.test(err.message)?err.message:'PIN salah atau belum pernah masuk saat online.')}

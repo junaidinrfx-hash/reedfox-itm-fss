@@ -56,7 +56,7 @@ R('<title>Prototipe PM Report System</title>', '<title>ReedFOX ITM FSS</title>')
 s = s.replace('window.ITM_CONFIG={api:%s};', 'window.ITM_CONFIG={api:'+json.dumps(API)+'};', 1)
 sync = open('/home/user/web/src/sync.js', encoding='utf-8').read()
 R("<script>\n{\nconst FM=", "<script>\n{\n" + sync + "\nconst FM=")
-boot = "render();\nwindow.__itm={get S(){return S},get DB(){return DB},SYNC,AUTH,PH};\n(()=>{if(AUTH.token()){const s=AUTH.ses();S.role=ROLEMAP[s.role];go(S.role==='admin'?'ahome':'home');SYNC.start()}})();\nif('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');\n}\n\nconst DEMOK="
+boot = "render();\nwindow.__itm={get S(){return S},get DB(){return DB},SYNC,AUTH,PH};\n(()=>{if(AUTH.token()){const s=AUTH.ses();S.role=ROLEMAP[s.role];go(S.role==='admin'?'ahome':'home');SYNC.start()}})();\nif('serviceWorker' in navigator&&/github\\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});\n}\n\nconst DEMOK="
 R("render();\n}\n\nconst DEMOK=", boot)
 # sisa kata demo yang terlihat
 for bad in ['Demo: ', 'PIN demo']:

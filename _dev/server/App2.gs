@@ -8,6 +8,23 @@
  */
 var A2 = { folder: 'ReedFOX ITM FSS', index: 'index.json', people: 'people.json' };
 
+/** Halaman aplikasi: .../exec?app=itm (dipanggil dari doGet di Kode.gs). Tampilan ada di file ITM.html. */
+function a2Page_() {
+  return HtmlService.createHtmlOutputFromFile('ITM')
+    .setTitle('ReedFOX ITM FSS')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover')
+    .addMetaTag('mobile-web-app-capable', 'yes')
+    .addMetaTag('apple-mobile-web-app-capable', 'yes');
+}
+/** Dipanggil lewat google.script.run dari halaman aplikasi. */
+function a2Rpc(req) {
+  try {
+    var fn = A2_API[req && req.fn];
+    if (!fn) throw new Error('Fungsi tidak dikenal.');
+    return { ok: true, res: fn.apply(null, req.args || []) };
+  } catch (err) { return { ok: false, err: String(err && err.message || err) }; }
+}
+
 function doPost(e) {
   var out;
   try {
@@ -84,8 +101,24 @@ function a2Push_(token, doc, baseRev) {
     DriveApp.getFileById(e.file).setContent(JSON.stringify(doc));
     e.rev = doc._rev; e.upd = doc._upd;
     a2WriteIndex_(ix);
+    try { a2SheetRow_(doc, e); } catch (x) { }
     return { rev: doc._rev, upd: doc._upd, conflict: conflict };
   } finally { l.releaseLock(); }
+}
+
+var A2_HEAD = ['ID', 'Klien', 'Site', 'Visit', 'Tanggal Mulai', 'Tanggal Selesai', 'Status', 'Lead Technician', 'Area', 'Diperbarui', 'Oleh', 'Rev', 'Folder'];
+function a2SheetRow_(doc, e) {
+  var ss = SpreadsheetApp.openById(ensure_().getProperty('DB_ID')), sh = ss.getSheetByName('ITM Visit');
+  if (!sh) { sh = ss.insertSheet('ITM Visit'); sh.getRange(1, 1, 1, A2_HEAD.length).setValues([A2_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  var st = { progress: 'In Progress', submitted: 'Submitted', issued: 'Report Issued' }[doc.status] || (doc.status || '');
+  if (e.del) st = 'Dihapus';
+  var line = [doc.id, doc.client || '', doc.site || '', 'Visit ' + (doc.no || 1) + ' dari ' + (doc.of || 1), doc.start || '', doc.finish || '', st, doc.lead || '',
+    (doc.areas || []).map(function (a) { return a.name; }).join(', '), Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), doc._by || '', String(doc._rev || ''), 'https://drive.google.com/drive/folders/' + e.folder]
+    .map(function (x) { return String(x); });
+  var ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues() : [], row = 0;
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(doc.id)) { row = i + 2; break; }
+  if (e.del) { if (row) sh.getRange(row, 7).setValue('Dihapus'); return; }
+  if (row) sh.getRange(row, 1, 1, line.length).setValues([line]); else sh.appendRow(line);
 }
 
 function a2Photo_(token, visitId, meta, dataUrl) {
@@ -109,6 +142,7 @@ function a2Remove_(token, id) {
     try { DriveApp.getFolderById(e.folder).setTrashed(true); } catch (x) { }
     e.del = true; e.upd = Date.now();
     a2WriteIndex_(ix);
+    try { a2SheetRow_({ id: id, status: '' }, e); } catch (x) { }
     return { ok: true };
   } finally { l.releaseLock(); }
 }
