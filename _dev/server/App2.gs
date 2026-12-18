@@ -12,6 +12,7 @@ var A2 = { folder: 'ReedFOX ITM FSS', index: 'index.json', people: 'people.json'
 function a2Page_() {
   return HtmlService.createHtmlOutputFromFile('ITM')
     .setTitle('ReedFOX ITM FSS')
+    .setFaviconUrl('https://raw.githubusercontent.com/junaidinrfx-hash/reedfox-itm-fss/main/favicon.png')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover')
     .addMetaTag('mobile-web-app-capable', 'yes')
     .addMetaTag('apple-mobile-web-app-capable', 'yes');
