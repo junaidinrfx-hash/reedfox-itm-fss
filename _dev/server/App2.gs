@@ -226,6 +226,13 @@ function a2AiOne_(key, it) {
   throw new Error(last || 'Model AI tidak tersedia.');
 }
 
+/** Daftar model Gemini yang tersedia untuk kunci ini. */
+function a2AiModels() {
+  var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  var j = JSON.parse(UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true }).getContentText());
+  Logger.log((j.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0; }).map(function (m) { return m.name.replace('models/', ''); }).join(', '));
+}
+
 /** Uji kecepatan tiap model (jalankan dari editor). */
 function a2AiBench() {
   var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
