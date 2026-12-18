@@ -198,7 +198,7 @@ function a2AiOne_(key, it) {
     } catch (x) { }
   });
   var mk = function (m) {
-    var gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 400 };
+    var gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1024 };
     if (/2\.5/.test(m)) gc.thinkingConfig = { thinkingBudget: 0 };
     return JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc });
   };
@@ -217,12 +217,26 @@ function a2AiOne_(key, it) {
     if (code !== 200) throw new Error('Gemini ' + code + ': ' + txt.slice(0, 200));
     var j = JSON.parse(txt), out = '';
     try { out = j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''); } catch (x) { }
-    var m = out.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error('Jawaban AI tidak terbaca.');
-    var o = JSON.parse(m[0]), pr = /tinggi/i.test(o.pr) ? 'Tinggi' : /rendah/i.test(o.pr) ? 'Rendah' : 'Sedang';
+    var m = out.match(/\{[\s\S]*\}/), o = null;
+    try { o = m && JSON.parse(m[0]); } catch (x) { }
+    if (!o) { last = 'Jawaban AI tidak terbaca (' + models[i] + ' ' + ((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || '-') + ').'; continue; }
+    var pr = /tinggi/i.test(o.pr) ? 'Tinggi' : /rendah/i.test(o.pr) ? 'Rendah' : 'Sedang';
     return { id: it.id, note: String(o.note || '').trim(), rec: String(o.rec || '').trim(), pr: pr };
   }
   throw new Error(last || 'Model AI tidak tersedia.');
+}
+
+/** Uji kecepatan tiap model (jalankan dari editor). */
+function a2AiBench() {
+  var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  var it = { id: 't', area: 'Ruang Server', title: 'Kondisi Awal Panel', note: 'panel fault batt int res high, lampu common fault sama abort nyala' };
+  A2_AI_MODELS.forEach(function (md) {
+    var t = Date.now(), gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1024 };
+    if (/2\.5/.test(md)) gc.thinkingConfig = { thinkingBudget: 0 };
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + md + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: A2_AI_PROMPT + '\n\nItem: ' + it.title + '\nCatatan teknisi: ' + it.note }] }], generationConfig: gc }) });
+    Logger.log(md + ' ' + r.getResponseCode() + ' ' + (Date.now() - t) + 'ms ' + r.getContentText().slice(0, 300).replace(/\s+/g, ' '));
+  });
 }
 
 /** Jalankan sekali dari editor untuk mengetes kunci API. */
