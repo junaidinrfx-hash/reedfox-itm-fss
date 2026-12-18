@@ -162,7 +162,7 @@ function a2People_(token, list) {
  * Hasil: [{id, note, rec, pr}] — note = catatan teknisi yang dirapikan, rec = rekomendasi, pr = Tinggi/Sedang/Rendah.
  * Kunci API Gemini disimpan Bos di Project Settings > Script Properties dengan nama GEMINI_API_KEY.
  */
-var A2_AI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+var A2_AI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.0-flash'];
 var A2_AI_PROMPT = [
   'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inergen) di PT ReedFOX.',
   'Tim teknisi menemukan item Fail saat Inspection, Testing & Maintenance. Untuk item di bawah:',
@@ -197,17 +197,21 @@ function a2AiOne_(key, it) {
       parts.push({ inline_data: { mime_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } });
     } catch (x) { }
   });
-  var body = { contents: [{ role: 'user', parts: parts }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } };
+  var mk = function (m) {
+    var gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 400 };
+    if (/2\.5/.test(m)) gc.thinkingConfig = { thinkingBudget: 0 };
+    return JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc });
+  };
   var models = (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || '').split(',').filter(String).concat(A2_AI_MODELS), last = '';
   for (var i = 0; i < models.length; i++) {
     var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body)
+      headers: { 'x-goog-api-key': key }, payload: mk(models[i])
     });
     var code = r.getResponseCode(), txt = r.getContentText();
     if (code === 404 || code === 429 || code >= 500) {
       last = code === 404 ? 'Model ' + models[i] + ' tidak tersedia' : 'Server AI sedang sibuk, coba lagi sebentar.';
-      if (code !== 404 && !it._retry) { Utilities.sleep(1500); }
+      if (code !== 404) { Utilities.sleep(500); }
       continue;
     }
     if (code !== 200) throw new Error('Gemini ' + code + ': ' + txt.slice(0, 200));
