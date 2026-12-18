@@ -1073,7 +1073,7 @@ let ti=0,td=0,pi=0,pd=0,fi=0;prog.concat(sub).forEach(v=>{const st=visitStat(v);
 const sumCard=`<div class="card p sumc"><div><b>${td}<small>/${ti}</small></b><span>Item dicek</span></div><div><b>${pd}<small>/${pi}</small></b><span>Foto masuk</span></div><div><b style="${fi?'color:var(--bad)':''}">${fi}</b><span>Temuan</span></div></div>`;
 const sec=(t,body,sub='')=>`<div class="col" style="gap:8px"><div class="sech" style="margin-top:0"><span>${t}</span>${sub?`<span class="am">${sub}</span>`:''}</div><div class="card p col" style="gap:0;padding-top:4px;padding-bottom:4px">${body}</div></div>`;
 const tl=prog.length?prog.length+' tim sedang di lapangan':'Tidak ada tim di lapangan',tr=sub.length?sub.length+' laporan menunggu review':'Tidak ada laporan menunggu';
-return apbar('Atyka Apriliani','Admin','AA','',{sum:[tl,tr],act:`<button class="btn pri apnew" data-a="newproj">${sv('plus',16)}Proyek Baru</button>`})+`
+return apbar('Atyka Apriliani','Project Administrator','AA','',{sum:[tl,tr],act:`<button class="btn pri apnew" data-a="newproj">${sv('plus',16)}Proyek Baru</button>`})+`
 <main class="band hb">
 <div class="kgrid">${kpi(c('submitted'),'Perlu Direview','menunggu dicek Admin','note','#B7791F','#FFF6E3')}${kpi(c('progress'),'Di Lapangan','tim sedang bekerja','pin','#D2601F','#FFF2E8')}${kpi(c('sched'),'Scheduled','visit terjadwal','cal','#5B6699','#EEF0F8')}${kpi(c('issued'),'Report Issued','laporan terbit','pdf','#1E8C5A','#E4F4EC')}</div>
 <div class="acol a2">
