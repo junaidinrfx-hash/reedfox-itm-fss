@@ -68,7 +68,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
     for(const a of v.areas||[]){const refs=[];walk(JSON.parse(JSON.stringify(a)),x=>{if(x.startsWith('l:'))refs.push(x);return x});
       for(const ref of refs){const data=await PH.get(ref);if(!data){walk(a,x=>x===ref?'':x);continue}
         const r=await api('photo',[tok,v.id,{area:a.name,caption:capOf(a,ref)},data]);await PH.setRef('d:'+r.id,data);walk(a,x=>x===ref?'d:'+r.id:x);await PH.del(ref);rawSave()}}
-    const r=await api('push',[tok,clean(v),v._rev]);v._rev=r.rev;v._upd=r.upd;
+    const r=await api('push',[tok,clean(v),v._rev]);v._rev=r.conflict?r.rev-1:r.rev;v._upd=r.upd;if(r.conflict)ls.set(SINCE_KEY,0);
   }
   function stripLocal(v){const c=JSON.parse(JSON.stringify(clean(v)));walk(c,x=>x.startsWith('l:')?'':x);return c}
   function capOf(a,ref){for(const[k,r]of Object.entries(a.res||{})){if(JSON.stringify(r).includes(ref))return k}const w=(a.weigh||[]).findIndex(x=>JSON.stringify(x).includes(ref));if(w>=0)return 'Tabung '+(w+1)+((a.weigh[w].sn)?' '+a.weigh[w].sn:'');return 'Foto Tambahan'}
@@ -88,6 +88,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
   function paint(){document.querySelectorAll('[data-sync]').forEach(e=>{const l=label();e.textContent=l.t;e.classList.toggle('on',l.on)})}
   function start(){stop();flush().then(pull);iv=setInterval(()=>{flush().then(pull)},30000)}
   function stop(){clearInterval(iv);iv=null}
+  window.ITM_AI=items=>api('ai',[AUTH.token(),items]);
   window.addEventListener('online',()=>{paint();flush().then(pull)});window.addEventListener('offline',paint);
   return {mark,touch,flush,pull,start,stop,label,paint,dirty,get lastErr(){return lastErr}};
 })();

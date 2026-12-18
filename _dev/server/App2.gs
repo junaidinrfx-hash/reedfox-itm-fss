@@ -79,6 +79,23 @@ function a2Pull_(token, since) {
   return { role: role, at: now, docs: docs, ids: ids.filter(function (id) { return !ix[id].del; }), people: people };
 }
 
+/** Saat data yang dikirim lebih lama dari server: jangan timpa hasil AI yang lebih baru dan isian manual Admin. */
+function a2KeepNewer_(cur, doc) {
+  var F = ['rm', 'rm0', 'aiOut', 'aiAt', 'aiCtx', 'rec', 'pr', 'recMan', 'prMan'];
+  (doc.areas || []).forEach(function (a) {
+    var ca = (cur.areas || []).filter(function (x) { return x.id === a.id; })[0];
+    if (!ca) return;
+    Object.keys(a.res || {}).forEach(function (k) {
+      var r = a.res[k], c = (ca.res || {})[k];
+      if (!r || !c) return;
+      if ((c.aiAt || 0) > (r.aiAt || 0)) F.forEach(function (f) { if (c[f] !== undefined) r[f] = c[f]; });
+      if (c.recMan && !r.recMan) { r.rec = c.rec; r.recMan = c.recMan; }
+      if (c.prMan && !r.prMan) { r.pr = c.pr; r.prMan = c.prMan; }
+    });
+    if ((ca.notesAiAt || 0) > (a.notesAiAt || 0)) ['notes', 'notes0', 'notesAi', 'notesAiAt'].forEach(function (f) { if (ca[f] !== undefined) a[f] = ca[f]; });
+  });
+}
+
 function a2Push_(token, doc, baseRev) {
   var role = auth_(token);
   if (!doc || !doc.id) throw new Error('Data visit kosong.');
@@ -97,6 +114,7 @@ function a2Push_(token, doc, baseRev) {
     try { cur = JSON.parse(DriveApp.getFileById(e.file).getBlob().getDataAsString('UTF-8') || 'null'); } catch (x) { cur = null; }
     if (role !== 'admin' && cur && cur.status === 'issued') throw new Error('Laporan visit ini sudah terbit, tidak bisa diubah.');
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
+    if (conflict) a2KeepNewer_(cur, doc);
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;
