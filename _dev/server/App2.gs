@@ -176,7 +176,9 @@ var A2_AI_PROMPT = [
   '   Hanya menjelaskan KONDISI yang ditemukan, tanpa rekomendasi. Pertahankan semua fakta, angka, kode dan pesan di panel.',
   '   Istilah teknis tetap bahasa Inggris (Fault, Common Fault, Abort, Battery, Hydrotest, Manual Release Station, dll), nama perangkat Title Case.',
   '   Jangan menyingkat kata. Jangan menambah fakta yang tidak ada di catatan atau foto.',
-  '2. rec: rekomendasi tindakan 1 kalimat singkat dan spesifik (mulai dengan kata kerja, mis. "Ganti ...", "Lakukan ...", "Rapikan ...").',
+  '2. rec: rekomendasi tindakan perbaikan PALING LANGSUNG, 1 kalimat pendek (mulai dengan kata kerja, mis. "Ganti Evacuate Lamp.", "Ganti Battery panel.", "Segera lakukan Hydrotest tabung.", "Sesuaikan bukaan partisi gypsum agar cover Manual Release Station bisa dibuka.").',
+  '   Bila catatan teknisi (termasuk catatan area di Konteks) sudah menyebut tindakan, mis. "harus diganti", rekomendasi WAJIB mengikuti tindakan itu. Jangan menyuruh "periksa" bila penyebab sudah jelas.',
+  '   Masalah yang sama (mis. Battery panel, Evacuate Lamp) harus diberi rekomendasi dengan kalimat yang sama persis. Hydrotest yang sudah lewat jatuh tempo: "Segera lakukan Hydrotest tabung.".',
   '3. pr: prioritas: "Tinggi" bila memengaruhi kemampuan sistem memadamkan/release atau keselamatan, "Sedang" bila perlu ditindaklanjuti namun sistem masih berfungsi, "Rendah" bila kosmetik/administratif.',
   'GAYA BAHASA: tulis seperti engineer lapangan berpengalaman menulis laporan untuk klien: luwes, natural, langsung ke inti.',
   '   Hindari kalimat kaku/berbelit dan frasa khas AI (mis. "Berdasarkan hasil pemeriksaan", "Disarankan untuk", "Perlu dilakukan", "guna memastikan", "secara berkala", "agar sistem dapat berfungsi optimal").',
@@ -208,7 +210,7 @@ function a2Ai_(token, items) {
 function a2AiOne_(key, it) {
   var isN = it.kind === 'notes';
   var parts = [{ text: isN ? A2_AI_NOTES_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nCatatan teknisi: ' + (it.note || '') : A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
-    (it.value ? '\nNilai terukur: ' + it.value : '') + '\nCatatan teknisi: ' + (it.note || '(kosong)') }];
+    (it.value ? '\nNilai terukur: ' + it.value : '') + (it.ctx ? '\nKonteks: ' + it.ctx : '') + '\nCatatan teknisi: ' + (it.note || '(kosong)') }];
   (it.photos || []).slice(0, 3).forEach(function (fid) {
     try {
       var b = DriveApp.getFileById(fid).getBlob();
