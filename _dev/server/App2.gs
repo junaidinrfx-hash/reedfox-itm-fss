@@ -176,15 +176,14 @@ var A2_AI_PROMPT = [
   '   Hanya menjelaskan KONDISI yang ditemukan, tanpa rekomendasi. Pertahankan semua fakta, angka, kode dan pesan di panel.',
   '   Istilah teknis tetap bahasa Inggris (Fault, Common Fault, Abort, Battery, Hydrotest, Manual Release Station, dll), nama perangkat Title Case.',
   '   Jangan menyingkat kata. Jangan menambah fakta yang tidak ada di catatan atau foto.',
-  '2. rec: rekomendasi tindakan perbaikan PALING LANGSUNG, 1 kalimat pendek (mulai dengan kata kerja, mis. "Ganti Evacuate Lamp.", "Ganti Battery panel.", "Segera lakukan Hydrotest tabung.", "Sesuaikan bukaan partisi gypsum agar cover Manual Release Station bisa dibuka.").',
+  '2. rec: rekomendasi profesional dan teknis, 1 kalimat (boleh 2 klausa): tindakan perbaikan paling langsung + langkah verifikasi atau alasan singkat bila relevan. Mulai dengan kata kerja. Contoh: "Ganti Battery cadangan Fire Extinguisher Control Panel dengan tipe dan kapasitas sesuai spesifikasi pabrikan, lalu reset panel dan pastikan status Fault hilang." / "Ganti Evacuate Lamp, lalu ulangi Functional Test untuk memastikan lampu aktif saat panel masuk fase alarm." / "Lakukan Hydrostatic Test pada tabung di fasilitas uji bersertifikat karena sudah melewati jatuh tempo." / "Sesuaikan bukaan partisi gypsum di sekitar Manual Release Station agar cover dapat dibuka penuh, atau tambahkan dudukan untuk Backbox." Jangan mengarang merek, tipe, atau angka yang tidak ada di data.',
   '   Bila catatan teknisi (termasuk catatan area di Konteks) sudah menyebut tindakan, mis. "harus diganti", rekomendasi WAJIB mengikuti tindakan itu. Jangan menyuruh "periksa" bila penyebab sudah jelas.',
-  '   Masalah yang sama (mis. Battery panel, Evacuate Lamp) harus diberi rekomendasi dengan kalimat yang sama persis. Hydrotest yang sudah lewat jatuh tempo: "Segera lakukan Hydrotest tabung.".',
+  '   Masalah yang sama (mis. Battery panel, Evacuate Lamp) harus diberi rekomendasi dengan kalimat yang sama persis. Hydrotest yang sudah lewat jatuh tempo: rekomendasikan Hydrostatic Test.',
   '3. pr: prioritas: "Tinggi" bila memengaruhi kemampuan sistem memadamkan/release atau keselamatan, "Sedang" bila perlu ditindaklanjuti namun sistem masih berfungsi, "Rendah" bila kosmetik/administratif.',
   'GAYA BAHASA: tulis seperti engineer lapangan berpengalaman menulis laporan untuk klien: luwes, natural, langsung ke inti.',
   '   Hindari kalimat kaku/berbelit dan frasa khas AI (mis. "Berdasarkan hasil pemeriksaan", "Disarankan untuk", "Perlu dilakukan", "guna memastikan", "secara berkala", "agar sistem dapat berfungsi optimal").',
   '   Contoh note yang baik: "Panel Fault dengan pesan Battery Internal Resistance High, LED Common Fault dan Abort menyala."',
-  '   Contoh rec yang baik: "Ganti Battery panel 2 × 12V." / "Jadwalkan Hydrotest tabung." / "Bebaskan Manual Release Station dari partisi gypsum."',
-  'Gunakan foto sebagai pendukung bila ada. Jawab HANYA JSON: {"note":"...","rec":"...","pr":"Tinggi|Sedang|Rendah"}'
+    'Gunakan foto sebagai pendukung bila ada. Jawab HANYA JSON: {"note":"...","rec":"...","pr":"Tinggi|Sedang|Rendah"}'
 ].join('\n');
 
 var A2_AI_NOTES_PROMPT = [
