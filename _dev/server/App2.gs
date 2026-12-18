@@ -185,6 +185,17 @@ var A2_AI_PROMPT = [
   'Gunakan foto sebagai pendukung bila ada. Jawab HANYA JSON: {"note":"...","rec":"...","pr":"Tinggi|Sedang|Rendah"}'
 ].join('\n');
 
+var A2_AI_NOTES_PROMPT = [
+  'Kamu adalah engineer senior fire suppression system di PT ReedFOX.',
+  'Di bawah ini catatan lapangan teknisi untuk satu area, yang akan dicetak di laporan Inspection, Testing & Maintenance untuk klien.',
+  'Rapikan menjadi kalimat Bahasa Indonesia yang singkat, padat, jelas dan sopan. Boleh lebih dari 1 kalimat bila isinya beberapa hal, tapi tetap ringkas.',
+  'Pertahankan semua fakta, angka, nama orang, jam dan izin. Jangan menambah fakta baru dan jangan menambah rekomendasi.',
+  'Istilah teknis tetap bahasa Inggris (Functional Test, Panel, Building Management, dll), nama perangkat Title Case. Jangan menyingkat kata.',
+  'GAYA BAHASA: luwes dan natural seperti engineer lapangan berpengalaman, bukan kalimat kaku atau frasa khas AI (mis. "Berdasarkan hasil pemeriksaan", "guna memastikan", "secara berkala").',
+  'Contoh: "panel dimatiin 15 mnt, udah izin BM pak andi buat test" -> "Panel dimatikan selama 15 menit untuk Functional Test atas izin Building Management (Pak Andi)."',
+  'Jawab HANYA JSON: {"note":"..."}'
+].join('\n');
+
 function a2Ai_(token, items) {
   auth_(token);
   var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
@@ -195,7 +206,8 @@ function a2Ai_(token, items) {
 }
 
 function a2AiOne_(key, it) {
-  var parts = [{ text: A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
+  var isN = it.kind === 'notes';
+  var parts = [{ text: isN ? A2_AI_NOTES_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nCatatan teknisi: ' + (it.note || '') : A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
     (it.value ? '\nNilai terukur: ' + it.value : '') + '\nCatatan teknisi: ' + (it.note || '(kosong)') }];
   (it.photos || []).slice(0, 3).forEach(function (fid) {
     try {
@@ -224,6 +236,7 @@ function a2AiOne_(key, it) {
     var m = out.match(/\{[\s\S]*\}/), o = null;
     try { o = m && JSON.parse(m[0]); } catch (x) { }
     if (!o) { last = 'Jawaban AI tidak terbaca (' + models[i] + ' ' + ((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || '-') + ').'; continue; }
+    if (isN) return { id: it.id, note: String(o.note || '').trim() };
     var pr = /tinggi/i.test(o.pr) ? 'Tinggi' : /rendah/i.test(o.pr) ? 'Rendah' : 'Sedang';
     return { id: it.id, note: String(o.note || '').trim(), rec: String(o.rec || '').trim(), pr: pr };
   }
