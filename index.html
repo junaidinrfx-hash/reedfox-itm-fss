@@ -503,7 +503,7 @@ footer.rvf .btn[disabled]{opacity:.45;cursor:not-allowed}
 .apx .apsync{display:inline-flex;align-items:center;gap:6px;font-size:12px}.apx .apsync .g4{color:inherit;font-size:12px;margin:0}
 .apme{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:0;border-radius:999px;padding:4px 6px 4px 4px;color:#fff;font:inherit;cursor:pointer}
 .apme:hover{background:rgba(255,255,255,.14)}.apme .apav{width:32px;height:32px;font-size:12.5px;background:#F26A21;color:#fff;letter-spacing:.02em}
-.apmn{display:none;flex-direction:column;text-align:left;line-height:1.25;padding-right:6px}.apmn b{font-weight:500;font-size:13px}.apmn small{font-size:11px;color:#AEB4D0}
+.apmn{display:none;flex-direction:column;text-align:left;line-height:1.25;padding-right:6px}.apmn b{font-weight:500;font-size:13px;width:max-content;white-space:nowrap}.apmn small{font-size:11px;color:#AEB4D0;white-space:nowrap;display:block;width:max-content}
 .apout{display:flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;color:#C9CDE3;background:rgba(255,255,255,.08)}
 .apt2{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .apx .apg .g3{font-size:12px;color:#9EA4C4;margin:0 0 4px}.apx .apg .g2{font-size:22px;font-weight:500;letter-spacing:-.01em;margin:0}
@@ -803,7 +803,7 @@ ${nx?`<button class="hnx" data-a="jump" data-id="${v.id}"><span class="hi">${sv(
 else body='<div class="card p hero"><div class="hs">Tidak ada visit aktif</div><div class="am">Visit berikutnya akan muncul di sini setelah dijadwalkan Admin.</div></div>';
 const fv=DB.visits.filter(x=>x.status!=='progress'&&x.areas.length&&x.sign);const fcCard=fv.length?`<div class="sech"><span>Form Checklist siap</span></div><div class="card p col" style="gap:8px">${fv.map(x=>formCard(x,'home')).join('').replace(/class="card p row"/g,'class="row" style="width:100%;text-align:left;gap:12px;background:none;border:none;padding:4px 0"').replace(/style="width:100%;text-align:left;gap:12px" data-a/g,'data-a')}</div>`:'';
 const _nx=schedAll().find(x=>x.st==='sched'),_hs=[v?'Visit aktif: '+esc(v.site):'Tidak ada visit aktif',_nx?'Berikutnya '+fdate(_nx.d)+' · '+esc(_nx.site):''].filter(Boolean);
-const _ld=(act[0]&&act[0].lead)||'';return apbar(_ld||'Tim Teknisi','Tim Teknisi',_ld?inis(_ld):'T','',{sum:_hs})+`<main class="band hb">${body}${fcCard}</main>`+bnav('home')};
+const _ld=(act[0]&&act[0].lead)||'';return apbar(_ld||'Lead Technician','Lead Technician',_ld?inis(_ld):'T','',{sum:_hs})+`<main class="band hb">${body}${fcCard}</main>`+bnav('home')};
 VIEWS.jadwal=()=>{const SC=schedAll(),g=[['Sedang dikerjakan',SC.filter(x=>x.st==='progress')],['Mendatang',SC.filter(x=>x.st==='sched')],['Selesai',SC.filter(x=>x.st==='submitted'||x.st==='issued')]].filter(x=>x[1].length);
 return `<header class="apb sm"><div class="apt">Jadwal PM</div><div class="g3">Semua pelanggan · hanya visit aktif yang bisa dibuka</div></header><main class="band hb flat">${g.map(([t,l])=>`<div class="sech"><span>${t}</span><span class="am">${l.length} visit</span></div><div class="card p" style="padding-top:4px;padding-bottom:4px">${l.map(schRow).join('')}</div>`).join('')}</main>`+bnav('jadwal')};
 VIEWS.akun=()=>{const on=navigator.onLine;return `<header class="apb sm"><div class="apt">Akun</div></header><main class="band hb flat">
@@ -1116,9 +1116,10 @@ if(st===1)body=`<label class="col"><span class="nm">Nomor kontrak / PO</span><in
 if(st===2)body=`<div class="hint"><span>Cukup isi nama ruang dan jenis agent. Equipment didata teknisi saat visit pertama.</span></div>${p.areas.map((a,i)=>`<div class="card p row"><input class="in grow" data-npa="${i}:n" value="${esc(a.n)}" placeholder="Nama ruang, mis. Ruang Server"><select class="in" style="width:120px" data-npa="${i}:g">${['FM-200','Novec 1230','CO2','Inergen'].map(g=>`<option ${g===a.g?'selected':''}>${g}</option>`).join('')}</select>${p.areas.length>1?`<button class="ib" data-a="npdel" data-i="${i}" aria-label="Hapus area">${sv('trash',16)}</button>`:''}</div>`).join('')}<button class="lnk" data-a="npadd">${sv('plus',16)}Tambah area</button>`;
 return hdr('Proyek baru','Langkah '+(st+1)+' dari 3','ahome')+`<div style="background:#fff;padding:10px 16px;border-bottom:1px solid var(--line)" class="row">${steps}</div><main><div class="card p col" style="gap:14px;max-width:640px">${body}</div></main><footer class="f">${st?'<button class="btn sec" style="flex:none;width:120px" data-a="npprev">← Kembali</button>':''}<button class="btn pri" data-a="npnext">${st<2?'Lanjut →':'Buat proyek & jadwal visit'}</button></footer>`};
 // ---------------- render
+function fitRole(){app.querySelectorAll('.apmn').forEach(m=>{const b=m.querySelector('b'),r=m.querySelector('small');if(!b||!r||!b.offsetWidth)return;r.style.fontSize='';r.style.letterSpacing='';let f=11;while(r.scrollWidth>b.offsetWidth&&f>9){f-=.25;r.style.fontSize=f+'px'}while(r.scrollWidth<b.offsetWidth-2&&f<12.5){f+=.25;r.style.fontSize=f+'px'}if(r.scrollWidth>b.offsetWidth){f-=.25;r.style.fontSize=f+'px'}const d=b.offsetWidth-r.scrollWidth,n=r.textContent.length;if(d>0&&n>1)r.style.letterSpacing=Math.min(d/(n-1),.6)+'px'})}
 function render(){const top=(app.querySelector('main')||{}).scrollTop||0;const keep=S._keep;S._keep=false;
 app.className=S.role==='admin'&&S.view!=='login'?'wide':'';
-app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();PH.hydrate().then(()=>fitDocs());SYNC.paint();
+app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();PH.hydrate().then(()=>fitDocs());SYNC.paint();fitRole();
 if(keep){const m=app.querySelector('main');if(m)m.scrollTop=top}
 if(S.sheet&&S.sheet.t==='sign')initSig()}
 function sheet(){const s=S.sheet;let b='';
