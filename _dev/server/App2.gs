@@ -47,7 +47,8 @@ var A2_API = {
   photo: function (token, visitId, meta, dataUrl) { return a2Photo_(token, visitId, meta, dataUrl); },
   photoGet: function (token, ids) { return getThumbs(token, ids); },
   remove: function (token, id) { return a2Remove_(token, id); },
-  people: function (token, list) { return a2People_(token, list); }
+  people: function (token, list) { return a2People_(token, list); },
+  ai: function (token, items) { return a2Ai_(token, items); }
 };
 
 function a2Root_() {
@@ -153,4 +154,71 @@ function a2People_(token, list) {
   var f = a2File_(a2Root_(), A2.people, '[]');
   if (list && role === 'admin') f.setContent(JSON.stringify(list.map(String).slice(0, 200)));
   return JSON.parse(f.getBlob().getDataAsString('UTF-8') || '[]');
+}
+
+/* ============================== AI: rapikan catatan + rekomendasi ============================== */
+/**
+ * items: [{id, area, title, value, note, photos:[driveFileId,...]}]
+ * Hasil: [{id, note, rec, pr}] — note = catatan teknisi yang dirapikan, rec = rekomendasi, pr = Tinggi/Sedang/Rendah.
+ * Kunci API Gemini disimpan Bos di Project Settings > Script Properties dengan nama GEMINI_API_KEY.
+ */
+var A2_AI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+var A2_AI_PROMPT = [
+  'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inergen) di PT ReedFOX.',
+  'Tim teknisi menemukan item Fail saat Inspection, Testing & Maintenance. Untuk item di bawah:',
+  '1. note: rapikan catatan teknisi menjadi 1 kalimat Bahasa Indonesia yang singkat, padat, jelas, baku dan sopan untuk laporan klien.',
+  '   Hanya menjelaskan KONDISI yang ditemukan, tanpa rekomendasi. Pertahankan semua fakta, angka, kode dan pesan di panel.',
+  '   Istilah teknis tetap bahasa Inggris (Fault, Common Fault, Abort, Battery, Hydrotest, Manual Release Station, dll), nama perangkat Title Case.',
+  '   Jangan menyingkat kata. Jangan menambah fakta yang tidak ada di catatan atau foto.',
+  '2. rec: rekomendasi tindakan 1 kalimat singkat dan spesifik (mulai dengan kata kerja, mis. "Ganti ...", "Lakukan ...", "Rapikan ...").',
+  '3. pr: prioritas: "Tinggi" bila memengaruhi kemampuan sistem memadamkan/release atau keselamatan, "Sedang" bila perlu ditindaklanjuti namun sistem masih berfungsi, "Rendah" bila kosmetik/administratif.',
+  'GAYA BAHASA: tulis seperti engineer lapangan berpengalaman menulis laporan untuk klien: luwes, natural, langsung ke inti.',
+  '   Hindari kalimat kaku/berbelit dan frasa khas AI (mis. "Berdasarkan hasil pemeriksaan", "Disarankan untuk", "Perlu dilakukan", "guna memastikan", "secara berkala", "agar sistem dapat berfungsi optimal").',
+  '   Contoh note yang baik: "Panel Fault dengan pesan Battery Internal Resistance High, LED Common Fault dan Abort menyala."',
+  '   Contoh rec yang baik: "Ganti Battery panel 2 × 12V." / "Jadwalkan Hydrotest tabung." / "Bebaskan Manual Release Station dari partisi gypsum."',
+  'Gunakan foto sebagai pendukung bila ada. Jawab HANYA JSON: {"note":"...","rec":"...","pr":"Tinggi|Sedang|Rendah"}'
+].join('\n');
+
+function a2Ai_(token, items) {
+  auth_(token);
+  var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('AI belum aktif: GEMINI_API_KEY belum diisi di Script Properties.');
+  return (items || []).slice(0, 40).map(function (it) {
+    try { return a2AiOne_(key, it); } catch (e) { return { id: it.id, err: String(e && e.message || e) }; }
+  });
+}
+
+function a2AiOne_(key, it) {
+  var parts = [{ text: A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
+    (it.value ? '\nNilai terukur: ' + it.value : '') + '\nCatatan teknisi: ' + (it.note || '(kosong)') }];
+  (it.photos || []).slice(0, 3).forEach(function (fid) {
+    try {
+      var b = DriveApp.getFileById(fid).getBlob();
+      parts.push({ inline_data: { mime_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } });
+    } catch (x) { }
+  });
+  var body = { contents: [{ role: 'user', parts: parts }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } };
+  var models = (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || '').split(',').filter(String).concat(A2_AI_MODELS), last = '';
+  for (var i = 0; i < models.length; i++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body)
+    });
+    var code = r.getResponseCode(), txt = r.getContentText();
+    if (code === 404) { last = 'Model ' + models[i] + ' tidak tersedia'; continue; }
+    if (code !== 200) throw new Error('Gemini ' + code + ': ' + txt.slice(0, 200));
+    var j = JSON.parse(txt), out = '';
+    try { out = j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''); } catch (x) { }
+    var m = out.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Jawaban AI tidak terbaca.');
+    var o = JSON.parse(m[0]), pr = /tinggi/i.test(o.pr) ? 'Tinggi' : /rendah/i.test(o.pr) ? 'Rendah' : 'Sedang';
+    return { id: it.id, note: String(o.note || '').trim(), rec: String(o.rec || '').trim(), pr: pr };
+  }
+  throw new Error(last || 'Model AI tidak tersedia.');
+}
+
+/** Jalankan sekali dari editor untuk mengetes kunci API. */
+function a2AiTest() {
+  var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  Logger.log(JSON.stringify(a2AiOne_(key, { id: 't', area: 'Ruang Server', title: 'Kondisi Awal Panel', note: 'panel fault batt int res high, lampu common fault sama abort nyala' })));
 }
