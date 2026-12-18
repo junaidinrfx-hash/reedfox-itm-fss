@@ -162,7 +162,13 @@ function a2People_(token, list) {
  * Hasil: [{id, note, rec, pr}] — note = catatan teknisi yang dirapikan, rec = rekomendasi, pr = Tinggi/Sedang/Rendah.
  * Kunci API Gemini disimpan Bos di Project Settings > Script Properties dengan nama GEMINI_API_KEY.
  */
-var A2_AI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.0-flash'];
+var A2_AI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+/** Thinking dibuat minimal supaya jawaban cepat (model Gemini 3 ke atas). */
+function a2AiGc_(m, think) {
+  var gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1024 };
+  if (think && /gemini-[3-9]|latest/.test(m)) gc.thinkingConfig = { thinkingLevel: 'low' };
+  return gc;
+}
 var A2_AI_PROMPT = [
   'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inergen) di PT ReedFOX.',
   'Tim teknisi menemukan item Fail saat Inspection, Testing & Maintenance. Untuk item di bawah:',
@@ -197,18 +203,16 @@ function a2AiOne_(key, it) {
       parts.push({ inline_data: { mime_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } });
     } catch (x) { }
   });
-  var mk = function (m) {
-    var gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1024 };
-    if (/2\.5/.test(m)) gc.thinkingConfig = { thinkingBudget: 0 };
-    return JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc });
+  var mk = function (m, think) {
+    return JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: a2AiGc_(m, think) });
   };
   var models = (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || '').split(',').filter(String).concat(A2_AI_MODELS), last = '';
   for (var i = 0; i < models.length; i++) {
-    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-goog-api-key': key }, payload: mk(models[i])
-    });
-    var code = r.getResponseCode(), txt = r.getContentText();
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent';
+    var opt = { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key }, payload: mk(models[i], true) };
+    var r = UrlFetchApp.fetch(url, opt), code = r.getResponseCode();
+    if (code === 400 && /thinking/i.test(r.getContentText())) { opt.payload = mk(models[i], false); r = UrlFetchApp.fetch(url, opt); code = r.getResponseCode(); }
+    var txt = r.getContentText();
     if (code === 404 || code === 429 || code >= 500) {
       last = code === 404 ? 'Model ' + models[i] + ' tidak tersedia' : 'Server AI sedang sibuk, coba lagi sebentar.';
       if (code !== 404) { Utilities.sleep(500); }
@@ -238,11 +242,10 @@ function a2AiBench() {
   var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   var it = { id: 't', area: 'Ruang Server', title: 'Kondisi Awal Panel', note: 'panel fault batt int res high, lampu common fault sama abort nyala' };
   A2_AI_MODELS.forEach(function (md) {
-    var t = Date.now(), gc = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1024 };
-    if (/2\.5/.test(md)) gc.thinkingConfig = { thinkingBudget: 0 };
+    var t = Date.now(), gc = a2AiGc_(md, true);
     var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + md + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
       payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: A2_AI_PROMPT + '\n\nItem: ' + it.title + '\nCatatan teknisi: ' + it.note }] }], generationConfig: gc }) });
-    Logger.log(md + ' ' + r.getResponseCode() + ' ' + (Date.now() - t) + 'ms ' + r.getContentText().slice(0, 300).replace(/\s+/g, ' '));
+    Logger.log(md + ' ' + r.getResponseCode() + ' ' + (Date.now() - t) + 'ms ' + r.getContentText().replace(/[\s\S]*"text": "/,'').slice(0, 300).replace(/\s+/g, ' '));
   });
 }
 
