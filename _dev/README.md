@@ -1,0 +1,45 @@
+# Sumber kode ReedFOX ITM FSS
+
+Semua sumber untuk membangun dan memasang aplikasi ada di folder ini. File di akar repo (`index.html`, `config.js`, `sw.js`, `manifest.webmanifest`) adalah **hasil build**, jangan diubah langsung.
+
+## Isi
+
+| File | Isi |
+|---|---|
+| `build/prototipe.html` | Prototipe sumber (tampilan + logika, data demo). Semua perubahan tampilan dilakukan di sini. |
+| `build/sync.js` | Modul sinkron, login, foto (disuntik ke prototipe saat build). |
+| `build/build.py` | Patch prototipe → web app di akar repo. |
+| `build/api_url.txt` | Alamat server Apps Script `/exec`. |
+| `build/mock.js`, `build/e2e.js`, `build/foto.jpg` | Server tiruan + uji ujung ke ujung (Playwright). |
+| `server/Kode.gs` | Kode.gs aplikasi lama yang LIVE (doGet `?app=itm`, `login`, `auth_`, `getThumbs`, dll). |
+| `server/App2.gs` | Server ITM (doPost, sinkron, foto, AI Gemini). |
+| `server/appsscript.json` | Manifest proyek Apps Script (salinan 17 Des). |
+
+Kode.gs dan App2.gs disalin dari editor Apps Script 19 Des 2026 (SHA-256 dicocokkan):
+- Kode.gs `dbfa37ef6fd68a77da5e0754b8e30d6e19541195f4e674a4ff0a9e1b04e48427`
+- App2.gs `80bb7b6fe98fe9aad8e517638c10db17b13a09d51978f9fb415dd46f3bf7b1a0`
+
+Tidak ada di repo: file ITM.html di Apps Script (= `index.html` hasil build), serta Index.html dan "Mesin Laporan PM.js" aplikasi lama yang dibaca Kode.gs dari folder sumber di Google Drive.
+
+## Build
+
+```
+python3 _dev/build/build.py            # tulis hasil ke akar repo
+python3 _dev/build/build.py /tmp/out   # tulis ke folder lain
+```
+Build dari prototipe yang sama harus menghasilkan file yang identik dengan akar repo.
+
+## Uji dengan server tiruan
+
+```
+ITM_API=http://localhost:8099/api python3 _dev/build/build.py /tmp/itm-uji
+node _dev/build/mock.js /tmp/itm-uji 8099 &
+node _dev/build/e2e.js        # butuh paket playwright; CHROME=<path> bila perlu
+```
+Yang diuji: PIN salah, Admin membuat proyek, Teknisi menarik visit, foto terkirim, mode offline lalu online, Admin melihat foto, sesi tetap setelah reload. Akhir yang benar: `ERR []`.
+
+## Pasang ke Apps Script
+
+1. Commit & push ke `main` (GitHub Pages ikut).
+2. Editor Apps Script (akun pemilik, `/u/0/`): isi file ITM.html dengan `index.html` dari commit tersebut, App2.gs/Kode.gs bila berubah, simpan.
+3. Deploy → Kelola deployment → edit → Versi baru → Terapkan. Tulis nomor versi di pesan commit berikutnya.
