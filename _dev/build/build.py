@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Bangun web app ReedFOX ITM FSS dari prototipe (/home/user/proto/index.html).
-Hasil: /home/user/web/out/ (index.html, config.js, manifest, sw.js, ikon)."""
+"""Bangun web app ReedFOX ITM FSS dari prototipe (_dev/build/prototipe.html).
+Pakai (dari akar repo):  python3 _dev/build/build.py [folder-output]
+Tanpa argumen, hasil ditulis ke akar repo (index.html, config.js, manifest, sw.js, ikon).
+Alamat server: env ITM_API, kalau kosong dibaca dari _dev/build/api_url.txt."""
 import os, re, shutil, sys, json, hashlib
-SRC = '/home/user/proto/index.html'
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/user/web/out'
-API = os.environ.get('ITM_API', '')
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+SRC = os.path.join(HERE, 'prototipe.html')
+OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ROOT
+API = os.environ.get('ITM_API') or open(os.path.join(HERE, 'api_url.txt')).read().strip()
 s = open(SRC, encoding='utf-8').read()
 
 def R(a, b, n=1):
@@ -35,26 +39,22 @@ R("const m=480,k=Math.min(1,m/Math.max(im.width,im.height))", "const m=1024,k=Ma
 # 5. simpan → antre kirim ke server
 R("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori browser penuh, foto terakhir tidak tersimpan.')}};",
   "const rawSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori perangkat penuh, data terakhir tidak tersimpan.')}};const save=()=>{rawSave();SYNC.touch()};")
-RX(r"(DB\.visits\.unshift\(\{id,client:p\.client.*?\)\}\);)\nsave\(\);", r"\1\nSYNC.mark(id);save();")
+RX(r"(DB\.visits\.unshift\(\{id,client:p\.client.*?\)\}\);)\n(teamSync\(DB\.visits\[0\]\);attSync\(DB\.visits\[0\]\);)save\(\);", r"\1\n\2SYNC.mark(id);save();")
 # 6. setelah render: tampilkan foto dari perangkat/server + status sinkron
 R("app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();", "app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();PH.hydrate().then(()=>fitDocs());SYNC.paint();")
 # 7. tanpa panel demo & foto demo
 R("demoBox.checked=localStorage.getItem(DEMOK)!=='0';", "demoBox.checked=false;")
 k = s.find('</style>'); s = s[:k] + '#sidet,#side{display:none!important}\n#wrap{padding:0!important}#app,#app.wide{width:100%!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important}\n#app:not(.wide) main.hb,#app:not(.wide) header.apb{padding-left:max(16px,calc((100% - 1120px)/2))!important;padding-right:max(16px,calc((100% - 1120px)/2))!important}\n#app.wide main,#app.wide>header{padding-left:max(16px,calc((100% - 1280px)/2));padding-right:max(16px,calc((100% - 1280px)/2))}\n.g4{font-size:11px;color:#B8BDD6;margin-top:2px}.g4.on{color:#8FD3B0}\n.lgbusy{font-size:12px;color:var(--muted);margin-top:8px}\n' + s[k:]
 # 8. nama & status di header teknisi
-R("return apbar('Budiman','Tim Teknisi','B')", "const _ld=(act[0]&&act[0].lead)||'';return apbar(_ld?_ld.split(' ')[0]:'Tim Teknisi','Tim Teknisi',(_ld||'T').charAt(0))")
-R("<div class=\"g3\">${fdateL()} · ${role}</div></div></header>`}", "<div class=\"g3\">${fdateL()} · ${role}</div><div class=\"g4\" data-sync></div></div></header>`}")
-R("<div class=\"g2\">Atyka Apriliani</div><div class=\"g3\">${fdateL()}</div></div>", "<div class=\"g2\">Atyka Apriliani</div><div class=\"g3\">${fdateL()}</div><div class=\"g4\" data-sync></div></div>")
-RX(r'<span class="apav lg">B</span><div><div class="hs" style="margin:0">Budiman Setiansah</div><div class="am" style="font-size:12px">Lead Technician · PT ReedFOX Ultimate Indonesia</div></div>',
-   '<span class="apav lg">T</span><div><div class="hs" style="margin:0">Tim Teknisi</div><div class="am" style="font-size:12px">PT ReedFOX Ultimate Indonesia</div></div>')
+R("function techMe(){return 'Budiman Setiansah'}", "function techMe(){const a=DB.visits.find(x=>x.status==='progress')||DB.visits[0];return (a&&a.lead)||''}")
+R('<div class="am" style="font-size:12px">Lead Technician · PT ReedFOX Ultimate Indonesia</div>', '<div class="am" style="font-size:12px">${techMe()?\'Lead Technician · \':\'\'}PT ReedFOX Ultimate Indonesia</div>')
 R('<span class="grow">Penyimpanan data</span><span class="am">Di perangkat${on?\'\':\' · offline\'}</span>', '<span class="grow">Sinkron data</span><span class="am" data-sync></span>')
-R("title=\"${on?'Online · data tersimpan di perangkat':'Offline · data tersimpan di perangkat'}\"", "title=\"${on?'Online':'Offline'}\"")
 # 9. login: tanda sedang memeriksa
 R('<div class="lg3f">Lupa PIN?', '${S.busy?\'<div class="lgbusy">Memeriksa PIN…</div>\':\'\'}<div class="lg3f">Lupa PIN?')
 # 10. kepala dokumen: manifest, ikon, service worker
-R('<title>Prototipe PM Report System</title>', '<title>ReedFOX ITM FSS</title>');R('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2143"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ReedFOX ITM"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script>window.ITM_CONFIG={api:%s};</script>\n<title>')
+R('<title>Prototipe PM Report System</title>', '<title>ReedFOX ITM FSS</title>');R('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2143"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ReedFOX ITM"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="favicon.png"><script>window.ITM_CONFIG={api:%s};</script>\n<title>')
 s = s.replace('window.ITM_CONFIG={api:%s};', 'window.ITM_CONFIG={api:'+json.dumps(API)+'};', 1)
-sync = open('/home/user/web/src/sync.js', encoding='utf-8').read()
+sync = open(os.path.join(HERE, 'sync.js'), encoding='utf-8').read()
 R("<script>\n{\nconst FM=", "<script>\n{\n" + sync + "\nconst FM=")
 boot = "render();\nwindow.__itm={get S(){return S},get DB(){return DB},SYNC,AUTH,PH};\n(()=>{if(AUTH.token()){const s=AUTH.ses();S.role=ROLEMAP[s.role];go(S.role==='admin'?'ahome':'home');SYNC.start()}})();\nif('serviceWorker' in navigator&&/github\\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});\n}\n\nconst DEMOK="
 R("render();\n}\n\nconst DEMOK=", boot)
@@ -77,7 +77,8 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
 e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
 """ % ver)
-for n in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']:
-    shutil.copy('/home/user/web/icons/' + n, os.path.join(OUT, n))
+for n in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.png']:
+    if OUT != ROOT:  # ikon disimpan di akar repo
+        shutil.copy(os.path.join(ROOT, n), os.path.join(OUT, n))
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')
 print('OK', OUT, len(s), ver)
