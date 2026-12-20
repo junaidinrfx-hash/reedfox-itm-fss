@@ -50,6 +50,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Perubahan terakhir
 
+- 20 Des 2026 (`claude/project-thread-l24fob`): cover Form Checklist dirancang ulang (judul besar 2 warna, kartu klien navy, ringkasan angka Area/Item/Pass/Fail/N/A, info proyek, daftar isi bernomor). Kop tetap. Diuji render PDF data PT Sarinah & demo BRI. Menunggu tanggapan pemilik; halaman berikutnya akan ditinjau satu per satu.
+
 - 20 Des 2026 (`claude/project-thread-l24fob`): kop Form Checklist diganti dari file asli `Kop Surat RFX Ultimate.ai` (disematkan sebagai SVG vektor dari file AI; isi kop tidak diubah, hanya cara penyematan: logo bermasker digabung jadi PNG transparan dan efek multiply tidak lagi lewat filter, supaya PDF tidak merasterisasi seluruh halaman atau memberi kotak di sekitar logo). Judul sampul jadi "Inspection, Testing & Maintenance / Fire Suppression Systems"; baris "Preventive Maintenance · Kunjungan x dari y" di sampul dihapus. Diuji render PDF data demo (21 hal. A4). Menunggu data ITM PT Sarinah untuk contoh nyata.
 
 - 20 Des 2026 (`claude/project-thread-l24fob`): perbaiki Unduh PDF. Sebelumnya cetak hanya menghasilkan 1 halaman (wadah aplikasi tinggi tetap). Sekarang halaman dokumen disalin ke wadah cetak `#prt`, `@page` A4 margin 0, tiap halaman Form Checklist tepat 1 lembar A4, judul file `Form Checklist - <site> Visit <n>`. Diuji: data demo BRI Tabanan 4 area → 21 halaman A4; build + e2e `ERR []`.
