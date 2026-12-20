@@ -1,0 +1,76 @@
+# Pedoman Aplikasi ReedFOX ITM FSS
+
+Acuan tetap untuk pengembangan. Disusun 20 Des 2026 dari kode di branch `claude/project-thread-4ihyur` (PR #1). Ubah dokumen ini hanya jika ada keputusan baru yang disetujui pemilik proyek. Kondisi harian dicatat di `Status_Pengembangan.md`.
+
+Tanda **[BELUM DIKETAHUI]** = informasi tidak ada di kode/repo dan perlu dikonfirmasi.
+
+## 1. Tujuan
+
+Aplikasi web (PWA) untuk pekerjaan Inspection, Testing & Maintenance (ITM) sistem pemadam kebakaran (Fire Suppression System) PT ReedFOX Ultimate Indonesia:
+- Teknisi mengisi checklist per area di lapangan (Pass/Fail, foto, equipment, weighing tabung, catatan, tanda tangan), termasuk saat offline.
+- Admin membuat proyek/visit, meninjau hasil, merapikan catatan dengan AI, lalu menerbitkan laporan final (Preventive Maintenance Report).
+
+## 2. Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Tampilan & logika | Satu file HTML, JavaScript tanpa framework (`_dev/build/prototipe.html`), font Inter |
+| Hasil build | `index.html`, `config.js`, `sw.js`, `manifest.webmanifest` di akar repo, disajikan GitHub Pages; salinan `index.html` juga dipakai sebagai file `ITM.html` di Apps Script (`.../exec?app=itm`) |
+| Build | `_dev/build/build.py` (Python 3) mem-patch prototipe: hapus data demo, sisipkan `sync.js`, login server, foto ke IndexedDB, service worker |
+| Offline | Data di `localStorage` (kunci `reedfox-itm-v1`), foto di IndexedDB, service worker cache |
+| Server | Google Apps Script: `_dev/server/Kode.gs` (aplikasi lama + login/auth/foto) dan `_dev/server/App2.gs` (API ITM: `login`, `whoami`, `pull`, `push`, `photo`, `photoGet`, `remove`, `people`, `ai`) |
+| Penyimpanan | Google Drive folder "ReedFOX PM Report System/ReedFOX ITM FSS": `index.json`, `people.json`, `<Klien - Site>/<tgl> Visit n/data.json` + foto; ringkasan di sheet "ITM Visit" |
+| AI | Gemini (kunci `GEMINI_API_KEY` di Script Properties), daftar model cadangan di `A2_AI_MODELS` |
+| Uji | `_dev/build/mock.js` (server tiruan) + `_dev/build/e2e.js` (Playwright) |
+
+## 3. Struktur fitur
+
+Peran: **Teknisi** (tampil sebagai Lead Technician) dan **Admin** (Project Administrator). Login PIN 4 digit, PIN disimpan di Script Properties.
+
+**Teknisi** (tampilan ponsel)
+- `login`: PIN.
+- `home`: visit aktif, ringkasan, lompat ke tugas berikutnya.
+- `jadwal`: daftar visit berjalan, terjadwal, selesai (filter, visit berikutnya).
+- `akun`: profil, tim, status sinkron.
+- `visit` → `team` (pilih teknisi), `area` (langkah per area):
+  - `equip` (pendataan equipment), `sec` (checklist per seksi: Sebelum Mulai, Uji Maintenance Switch, Interlock & Integrasi, Detector Response Time, Pressure & Puff Test, Sebelum Pulang, dst.), `weigh` (weighing tabung), `notes` (catatan + temuan).
+- `att` (peserta & tanda tangan), `final` (cek kelengkapan, submit), `done` (ringkasan + draft report), `doc` (form/laporan, cetak lewat `window.print`).
+
+**Admin** (tampilan lebar)
+- `ahome`: ringkasan visit per status.
+- `newproj`: buat proyek (klien, site, jenis sistem FM-200 / Novec 1230 / CO2, rencana visit, tim, area).
+- `review`: tinjau hasil, foto, temuan; AI merapikan catatan & rekomendasi; terbitkan laporan (`issue`).
+
+Status visit: `progress` (In Progress) → `submitted` → `issued` (Report Issued, terkunci untuk Teknisi).
+
+## 4. Aturan kerja
+
+1. Repo `junaidinrfx-hash/reedfox-itm-fss` adalah sumber bersama kode dan catatan; dikerjakan bergantian lewat akun pribadi dan Team.
+2. Sebelum mengubah aplikasi: pakai branch yang ditentukan / tercatat di `Status_Pengembangan.md`, baca kedua dokumen ini, lalu file kode terkait.
+3. Ubah tampilan/logika hanya di `_dev/build/prototipe.html` (dan `sync.js`), lalu jalankan `build.py`. File di akar repo adalah hasil build, jangan diedit langsung.
+4. Build dari sumber yang sama harus menghasilkan file identik dengan akar repo.
+5. Setelah perubahan: jalankan pemeriksaan yang sesuai (minimal build + `cmp`; e2e bila menyentuh sinkron/login/foto), perbarui `Status_Pengembangan.md`, commit & push ke branch kerja.
+6. Jangan merge ke `main` tanpa permintaan pemilik.
+7. Repo publik: jangan simpan PIN, kunci API, atau data klien di repo.
+8. Pasang ke Apps Script mengikuti `_dev/README.md`; catat nomor versi deployment di pesan commit berikutnya.
+9. "pindah akun" = simpan status, commit, push dulu. "lanjut" = mulai dari repo dan serah terima terakhir.
+
+## 5. Keputusan yang sudah terkonfirmasi
+
+Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
+- Bahasa tampilan: Indonesia.
+- Peran Admin ditulis "Project Administrator"; Teknisi ditampilkan "Lead Technician".
+- Tidak memakai skala prioritas temuan; AI tidak memakai istilah "jatuh tempo".
+- Data lama tidak menimpa hasil AI/isian Admin yang lebih baru (`a2KeepNewer_`).
+- Tim ReedFOX diisi Admin; tim visit otomatis diambil dari visit terakhir.
+- Semua sumber kode disatukan di `_dev/` (PR #1); `_dev/sync.js` lama dihapus.
+- Data dan foto di Google Drive, bukan di repo.
+
+## 6. Belum diketahui
+
+- **[BELUM DIKETAHUI]** Daftar lengkap jenis sistem yang akan didukung selain FM-200, Novec 1230, CO2.
+- **[BELUM DIKETAHUI]** Format final laporan PDF yang disetujui klien (saat ini cetak lewat browser).
+- **[BELUM DIKETAHUI]** Jumlah pengguna / pengaturan PIN per teknisi (kode lama punya `getTeknisiPin`/`setTeknisiPin`, belum jelas dipakai di ITM).
+- **[BELUM DIKETAHUI]** File Apps Script yang tidak ada di repo: `Index.html` dan "Mesin Laporan PM.js" aplikasi lama.
+- **[BELUM DIKETAHUI]** Apakah GitHub Pages atau `.../exec?app=itm` yang menjadi alamat utama untuk pengguna.
+- **[BELUM DIKETAHUI]** Rencana fitur berikutnya dan prioritasnya.
