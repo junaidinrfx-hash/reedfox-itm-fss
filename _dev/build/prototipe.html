@@ -997,7 +997,7 @@ const jen=['Inspeksi','uji fungsi'];if(v.weighing)jen.push('weighing');if(v.puff
 const cl=(v.sign&&v.sign.cli&&v.sign.cli.n)||'';const cf=(k,l,val)=>`<div><span>${cvic(k)}${l}</span><b>${val}</b></div>`;
 const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'—';
 const inf=(k,l,val,cls)=>`<div class="${cls||''}"><i>${cvic(k)}</i><p><span>${l}</span><b>${val}</b></p></div>`;
-const tgl=v.finish&&v.finish!==v.start?fdate(v.start)+' – '+fdate(v.finish):fdate(v.start)+(v.finish?'':' – selesai');
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];const dp=d=>{const p=String(d||'').split('-');return {d:+p[2],m:BLN[+p[1]-1]||'',y:p[0]}};const tgl=(()=>{if(!v.start)return '';const a=dp(v.start);if(!v.finish||v.finish===v.start)return `${a.d} ${a.m} ${a.y}`+(v.finish?'':' – selesai');const b=dp(v.finish);if(a.y!==b.y)return `${a.d} ${a.m} ${a.y} - ${b.d} ${b.m} ${b.y}`;if(a.m!==b.m)return `${a.d} ${a.m} - ${b.d} ${b.m} ${b.y}`;return `${a.d} - ${b.d} ${b.m} ${b.y}`})();
 
 const cover=`<section class="pg ff cov"><div class="ffbody cv3">
 <div class="c3eye">Form Checklist</div>
