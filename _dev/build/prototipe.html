@@ -997,7 +997,7 @@ const cl=(v.sign&&v.sign.cli&&v.sign.cli.n)||'';const cf=(k,l,val)=>`<div><span>
 const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'—';
 const inf=(k,l,val,cls)=>`<div class="${cls||''}"><span>${cvic(k)}${l}</span><b>${val}</b></div>`;
 const tgl=v.finish&&v.finish!==v.start?fdate(v.start)+' – '+fdate(v.finish):fdate(v.start)+(v.finish?'':' – selesai');
-const PJ=['Isi tanggal pelaksanaan dan nama tim sebelum pekerjaan dimulai.','Beri tanda centang pada kolom <b>Pass</b> (Sesuai), <b>Fail</b> (Tidak Sesuai), atau <b>N/A</b> (tidak tersedia / tidak diuji) untuk setiap butir.','Tulis nilai terukur lengkap dengan satuannya pada kolom Nilai atau Keterangan.','Setiap butir Fail diberi keterangan singkat. Temuan yang perlu tindak lanjut dicatat pada Catatan Lapangan.','Butir yang tidak termasuk lingkup kunjungan ini diberi tanda N/A.','Formulir yang telah diisi ditandatangani Lead Technician dan perwakilan klien, lalu diserahkan untuk penyusunan Laporan PM.'];
+
 const cover=`<section class="pg ff cov"><div class="ffbody cv3">
 <div class="c3eye">Form Checklist</div>
 <div class="c3t">Inspection, Testing &amp; Maintenance</div>
@@ -1008,7 +1008,6 @@ const cover=`<section class="pg ff cov"><div class="ffbody cv3">
 <div class="c3row">${inf('cl','Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'f')}</div></div>
 <div class="c3h">Daftar Isi</div>
 <div class="c3toc ${toc.length>1?'two':''}">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name)}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}<div class="ta w"><div class="tr"><span class="tah"><i>${String(toc.length+1).padStart(2,'0')}</i>Daftar Hadir</span><em data-tp="dh">Hal. ${pg+1}</em></div></div></div>
-<div class="c3h">Petunjuk Pengisian</div><ol class="c3pj">${PJ.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
 ${ffFoot()}</section>`;
 // renumber: cover=1, pages follow
 let html=cover+pages.join('');let k=0;html=html.replace(/<span class="ffpn">\d+<\/span>/g,()=>`<span class="ffpn">${++k}</span>`);return html}
