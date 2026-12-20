@@ -262,16 +262,10 @@ header.h .chip{background:rgba(255,255,255,.12);color:#fff}header.h .chip.c-acc{
 .c3eye{font:600 8.4px/1 Poppins,Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#F08A24;display:flex;align-items:center;gap:8px}.c3eye i{width:3px;height:3px;border-radius:50%;background:#F08A24}
 .c3t{font:800 29px/1.15 Poppins,Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;white-space:nowrap;letter-spacing:-.005em;margin-top:9px}
 .c3s{display:flex;align-items:center;gap:14px;margin-top:3px}.c3s span{font:500 15px/1.3 Poppins,Inter,sans-serif;color:#5B6386;letter-spacing:.02em}.c3s i{flex:1;height:2px;background:linear-gradient(90deg,#F08A24 0 70px,#E1E6EE 70px)}
-.c3card{margin-top:20px;background:rgba(255,255,255,.94);border:1px solid #DCE2EC;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(28,46,90,.07)}
-.c3cli{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;padding:16px 22px 14px;border-bottom:1px solid #E6EAF1;position:relative}
-.c3cli span,.c3g span{display:flex;align-items:center;gap:5px;font:500 7.2px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6B7290;margin-bottom:5px}
-.c3cli b{display:block;font-weight:600;font-size:10.5px;line-height:1.35;color:#1C2E5A}.c3cli b.nm{font-size:15px;font-weight:700;letter-spacing:.01em}
-.c3g{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px 18px;padding:15px 22px 13px}
-.c3g b{display:block;font-weight:600;font-size:9.6px;line-height:1.35;color:#1C2E5A}.c3g b small{display:block;font-weight:500;font-size:8.6px;color:#475467;margin-top:1px}.c3g em{display:block;border-bottom:1px dotted #9AA3BF;height:13px;width:88%}
-.c3res{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #EEF1F6;background:#F7F9FC;padding:9px 22px}
-.c3res .h{font:600 7.2px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6B7290;margin-right:6px}
-.c3res .p{font:600 8.4px/1 Poppins,Inter,sans-serif;color:#1C2E5A;background:#fff;border:1px solid #DCE2EC;border-radius:999px;padding:5px 10px}
-.c3res .p.ok{color:#fff;background:#1E8C5A;border-color:#1E8C5A}.c3res .p.bad{color:#fff;background:#D92D20;border-color:#D92D20}.c3res .p.na{color:#475467}
+.c3card{margin-top:20px;background:rgba(255,255,255,.94);border:1px solid #DCE2EC;border-radius:16px;padding:6px 22px}
+.c3row{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:16px;padding:11px 0 12px;border-top:1px solid #E6EAF1}.c3row:first-child{border-top:0}.c3row .w{grid-column:span 2}
+.c3row span{display:flex;align-items:center;gap:5px;font:500 7.4px/1 Poppins,Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6B7290;margin-bottom:6px}.c3row span svg{width:10px;height:10px;stroke:#6B7290}
+.c3row b{display:block;font:700 10.6px/1.4 Poppins,Inter,sans-serif;color:#1C2E5A}.c3row em{display:block;border-bottom:1px dashed #9AA3BF;height:14px;width:92%}
 .c3h{font:700 15px/1 Poppins,Inter,sans-serif;color:#1C2E5A;margin:22px 0 11px;display:flex;align-items:center;gap:12px}.c3h::after{content:'';flex:1;height:1px;background:#E1E6EE}
 .c3toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .c3toc .ta{background:rgba(255,255,255,.94);border:1px solid #DCE2EC;border-radius:14px;padding:11px 16px 8px}.c3toc .ta.w{grid-column:span 2;padding:10px 16px}
@@ -1010,8 +1004,9 @@ const cover=`<section class="pg ff cov"><div class="ffbody cv3">
 <div class="c3eye">Form Checklist</div>
 <div class="c3t">Inspection, Testing &amp; Maintenance</div>
 <div class="c3s"><span>Fire Suppression Systems</span><i></i></div>
-<div class="c3card"><div class="c3cli"><div><span>${cvic('kl')}Klien</span><b class="nm">${esc(v.client.toUpperCase())}</b></div><div><span>${cvic('lo')}Lokasi</span><b>${esc(v.loc||v.site)}</b></div></div>
-<div class="c3g">${inf('dc','Nomor Kontrak',esc(v.po||'—'))}${inf('cl','Kunjungan',`Ke-${v.no} dari ${v.of}<br><small>${esc(jtx)}</small>`)}${inf('ca','Tanggal Pelaksanaan',tgl)}${inf('us','Lead Technician',esc(v.lead))}${inf('us','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div></div>
+<div class="c3card"><div class="c3row r1">${inf('kl','Klien',esc(v.client.toUpperCase()))}${inf('lo','Lokasi',esc(v.loc||v.site),'w')}</div>
+<div class="c3row">${inf('dc','Nomor Kontrak',v.po?esc(v.po):'<em></em>')}${inf('cl','Kunjungan',`Ke-${v.no} dari ${v.of}<br>${esc(jtx)}`)}${inf('ca','Tanggal Pelaksanaan',tgl)}</div>
+<div class="c3row">${inf('us','Lead Technician',esc(v.lead))}${inf('us','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div></div>
 <div class="c3h">Daftar Isi</div>
 <div class="c3toc">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name.toUpperCase())}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><s></s><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}<div class="ta w"><div class="tr"><span class="tah"><i>${String(toc.length+1).padStart(2,'0')}</i>DAFTAR HADIR</span><s></s><em data-tp="dh">Hal. ${pg+1}</em></div></div></div>
 <div class="c3pj"><div class="c3h2">Petunjuk Pengisian</div><ol>${PJ.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>
