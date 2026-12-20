@@ -6,7 +6,7 @@
 <title>Prototipe PM Report System</title>
 <meta name="claude:search" content="Prototipe aplikasi mobile untuk teknisi pemeliharaan fire suppression system: checklist Pass/Fail per item, foto per item, pendataan equipment, weighing tabung, final check dan submit yang menghasilkan draft report. Ada juga tampilan Admin untuk review dan menerbitkan laporan. Mirip aplikasi field service atau inspection checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#F2F3F8;--ink:#344054;--head:#344054;--muted:#6B7290;--line:#E0E3EE;--line2:#CDD2E0;--acc:#F26A21;--accink:#B9501A;--soft:#FFF2E8;--ok:#1E8C5A;--oks:#E4F4EC;--bad:#C23B2A;--bads:#FDECEA;--warn:#A5660C;--warns:#FFF3D9;--chip:#EEF0F7}
 *{box-sizing:border-box;min-width:0}
@@ -256,31 +256,35 @@ header.h .chip{background:rgba(255,255,255,.12);color:#fff}header.h .chip.c-acc{
 .cvtoc .tr{display:flex;align-items:baseline;gap:6px;font-size:8.2px;color:#344054;padding:3.4px 0 3.4px 10px}.cvtoc .ta.w .tr{padding:0}
 .cvtoc .tr i{flex:1;border-bottom:1px dotted #C9CFDD}.cvtoc .tr em{font-style:normal;color:#F08A24;font-weight:500}
 .cvleg{margin-top:auto;font-size:6.8px;color:#6B7290;display:flex;align-items:center;gap:5px}
-/* cover v2 */
-.cov .ffbody.cv2{gap:0;padding:150px 56px 128px}
-.c2eye{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:#F08A24;font-weight:600}
-.c2t{font-size:29px;font-weight:800;text-transform:uppercase;white-space:nowrap;color:#1C2E5A;line-height:1.12;letter-spacing:-.015em;margin-top:8px}
-.c2s{font-size:20px;font-weight:600;color:#F08A24;line-height:1.2;margin-top:3px;letter-spacing:-.01em}
-.c2rule{display:block;width:56px;height:4px;border-radius:4px;background:#1C2E5A;margin-top:14px}
-.c2cli{margin-top:24px;background:#1C2E5A;border-radius:16px;color:#fff;display:grid;grid-template-columns:1.55fr 1fr;overflow:hidden;box-shadow:0 6px 18px rgba(28,46,90,.18)}
-.c2cli .l{padding:18px 22px;border-left:5px solid #F08A24}.c2cli .r{padding:18px 22px;background:#24386B;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.c2cli span{display:flex;align-items:center;gap:5px;font-size:6.8px;letter-spacing:.12em;text-transform:uppercase;color:#AEB9D6;margin-bottom:4px}.c2cli span.mt{margin-top:12px}
-.c2cli b{font-size:9.4px;font-weight:500;line-height:1.4;color:#fff;display:block}.c2cli b.nm{font-size:16px;font-weight:700;letter-spacing:.01em;line-height:1.25}
-.c2st{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
-.c2st .st{background:rgba(255,255,255,.92);border:1px solid #E1E6EE;border-radius:12px;padding:12px 12px 10px;position:relative;overflow:hidden}.c2st .st::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#1C2E5A}
-.c2st .st b{display:block;font-size:20px;font-weight:700;color:#1C2E5A;line-height:1.1}.c2st .st span{font-size:6.8px;letter-spacing:.1em;text-transform:uppercase;color:#6B7290}
-.c2st .st.ok::before{background:#1E8C5A}.c2st .st.ok b{color:#1E8C5A}.c2st .st.bad::before{background:#D92D20}.c2st .st.bad b{color:#D92D20}.c2st .st.na::before{background:#98A2B3}
-.c2toc .ta:nth-last-child(2):nth-child(odd){grid-column:span 2}
-.c2inf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 18px;margin-top:14px;background:rgba(255,255,255,.92);border:1px solid #E1E6EE;border-radius:12px;padding:14px 18px}
-.c2inf span{display:flex;align-items:center;gap:4px;font-size:6.6px;letter-spacing:.1em;text-transform:uppercase;color:#6B7290;margin-bottom:3px}
-.c2inf b{font-size:8.6px;font-weight:600;color:#1C2E5A;line-height:1.35}.c2inf em{display:block;border-bottom:1px dotted #9AA3BF;height:12px;width:85%}
-.c2h{font-size:12px;font-weight:700;color:#1C2E5A;margin:22px 0 10px;display:flex;align-items:center;gap:10px}.c2h::after{content:'';flex:1;height:1px;background:#E1E6EE}
-.c2toc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.c2toc .ta{background:rgba(255,255,255,.92);border:1px solid #E1E6EE;border-radius:12px;padding:10px 16px 8px}.c2toc .ta.w{grid-column:span 2;padding:9px 16px}
-.c2toc .tah{font-size:8.6px;font-weight:700;letter-spacing:.06em;color:#1C2E5A;display:flex;align-items:center;gap:8px;margin-bottom:5px}.c2toc .ta.w .tah{margin:0}
-.c2toc .tah i{font-style:normal;font-size:7.4px;font-weight:700;color:#fff;background:#F08A24;border-radius:6px;padding:2px 5px;letter-spacing:0}
-.c2toc .tr{display:flex;align-items:baseline;gap:6px;font-size:8.3px;color:#344054;padding:3px 0 3px 30px}.c2toc .ta.w .tr{padding:0}
-.c2toc .tr s{flex:1;border-bottom:1px dotted #C9CFDD;text-decoration:none}.c2toc .tr em{font-style:normal;color:#F08A24;font-weight:600}
+/* cover v3 */
+.cov .ffbody.cv3{gap:0;padding:140px 56px 124px}
+.cv3,.cv3 b{font-family:Poppins,Inter,system-ui,sans-serif}
+.c3eye{font:600 8.4px/1 Poppins,Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#F08A24;display:flex;align-items:center;gap:8px}.c3eye i{width:3px;height:3px;border-radius:50%;background:#F08A24}
+.c3t{font:800 29px/1.15 Poppins,Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;white-space:nowrap;letter-spacing:-.005em;margin-top:9px}
+.c3s{display:flex;align-items:center;gap:14px;margin-top:3px}.c3s span{font:500 15px/1.3 Poppins,Inter,sans-serif;color:#5B6386;letter-spacing:.02em}.c3s i{flex:1;height:2px;background:linear-gradient(90deg,#F08A24 0 70px,#E1E6EE 70px)}
+.c3card{margin-top:20px;background:rgba(255,255,255,.94);border:1px solid #DCE2EC;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(28,46,90,.07)}
+.c3cli{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;background:#1C2E5A;padding:15px 22px;border-bottom:3px solid #F08A24}
+.c3cli span,.c3g span{display:flex;align-items:center;gap:5px;font:500 7.2px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6B7290;margin-bottom:5px}.c3cli span{color:#AEB9D6}.c3cli span svg{stroke:#F5A445}
+.c3cli b{display:block;font-weight:600;font-size:10.5px;line-height:1.35;color:#fff}.c3cli b.nm{font-size:15px;font-weight:700;letter-spacing:.01em}
+.c3g{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px 18px;padding:15px 22px 13px}
+.c3g b{display:block;font-weight:600;font-size:9.6px;line-height:1.35;color:#1C2E5A}.c3g b small{display:block;font-weight:500;font-size:8.6px;color:#475467;margin-top:1px}.c3g em{display:block;border-bottom:1px dotted #9AA3BF;height:13px;width:88%}
+.c3res{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #EEF1F6;background:#F7F9FC;padding:9px 22px}
+.c3res .h{font:600 7.2px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6B7290;margin-right:6px}
+.c3res .p{font:600 8.4px/1 Poppins,Inter,sans-serif;color:#1C2E5A;background:#fff;border:1px solid #DCE2EC;border-radius:999px;padding:5px 10px}
+.c3res .p.ok{color:#fff;background:#1E8C5A;border-color:#1E8C5A}.c3res .p.bad{color:#fff;background:#D92D20;border-color:#D92D20}.c3res .p.na{color:#475467}
+.c3h{font:700 15px/1 Poppins,Inter,sans-serif;color:#1C2E5A;margin:22px 0 11px;display:flex;align-items:center;gap:12px}.c3h::after{content:'';flex:1;height:1px;background:#E1E6EE}
+.c3toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.c3toc .ta{background:rgba(255,255,255,.94);border:1px solid #DCE2EC;border-radius:14px;padding:11px 16px 8px}.c3toc .ta.w{grid-column:span 2;padding:10px 16px}
+.c3toc .ta:nth-last-child(2):nth-child(odd){grid-column:span 2}
+.c3toc .tah{font:700 9.6px/1.2 Poppins,Inter,sans-serif;letter-spacing:.04em;color:#1C2E5A;display:flex;align-items:center;gap:8px;margin-bottom:5px}.c3toc .ta.w .tah{margin:0}
+.c3toc .tah i{font-style:normal;font-size:7.6px;font-weight:700;color:#fff;background:#F08A24;border-radius:6px;padding:3px 6px}
+.c3toc .tr{display:flex;align-items:baseline;gap:6px;font:400 9.4px/1.3 Inter,sans-serif;color:#344054;padding:3px 0 3px 32px}.c3toc .ta.w .tr{padding:0}
+.c3toc .tr s{flex:1;border-bottom:1px dotted #C9CFDD;text-decoration:none}.c3toc .tr em{font-style:normal;color:#F08A24;font-weight:600}
+.c3pj{margin-top:2px;background:rgba(255,255,255,.94);border:1px solid #DCE2EC;border-radius:14px;padding:13px 18px 12px}
+.c3h2{font:700 10.5px/1 Poppins,Inter,sans-serif;color:#1C2E5A;display:flex;align-items:center;gap:8px;margin-bottom:9px}.c3h2::before{content:'';width:4px;height:13px;border-radius:2px;background:#F08A24}
+.c3pj ol{margin:0;padding:0;list-style:none;counter-reset:pj;display:flex;flex-direction:column;gap:5px}
+.c3pj li{counter-increment:pj;display:flex;gap:10px;font:400 8.6px/1.45 Inter,sans-serif;color:#344054}.c3pj li b{font-family:Inter,sans-serif;font-weight:600;color:#1C2E5A}
+.c3pj li::before{content:counter(pj);flex:none;width:16px;height:16px;border-radius:50%;background:#FDEBD8;color:#D9741A;font:700 7.6px/16px Poppins,Inter,sans-serif;text-align:center;margin-top:-1px}
 .cov .ffpn{display:none}.cvleg .bd{background:#1C2E5A;color:#fff;font-weight:600;font-size:6.2px;border-radius:999px;padding:2px 7px;margin-left:8px}
 .ffh2{font-size:10.5px;font-weight:600;margin-top:8px}
 .cvh{font-size:12px;font-weight:600;margin:30px 0 12px;padding-bottom:7px;border-bottom:1px solid #E1E6EE}
@@ -998,19 +1002,20 @@ let gt=0,gp=0,gf=0,gn=0,gph=0;const arow=toc.map(e=>{const a=e.a;let t=0,p=0,f=0
 const CVI={kl:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/>',lo:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',dc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',cl:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',ca:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',us:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};const cvic=k=>`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1C2E5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CVI[k]}</svg>`;
 const jen=['Inspeksi','uji fungsi'];if(v.weighing)jen.push('weighing');if(v.puff)jen.push('pressure test');const jtx=jen.slice(0,-1).join(', ')+' & '+jen[jen.length-1];
 const cl=(v.sign&&v.sign.cli&&v.sign.cli.n)||'';const cf=(k,l,val)=>`<div><span>${cvic(k)}${l}</span><b>${val}</b></div>`;
-const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'—';const cvw=k=>cvic(k).replace('stroke="#1C2E5A"','stroke="#F5A445"');
-const stat=(n,l,c)=>`<div class="st ${c||''}"><b>${n}</b><span>${l}</span></div>`;const inf=(k,l,val)=>`<div><span>${cvic(k)}${l}</span><b>${val}</b></div>`;
-const cover=`<section class="pg ff cov"><div class="ffbody cv2">
-<div class="c2top"><div class="c2eye">Form Checklist</div>
-<div class="c2t">Inspection, Testing &amp; Maintenance</div>
-<div class="c2s">Fire Suppression Systems</div><i class="c2rule"></i></div>
-<div class="c2cli"><div class="l"><span>${cvw('kl')}Klien</span><b class="nm">${esc(v.client.toUpperCase())}</b><span class="mt">${cvw('lo')}Lokasi</span><b>${esc(v.loc||v.site)}</b></div>
-<div class="r"><div><span>${cvw('cl')}Kunjungan</span><b>Ke-${v.no} dari ${v.of}</b></div><div><span>${cvw('ca')}Tanggal Pelaksanaan</span><b>${fdate(v.start)}${v.finish&&v.finish!==v.start?' – '+fdate(v.finish):(v.finish?'':' – selesai')}</b></div></div></div>
-<div class="c2st">${stat(v.areas.length,'Area')}${stat(gt,'Item Diperiksa')}${stat(gp,'Pass','ok')}${stat(gf,'Fail',gf?'bad':'')}${stat(gn,'N/A','na')}</div>
-<div class="c2inf">${inf('dc','Nomor Kontrak',esc(v.po||'—'))}${inf('cl','Lingkup Pekerjaan',esc(jtx))}${inf('dc','Sistem / Agent',esc(agents))}${inf('us','Lead Technician',esc(v.lead))}${inf('us','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div>
-<div class="c2h">Daftar Isi</div>
-<div class="c2toc">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name.toUpperCase())}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><s></s><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}<div class="ta w"><div class="tr"><span class="tah"><i>${String(toc.length+1).padStart(2,'0')}</i>DAFTAR HADIR</span><s></s><em data-tp="dh">Hal. ${pg+1}</em></div></div></div>
-<div class="cvleg">Keterangan kolom: <span class="bd">Pass</span> Sesuai <span class="bd">Fail</span> Tidak Sesuai <span class="bd">N/A</span> Tidak tersedia / tidak diuji</div>
+const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'—';
+const inf=(k,l,val,cls)=>`<div class="${cls||''}"><span>${cvic(k)}${l}</span><b>${val}</b></div>`;
+const tgl=v.finish&&v.finish!==v.start?fdate(v.start)+' – '+fdate(v.finish):fdate(v.start)+(v.finish?'':' – selesai');
+const PJ=['Isi tanggal pelaksanaan dan nama tim sebelum pekerjaan dimulai.','Beri tanda centang pada kolom <b>Pass</b> (Sesuai), <b>Fail</b> (Tidak Sesuai), atau <b>N/A</b> (tidak tersedia / tidak diuji) untuk setiap butir.','Tulis nilai terukur lengkap dengan satuannya pada kolom Nilai atau Keterangan.','Setiap butir Fail diberi keterangan singkat. Temuan yang perlu tindak lanjut dicatat pada Catatan Lapangan.','Butir yang tidak termasuk lingkup kunjungan ini diberi tanda N/A.','Formulir yang telah diisi ditandatangani Lead Technician dan perwakilan klien, lalu diserahkan untuk penyusunan Laporan PM.'];
+const cover=`<section class="pg ff cov"><div class="ffbody cv3">
+<div class="c3eye">Form Checklist</div>
+<div class="c3t">Inspection, Testing &amp; Maintenance</div>
+<div class="c3s"><span>Fire Suppression Systems</span><i></i></div>
+<div class="c3card"><div class="c3cli"><div><span>${cvic('kl')}Klien</span><b class="nm">${esc(v.client.toUpperCase())}</b></div><div><span>${cvic('lo')}Lokasi</span><b>${esc(v.loc||v.site)}</b></div></div>
+<div class="c3g">${inf('dc','Nomor Kontrak',esc(v.po||'—'))}${inf('cl','Kunjungan',`Ke-${v.no} dari ${v.of}<br><small>${esc(jtx)}</small>`)}${inf('ca','Tanggal Pelaksanaan',tgl)}${inf('us','Lead Technician',esc(v.lead))}${inf('us','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div>
+<div class="c3res"><span class="h">Ringkasan</span><span class="p">${v.areas.length} Area · Sistem ${esc(agents)}</span><span class="p">${gt} Butir</span><span class="p ok">${gp} Pass</span><span class="p ${gf?'bad':''}">${gf} Fail</span><span class="p na">${gn} N/A</span></div></div>
+<div class="c3h">Daftar Isi</div>
+<div class="c3toc">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name.toUpperCase())}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><s></s><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}<div class="ta w"><div class="tr"><span class="tah"><i>${String(toc.length+1).padStart(2,'0')}</i>DAFTAR HADIR</span><s></s><em data-tp="dh">Hal. ${pg+1}</em></div></div></div>
+<div class="c3pj"><div class="c3h2">Petunjuk Pengisian</div><ol>${PJ.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>
 ${ffFoot()}</section>`;
 // renumber: cover=1, pages follow
 let html=cover+pages.join('');let k=0;html=html.replace(/<span class="ffpn">\d+<\/span>/g,()=>`<span class="ffpn">${++k}</span>`);return html}
