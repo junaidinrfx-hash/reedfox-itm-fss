@@ -51,7 +51,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Perubahan terakhir
 
-- 20 Des 2026 (`claude/project-thread-l24fob`): PDF Form Checklist: tulisan "Fire Suppression Systems" (cover & halaman isi) jadi oranye #F08A24; kolom PASS/FAIL/N/A dilebarkan 28→40px di semua tabel (permintaan pemilik). Pemeriksaan: semua baris tetap 1 baris, tidak ada teks terpotong/meluber, tidak lewat tepi kanan, header 34px. Perubahan tampilan saja.
+- 20 Des 2026 (`claude/project-thread-l24fob`): PDF Form Checklist: tulisan "Fire Suppression Systems" (cover & halaman isi) jadi oranye #F08A24; kolom PASS/FAIL/N/A dilebarkan 28→40px di semua tabel (permintaan pemilik). Judul grup B Visual Inspection di PDF: "FIRE DETECTORS". Pemeriksaan: semua baris tetap 1 baris, tidak ada teks terpotong/meluber, tidak lewat tepi kanan, header 34px. Perubahan tampilan saja.
 
 - 20 Des 2026 (`claude/project-thread-l24fob`): tabel Cylinder Weighing disederhanakan karena membingungkan (masukan pemilik): kolom PREVIOUS WEIGHT dihapus; PDF kini NO, SERIAL NUMBER, LABEL WEIGHT (KG), CURRENT WEIGHT (KG), DIFFERENCE (%), PASS, FAIL; angka 1 desimal (52,0). Selisih = (sekarang − berat total label) dalam % berat isi agent (permintaan pemilik: satuan %); batas tetap 5% berat isi agent (10% CO2). Tabung pilot punya isian sendiri "Berat Total Tabung Pilot" di item label (batas 10% berat label); tanpa label, cadangan tetap visit lalu. Judul kolom tabel weighing 1 baris (kolom Serial Number dipersempit, 3 kolom angka 124px). Layar Weighing, Findings, Report ikut. Nomor item PDF kini sewarna teks item (commit 99629d1). Pemeriksaan: render PDF demo BRI & Sarinah tidak meluber/tidak lewat tepi, header 34px, uji layar teknisi, e2e `ERR []`.
 
