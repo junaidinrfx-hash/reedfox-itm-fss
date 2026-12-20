@@ -65,7 +65,7 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
 - Tim ReedFOX diisi Admin; tim visit otomatis diambil dari visit terakhir.
 - Semua sumber kode disatukan di `_dev/` (PR #1); `_dev/sync.js` lama dihapus.
 - Data dan foto di Google Drive, bukan di repo.
-- PDF Form Checklist (disetujui pemilik, Des 2026): kop surat dari file asli "Kop Surat RFX Ultimate.ai" dipakai apa adanya (SVG vektor, penuh sampai tepi); cover berjudul "INSPECTION, TESTING & MAINTENANCE" (kapital, 1 baris) + "Fire Suppression Systems"; cover tanpa ringkasan hasil, tanpa blok navy, tanpa aksen garis oranye vertikal, tanpa kotak latar ikon/nomor, tanpa strip info dokumen; font cover Plus Jakarta Sans; garis pembatas tipis samar dan seragam. Form Checklist tanpa halaman Daftar Hadir (cukup kotak tanda tangan klien & ReedFOX di akhir tiap area); halaman isi tanpa kotak info klien dan tanpa nomor halaman; header tabel navy.
+- PDF Form Checklist (disetujui pemilik, Des 2026): kop surat dari file asli "Kop Surat RFX Ultimate.ai" dipakai apa adanya (SVG vektor, penuh sampai tepi); cover berjudul "INSPECTION, TESTING & MAINTENANCE" (kapital, 1 baris) + "Fire Suppression Systems"; cover tanpa ringkasan hasil, tanpa blok navy, tanpa aksen garis oranye vertikal, tanpa kotak latar ikon/nomor, tanpa strip info dokumen; font cover Plus Jakarta Sans; garis pembatas tipis samar dan seragam. Judul bagian & judul kolom tabel Form Checklist berbahasa Inggris. Form Checklist tanpa halaman Daftar Hadir (cukup kotak tanda tangan klien & ReedFOX di akhir tiap area); halaman isi tanpa kotak info klien dan tanpa nomor halaman; header tabel navy.
 - Admin mengisi Nomor Kontrak/PO per visit (kartu "Data Proyek" di Review).
 
 ## 6. Belum diketahui
