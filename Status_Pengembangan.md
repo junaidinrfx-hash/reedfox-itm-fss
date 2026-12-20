@@ -5,7 +5,8 @@ Terakhir diperbarui: 20 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Apli
 ## Repo & branch
 
 - Repo: https://github.com/junaidinrfx-hash/reedfox-itm-fss (publik)
-- **Branch kerja saat ini: `claude/project-thread-4ihyur`** (sementara, untuk melanjutkan PR #1)
+- **Branch kerja saat ini: `claude/project-thread-l24fob`** (dibuat dari `claude/project-thread-4ihyur` untuk pekerjaan PDF Form Checklist; belum di-merge ke mana pun)
+- Branch dasar: `claude/project-thread-4ihyur` (PR #1)
 - PR #1 "Satukan sumber kode terbaru ke repo (_dev)": **masih terbuka**, belum di-merge ke `main`.
 - Selisih dengan `main`: 1 commit kode (`575204e`), hanya di `_dev/` dan `README.md`. File live di akar repo sama dengan `main`.
 - `main` = commit `72550bd` (menurut PR #1 sama dengan Apps Script versi 36).
@@ -30,7 +31,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 | Terbitkan laporan (`issued`, kunci Teknisi) | Belum diuji | |
 | Hapus visit (Admin), daftar tim (`people`), sheet "ITM Visit" | Belum diuji | |
 | Jadwal (filter, visit berikutnya), Akun (profil) | Belum diuji | dibuat di commit `72550bd`/`96b70e1` |
-| Dokumen form/laporan dan cetak | Tampilan | memakai `window.print()`, belum ada PDF dari server |
+| Form Checklist → PDF (tombol Unduh PDF) | Berfungsi (uji Playwright, data demo) | lewat dialog cetak browser ("Simpan sebagai PDF"); A4 tanpa margin, semua halaman keluar, nama file otomatis. Belum dicoba di ponsel/iOS |
+| Report → PDF | Belum diuji | ikut cara cetak yang sama; halaman report panjang mengalir ke beberapa halaman A4, tata letak per halaman belum dirapikan |
 
 ## Hasil pemeriksaan (20 Des 2026, branch `claude/project-thread-4ihyur`)
 
@@ -48,6 +50,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Perubahan terakhir
 
+- 20 Des 2026 (`claude/project-thread-l24fob`): perbaiki Unduh PDF. Sebelumnya cetak hanya menghasilkan 1 halaman (wadah aplikasi tinggi tetap). Sekarang halaman dokumen disalin ke wadah cetak `#prt`, `@page` A4 margin 0, tiap halaman Form Checklist tepat 1 lembar A4, judul file `Form Checklist - <site> Visit <n>`. Diuji: data demo BRI Tabanan 4 area → 21 halaman A4; build + e2e `ERR []`.
+
 - 20 Des 2026: tambah `Pedoman_Aplikasi.md` dan `Status_Pengembangan.md` (dokumentasi saja, kode tidak diubah).
 
 ## Pekerjaan berikutnya
@@ -56,4 +60,5 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 2. Lengkapi info bertanda [BELUM DIKETAHUI] di `Pedoman_Aplikasi.md`.
 3. Perluas e2e: checklist lengkap, tanda tangan, submit, review, terbit.
 4. Uji AI di server asli dengan kunci Gemini.
-5. Tentukan format laporan PDF final.
+5. Tentukan format laporan PDF final (Form Checklist sudah mengikuti kop ReedFOX; Report belum dirapikan per halaman).
+6. Coba Unduh PDF di ponsel Android/iOS (PWA) dan di Apps Script `?app=itm`.

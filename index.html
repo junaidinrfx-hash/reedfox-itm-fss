@@ -176,7 +176,9 @@ canvas.sig{width:100%;height:150px;border:1px dashed var(--line2);border-radius:
 .dgal figcaption{font-size:8.5px;color:#5B6386}.dgal figcaption b{font-weight:500}
 .sigrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F7}.sigrow:last-child{border-bottom:none}
 .sigrow img{height:34px;max-width:110px}
-@media print{body *{visibility:hidden}.pgs,.pgs *{visibility:visible}.pgs{position:absolute;left:0;top:0;zoom:1!important}.pg{break-after:page;box-shadow:none}}
+#prt{display:none}
+@page{size:A4;margin:0}
+@media print{html,body{height:auto!important;background:#fff!important;overflow:visible!important}body>*:not(#prt){display:none!important}#prt{display:block}#prt .pg{width:210mm;min-height:297mm;margin:0;box-shadow:none;border-radius:0;break-after:page;page-break-after:always}#prt .pg.ff{height:297mm;min-height:0;overflow:hidden}#prt .pg:last-child{break-after:auto;page-break-after:auto}}
 .eqr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F7}.eqr:last-child{border-bottom:none}.eqr.z .nm{color:#8A91AE}
 .qs{display:flex;align-items:center;background:#F4F5FA;border-radius:10px;flex:none}.qs button{width:32px;height:32px;border:none;background:none;font-size:16px;color:var(--head);border-radius:10px}.qs button:disabled{color:#C3C8D8}.qs span{min-width:22px;text-align:center;font-size:13px;font-weight:500;color:var(--head)}
 .eqk{width:32px;height:32px;border-radius:50%;border:1.5px solid #D3D8E2;background:#fff;color:#C3C8D8;display:flex;align-items:center;justify-content:center;flex:none}.eqk.on{background:#1E8C5A;border-color:#1E8C5A;color:#fff}
@@ -1268,7 +1270,7 @@ draft(){S.sheet={t:'draft'};render()},
 review(){S.lb=null;S.vid=el.dataset.id;const vv=DB.visits.find(x=>x.id===el.dataset.id);S.tab=vv&&vv.status!=='progress'?'doc':'sum';S.dtab='report';go('review')},
 odoc(){if(el.dataset.id)S.vid=el.dataset.id;S.doc=el.dataset.v;S.docBack=el.dataset.b||null;S.dz=false;go('doc')},
 dzoom(){S.dz=!S.dz;render()},
-dprint(){try{window.print()}catch(e){toast('PDF siap diunduh di aplikasi asli')}},
+dprint(){const src=app.querySelector('.pgs');if(!src)return;let pr=document.getElementById('prt');if(!pr){pr=document.createElement('div');pr.id='prt';document.body.appendChild(pr)}pr.innerHTML=src.innerHTML;const v=V(),t0=document.title,rep=(el.dataset.v||S.doc)==='report';document.title=((rep?(v.status==='issued'?'Report':'Draft Report'):'Form Checklist')+' - '+v.site+' Visit '+v.no).replace(/[\\/:*?"<>|]+/g,' ');const done=()=>{pr.innerHTML='';document.title=t0;removeEventListener('afterprint',done)};addEventListener('afterprint',done);try{window.print()}catch(e){done();toast('PDF siap diunduh di aplikasi asli')}},
 tab(){S.tab=v;render()},
 dtab(){S.dtab=v;render()}, airun(){aiRun(V(),aiPending(V()).length===0)}, fpr(){const[id,p]=v.split('|'),x=findings(V()).find(y=>y.id===id);if(!x)return;x.o.pr=x.o.pr===p?'':p;x.o.prMan=1;save();render()},
 lbo(){S.lb=+v;render()},
