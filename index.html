@@ -593,6 +593,10 @@ footer.rvf .btn[disabled]{opacity:.45;cursor:not-allowed}
 .pg.ff:not(.cov) .fft2 td.qn{color:#1C2E5A}
 .pg.ff:not(.cov) .fft2 td.no{color:#8A93B2}
 .pg.ff:not(.cov) .fft2 td.kt{color:#5B6386}
+.pg.ff:not(.cov) .fft2 td.ur{white-space:nowrap}
+.pg.ff:not(.cov) .fft2 td.kt{max-width:0}
+.pg.ff:not(.cov) .fft2 td.kt>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg.ff:not(.cov) .fft2 th.c{padding-left:3px;padding-right:3px}
 .pg.ff:not(.cov) .fft2 td.kt.bad,.pg.ff:not(.cov) .fft2 td.bad{color:#E07B1A}
 .pg.ff:not(.cov) .fft2 tr.off td{color:#B9BFD2}
 .pg.ff:not(.cov) .ffnote,.pg.ff:not(.cov) .ffsig>div{border:.6px solid #D3D9E3;border-radius:8px;background:rgba(255,255,255,.55)}
@@ -815,6 +819,10 @@ catch(e){toast('AI gagal: '+(e&&e.message||e))}finally{delete AIQ[v.id];if(S.vid
 async function aiNotes(v,a){if(!v||!a||!window.ITM_AI||!navigator.onLine||AIQ['n'+a.id])return;const t=(a.notes||'').trim();if(!t||(a.notesAiAt&&a.notesAi===a.notes))return;AIQ['n'+a.id]=1;
 try{const res=await window.ITM_AI([{id:a.id+'~N',kind:'notes',area:a.name,note:t}]);const o=(res||[])[0];
 if(o&&!o.err&&o.note&&(a.notes||'').trim()===t){a.notes0=t;a.notes=o.note;a.notesAi=o.note;a.notesAiAt=Date.now();save();const el=document.activeElement;if(!(el&&el.dataset&&el.dataset.notes)){S._keep=true;render()}}}catch(e){}finally{delete AIQ['n'+a.id]}}
+const KTL=30;
+async function aiShort(v){if(!v||!window.ITM_AI||!navigator.onLine||AIQ['s'+v.id])return;const L=[];v.areas.forEach(a=>secsOf(a).forEach(s=>s.items.forEach(i=>{const key=s.kind+':'+i.k,r=a.res[key];if(r&&(r.rm||'').trim().length>KTL&&r.shOf!==r.rm&&!(r.shTry===r.rm))L.push({q:{id:a.id+'~'+key,kind:'short',area:a.name,title:i.t,note:r.rm},r,rm:r.rm})})));if(!L.length)return;AIQ['s'+v.id]=1;let ok=0;
+try{for(let k=0;k<L.length;k+=6){const part=L.slice(k,k+6);part.forEach(x=>{x.r.shTry=x.rm});const res=(await window.ITM_AI(part.map(x=>x.q)))||[];res.forEach(o=>{const x=part.find(y=>y.q.id===(o&&o.id));if(x&&!o.err&&o.sh&&x.r.rm===x.rm){x.r.sh=o.sh;x.r.shOf=x.rm;ok++}})}}catch(e){}finally{delete AIQ['s'+v.id]}
+if(ok){save();if(S.view==='doc'&&S.vid===v.id&&S.doc!=='report'){S._keep=true;render()}}}
 async function aiInline(v,a,key){if(!v||!a||!window.ITM_AI||!navigator.onLine)return;const r=a.res[key];if(!r||r.s!=='bad'||!(r.rm||'').trim())return;if(r.aiAt&&r.aiOut===r.rm)return;
 const x=findings(v).find(y=>y.id===a.id+'~'+key);if(!x)return;r._aiBusy=1;
 try{const res=await window.ITM_AI([{id:x.id,area:a.name,title:x.t,value:x.v?x.v+' '+(x.m?x.m.u:''):'',note:r.rm,ctx:aiCtx(x).slice(3),photos:(x.ph||[]).filter(p=>typeof p==='string'&&p.startsWith('d:')).map(p=>p.slice(2)).slice(0,3)}]);const o=(res||[])[0];
@@ -1046,17 +1054,17 @@ const ffic=k=>`<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke=
 let FFP=0;const ffFoot=()=>`</div>`;
 function ffHead(v,a,title,cont){return `<div class="ffbody"><div class="ffhd"><div class="ffttl">Inspection, Testing &amp; Maintenance</div><span class="ffpill">${esc((a?a.name:title).toUpperCase())}</span><div class="ffsub"><span>Fire Suppression Systems</span><i></i></div></div>`}
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];function ftgl(v){const dp=d=>{const p=String(d||'').split('-');return {d:+p[2],m:BLN[+p[1]-1]||'',y:p[0]}};if(!v.start)return '';const a=dp(v.start);if(!v.finish||v.finish===v.start)return `${a.d} ${a.m} ${a.y}`+(v.finish?'':' – selesai');const b=dp(v.finish);if(a.y!==b.y)return `${a.d} ${a.m} ${a.y} - ${b.d} ${b.m} ${b.y}`;if(a.m!==b.m)return `${a.d} ${a.m} - ${b.d} ${b.m} ${b.y}`;return `${a.d} - ${b.d} ${b.m} ${b.y}`}
-const FFTH=(c2='URAIAN PEMERIKSAAN',c3='NILAI')=>`<thead><tr><th style="width:30px">NO</th><th>${c2}</th><th style="width:78px">${c3}</th><th class="c" style="width:28px">PASS</th><th class="c" style="width:28px">FAIL</th><th class="c" style="width:28px">N/A</th><th style="width:190px">KETERANGAN</th></tr></thead>`;
+const FFTH=(c2='URAIAN PEMERIKSAAN',c3='NILAI')=>`<thead><tr><th style="width:30px">NO</th><th>${c2}</th><th style="width:78px">${c3}</th><th class="c" style="width:28px">PASS</th><th class="c" style="width:28px">FAIL</th><th class="c" style="width:28px">N/A</th><th style="width:170px">KETERANGAN</th></tr></thead>`;
 const ffRes=r=>{r=r||{};return `<td class="c">${FCK(r.s==='ok')}</td><td class="c">${FCK(r.s==='bad')}</td><td class="c">${FCK(r.s==='na')}</td>`};
 // baris tabel: {h: tinggi perkiraan px, html, g: baris grup}
 function ffRows(a,s,letter,opts={}){const kd=s.kind,R=[];if(!opts.noGrp)R.push({h:29,g:1,html:`<tr class="grp"><td><span class="lt">${letter}</span></td><td colspan="5">${esc(s.t.toUpperCase())}</td><td class="gr">${opts.sub||''}</td></tr>`});
- s.items.forEach((i,n)=>{const r=a.res[kd+':'+i.k]||{};const t=fullT(i,a,kd);R.push({h:t.length>54?33:22,html:`<tr><td class="no">${n+1}</td><td>${t}</td><td class="nv">${vtxt(a,kd,i,r)}</td>${ffRes(r)}<td class="kt ${r.s==='bad'?'bad':''}">${esc(r.rm||'')}</td></tr>`})});return R}
+ s.items.forEach((i,n)=>{const r=a.res[kd+':'+i.k]||{};const t=fullT(i,a,kd);R.push({h:22,html:`<tr><td class="no">${n+1}</td><td class="ur">${t}</td><td class="nv">${vtxt(a,kd,i,r)}</td>${ffRes(r)}<td class="kt ${r.s==='bad'?'bad':''}"><div>${esc(r.sh&&r.shOf===r.rm?r.sh:(r.rm||''))}</div></td></tr>`})});return R}
 function ffEqRows(a){let L=0;const R=[];EQ.forEach(([g,l])=>{R.push({h:29,g:1,html:`<tr class="grp"><td><span class="lt">${String.fromCharCode(65+L++)}</span></td><td colspan="6">${esc(g)}</td></tr>`});l.forEach(([k,nm],n)=>{const q=+(a.eq||{})[k]||0,b=(a.br||{})[k]||{};R.push({h:22,html:`<tr class="${q?'':'off'}"><td class="no">${n+1}</td><td>${esc(nm)}</td><td class="c">${q?esc(b.m||''):'—'}</td><td class="c">${q?esc(b.pn||''):'—'}</td><td class="c qn">${q||''}</td><td class="c">${q?'Ea':''}</td><td class="c">${FCK(q>0)}</td></tr>`})})});
  if((a.il||[]).length)R.push({h:29,g:1,html:`<tr class="grp"><td><span class="lt">${String.fromCharCode(65+L++)}</span></td><td colspan="6">INTERLOCK SYSTEMS</td></tr>`},...(a.il||[]).map((k,n)=>({h:22,html:`<tr><td class="no">${n+1}</td><td>${esc((ILS.find(x=>x[0]===k)||[k,k])[1])}</td><td class="c">—</td><td class="c">—</td><td class="c qn">1</td><td class="c">Sistem</td><td class="c">${FCK(true)}</td></tr>`})));return R}
 const FFEQH=`<thead><tr><th style="width:30px">NO</th><th>PERALATAN</th><th style="width:92px">MEREK</th><th style="width:92px">PART NUMBER</th><th class="c" style="width:46px">JUMLAH</th><th class="c" style="width:44px">SATUAN</th><th class="c" style="width:30px">CEK</th></tr></thead>`;
 function ffWeighRows(a){return a.weigh.map((w,n)=>{const d=diff(w),bad=d!==null&&Math.abs(d)>10;return {h:22,html:`<tr><td class="no">${n+1}</td><td>${esc(w.sn||'')}</td><td class="c">${esc(String(w.last||'').replace('.',','))}</td><td class="c qn">${esc(String(w.now||'').replace('.',','))}</td><td class="c ${bad?'bad':''}">${d===null?'':(d>0?'+':'')+fmt(d)+'%'}</td><td class="c">${FCK(w.now&&!bad)}</td><td class="c">${FCK(bad)}</td></tr>`}})}
 const FFWH=`<thead><tr><th style="width:30px">NO</th><th>SERIAL NUMBER TABUNG</th><th class="c" style="width:96px">BERAT VISIT LALU (KG)</th><th class="c" style="width:90px">BERAT TOTAL (KG)</th><th class="c" style="width:56px">SELISIH</th><th class="c" style="width:28px">PASS</th><th class="c" style="width:28px">FAIL</th></tr></thead>`;
-function ffNote(a,v){const L=[];if((a.notes||'').trim())esc(a.notes).split(/\n+/).forEach(l=>L.push(l));findings(v).filter(x=>x.a===a).forEach(x=>L.push(esc(x.t)+(x.rm?' — '+esc(x.rm):'')));if(!L.length)L.push('Seluruh peralatan yang diperiksa dalam kondisi baik.');L.push('');
+function ffNote(a,v){const L=[];if((a.notes||'').trim())esc(a.notes).split(/\n+/).forEach(l=>L.push(l));findings(v).filter(x=>x.a===a).forEach(x=>L.push(esc(x.t)+(x.rm?' — '+esc(x.rm):'')));secsOf(a).forEach(s=>s.items.forEach(i=>{const r=a.res[s.kind+':'+i.k];if(r&&r.s!=='bad'&&(r.rm||'').length>KTL)L.push(esc(i.t)+' — '+esc(r.rm))}));if(!L.length)L.push('Seluruh peralatan yang diperiksa dalam kondisi baik.');L.push('');
  return {h:46+L.length*23,html:`<div class="ffnote"><div class="nh">Catatan Lapangan</div>${L.map(l=>`<div class="ln">${l||'&nbsp;'}</div>`).join('')}</div>`}}
 function ffSign(v){const s=v.sign||{},c=s.cli||{},t=s.tech||{};const box=(lbl,org,img,n,j)=>`<div><i></i><span>${lbl}</span><small class="org">${org}</small><div class="sb">${img?`<img src="${img}" alt="Tanda tangan">`:''}</div><b>${n?esc(n).toUpperCase():''}</b><small class="jb">${esc(j||'')}${!n?'(nama jelas)':''}</small></div>`;
  return {h:112,html:`<div class="ffsig">${box('Disetujui oleh',esc(v.client.toUpperCase()),c.img,c.n,c.j)}${box('Dikerjakan oleh','PT REEDFOX ULTIMATE INDONESIA',t.img,v.lead,'Lead Technician')}</div>`}}
@@ -1157,7 +1165,7 @@ return (cover+sum+areas+find+foto+sah).replace(/<section class="pg/g,`<section c
 VIEWS.doc=()=>{const v=V(),rep=S.doc==='report',back=S.docBack||(S.role==='admin'?'review':'done');
 const t=rep?(v.status==='issued'?'Report Final':'Draft Report'):'Form Checklist';
 return hdr(t,esc(v.site)+' · Visit '+v.no,back,`<button class="ib" data-a="dzoom" aria-label="Ubah ukuran">${sv(S.dz?'x':'eye')}</button>`)+`<main class="docv"><div class="pgs${S.dz?' full':''}">${rep?docReport(v):docForm(v)}</div></main><footer class="f"><button class="btn pri" data-a="dprint">${sv('pdf')}Unduh PDF</button></footer>`};
-function fitDocs(){const p=app.querySelector('.pgs'),m=p&&p.closest('main');if(!m||!p)return;ffSplit(p);const dv=m.classList.contains('docv');p.style.zoom=(dv&&S.dz)?1:Math.min(1,(m.clientWidth-(dv?24:32))/794)}
+function fitDocs(){const p=app.querySelector('.pgs'),m=p&&p.closest('main');if(p&&S.view==='doc'&&S.doc!=='report')aiShort(V());if(!m||!p)return;ffSplit(p);const dv=m.classList.contains('docv');p.style.zoom=(dv&&S.dz)?1:Math.min(1,(m.clientWidth-(dv?24:32))/794)}
 window.addEventListener('resize',fitDocs);window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());
 // ---------------- admin
 VIEWS.ahome=()=>{const SC=schedAll(),c=k=>SC.filter(x=>x.st===k).length,sub=DB.visits.filter(v=>v.status==='submitted'),prog=DB.visits.filter(v=>v.status==='progress');

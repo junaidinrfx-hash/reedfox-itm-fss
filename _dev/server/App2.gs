@@ -215,6 +215,17 @@ var A2_AI_NOTES_PROMPT = [
   'Jawab HANYA JSON: {"note":"..."}'
 ].join('\n');
 
+var A2_AI_SHORT_PROMPT = [
+  'Kamu adalah engineer senior fire suppression system di PT ReedFOX.',
+  'Ringkas keterangan temuan di bawah untuk kolom KETERANGAN di Form Checklist yang sempit (1 baris).',
+  'Maksimal 32 karakter termasuk spasi, tanpa titik di akhir. Ambil inti masalahnya saja dan pertahankan angka/kode penting.',
+  'Buang kata pengantar ("dalam kondisi", "dengan pesan", "pada", "sehingga"). Istilah teknis tetap bahasa Inggris. Singkatan teknis umum boleh (Batt., Int., Res., HT).',
+  'Jangan menambah fakta yang tidak ada di keterangan.',
+  'Contoh: "Panel dalam kondisi Fault dengan pesan Batt. Int. Res. High, indikator Common Fault dan Abort menyala." -> "Fault: Batt. Int. Res. High"',
+  'Contoh: "Stamping pada tabung menunjukkan tahun produksi 01/2010 dan sudah melewati jadwal hydrotest." -> "Produksi 2010, lewat Hydrotest"',
+  'Jawab HANYA JSON: {"sh":"..."}'
+].join('\n');
+
 function a2Ai_(token, items) {
   auth_(token);
   var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
@@ -225,10 +236,10 @@ function a2Ai_(token, items) {
 }
 
 function a2AiOne_(key, it) {
-  var isN = it.kind === 'notes';
-  var parts = [{ text: isN ? A2_AI_NOTES_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nCatatan teknisi: ' + (it.note || '') : A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
+  var isN = it.kind === 'notes', isS = it.kind === 'short';
+  var parts = [{ text: isS ? A2_AI_SHORT_PROMPT + '\n\nItem: ' + (it.title || '-') + '\nKeterangan: ' + (it.note || '') : isN ? A2_AI_NOTES_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nCatatan teknisi: ' + (it.note || '') : A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
     (it.value ? '\nNilai terukur: ' + it.value : '') + (it.ctx ? '\nKonteks: ' + it.ctx : '') + '\nCatatan teknisi: ' + (it.note || '(kosong)') }];
-  (it.photos || []).slice(0, 3).forEach(function (fid) {
+  (isS ? [] : it.photos || []).slice(0, 3).forEach(function (fid) {
     try {
       var b = DriveApp.getFileById(fid).getBlob();
       parts.push({ inline_data: { mime_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } });
@@ -255,6 +266,7 @@ function a2AiOne_(key, it) {
     var m = out.match(/\{[\s\S]*\}/), o = null;
     try { o = m && JSON.parse(m[0]); } catch (x) { }
     if (!o) { last = 'Jawaban AI tidak terbaca (' + models[i] + ' ' + ((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || '-') + ').'; continue; }
+    if (isS) return { id: it.id, sh: String(o.sh || '').trim().replace(/\.$/, '').slice(0, 40) };
     if (isN) return { id: it.id, note: String(o.note || '').trim() };
     var pr = /tinggi/i.test(o.pr) ? 'Tinggi' : /rendah/i.test(o.pr) ? 'Rendah' : 'Sedang';
     return { id: it.id, note: String(o.note || '').trim(), rec: String(o.rec || '').trim(), pr: pr };
