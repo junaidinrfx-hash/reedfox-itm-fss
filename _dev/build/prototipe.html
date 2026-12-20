@@ -575,14 +575,13 @@ footer.rvf .btn[disabled]{opacity:.45;cursor:not-allowed}
 @container app (min-width:900px){.apmn{display:flex}.apnav{display:flex}.bnav{display:none!important}.apb.apx{padding-top:16px;padding-bottom:26px}.apx .apg .g2{font-size:24px}}
 /* halaman isi v2 (senada cover) */
 .pg.ff:not(.cov) .ffinfo{display:block;border:.6px solid #D3D9E3;border-radius:14px;background:rgba(255,255,255,.55);padding:0 16px}
-.pg.ff:not(.cov) .ffinfo .fr{display:grid;grid-template-columns:1.25fr 1fr .8fr;column-gap:14px;height:42px;box-sizing:border-box;align-items:center}
-.pg.ff:not(.cov) .ffinfo .fr .w{grid-column:span 2}
-.pg.ff:not(.cov) .ffinfo .fr>div{display:flex;align-items:center;gap:9px;min-width:0}
-.pg.ff:not(.cov) .ffinfo .fr>div>i{flex:none;width:16px;display:flex;justify-content:center}
+.pg.ff:not(.cov) .ffinfo .fr{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;column-gap:24px;min-height:46px;padding:9px 0;box-sizing:border-box;align-items:start}
+.pg.ff:not(.cov) .ffinfo .fr>div{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.pg.ff:not(.cov) .ffinfo .fr>div>i{flex:none;width:16px;display:flex;justify-content:center;margin-top:5px}
 .pg.ff:not(.cov) .ffinfo .fr>div>i svg{width:14px;height:14px;stroke:#F9A51A}
 .pg.ff:not(.cov) .ffinfo p{margin:0;min-width:0}
 .pg.ff:not(.cov) .ffinfo span{display:block;font:600 8.6px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#1C2E5A;margin-bottom:4px}
-.pg.ff:not(.cov) .ffinfo b{display:block;font:400 9.6px/1.3 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.015em;color:#3A4560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg.ff:not(.cov) .ffinfo b{display:block;font:400 9.6px/1.3 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.015em;color:#3A4560}
 .pg.ff:not(.cov) .ffhd{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;margin-bottom:6px}
 .pg.ff:not(.cov) .ffttl{font:700 22px/1.2 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;white-space:nowrap;letter-spacing:.01em}
 .pg.ff:not(.cov) .ffpill{background:#1C2E5A;color:#fff;border:0;border-radius:999px;font:700 8.5px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.08em;padding:7px 18px;margin:0;white-space:nowrap}
@@ -959,7 +958,7 @@ const ffic=k=>`<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke=
 let FFP=0;const ffFoot=()=>`</div><span class="ffpn">${++FFP}</span>`;
 function ffHead(v,a,title,cont){return `<div class="ffbody"><div class="ffhd"><div class="ffttl">Inspection, Testing &amp; Maintenance</div><span class="ffpill">${esc((a?a.name:title).toUpperCase())}</span><div class="ffsub"><span>Fire Suppression Systems</span><i></i></div></div>`}
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];function ftgl(v){const dp=d=>{const p=String(d||'').split('-');return {d:+p[2],m:BLN[+p[1]-1]||'',y:p[0]}};if(!v.start)return '';const a=dp(v.start);if(!v.finish||v.finish===v.start)return `${a.d} ${a.m} ${a.y}`+(v.finish?'':' – selesai');const b=dp(v.finish);if(a.y!==b.y)return `${a.d} ${a.m} ${a.y} - ${b.d} ${b.m} ${b.y}`;if(a.m!==b.m)return `${a.d} ${a.m} - ${b.d} ${b.m} ${b.y}`;return `${a.d} - ${b.d} ${b.m} ${b.y}`}
-function ffInfo(v){const c=(k,l,x,cls)=>`<div class="${cls||''}"><i>${ffic(k)}</i><p><span>${l}</span><b>${x}</b></p></div>`;return `<div class="ffinfo"><div class="fr">${c('kl','Klien',esc(v.client.toUpperCase()))}${c('lo','Lokasi',esc(v.loc||v.site),'w')}</div><div class="fr">${c('dc','Nomor Kontrak',esc(v.po||'—'))}${c('ca','Tanggal Pelaksanaan',ftgl(v))}${c('cl','Kunjungan','Ke-'+v.no+' dari '+v.of)}</div></div>`}
+function ffInfo(v){const c=(k,l,x)=>`<div><i>${ffic(k)}</i><p><span>${l}</span><b>${x}</b></p></div>`;return `<div class="ffinfo"><div class="fr">${c('kl','Klien',esc(v.client.toUpperCase()))}${c('lo','Lokasi',esc(v.loc||v.site))}${c('ca','Tanggal Pelaksanaan',ftgl(v))}</div></div>`}
 const FFTH=(c2='URAIAN PEMERIKSAAN',c3='NILAI')=>`<thead><tr><th style="width:30px">NO</th><th>${c2}</th><th style="width:78px">${c3}</th><th class="c" style="width:28px">PASS</th><th class="c" style="width:28px">FAIL</th><th class="c" style="width:28px">N/A</th><th style="width:150px">KETERANGAN</th></tr></thead>`;
 const ffRes=r=>{r=r||{};return `<td class="c">${FCK(r.s==='ok')}</td><td class="c">${FCK(r.s==='bad')}</td><td class="c">${FCK(r.s==='na')}</td>`};
 // baris tabel: {h: tinggi perkiraan px, html, g: baris grup}
