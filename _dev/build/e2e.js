@@ -34,4 +34,8 @@ const ph=await A.p.evaluate(()=>[...document.querySelectorAll('img')].filter(i=>
 console.log('admin sees visit progress & jpeg imgs:',ph);
 // 5 teknisi reload keeps session & data
 await T.p.reload();await T.p.waitForTimeout(1500);console.log('tek after reload view',await T.p.evaluate(()=>__itm.S.view));
+// 6 teknisi ganti nama ruangan
+await T.p.click('[data-a=jump]');await T.p.waitForTimeout(300);await T.p.locator('header.h [data-a=go]').click();await T.p.waitForTimeout(300);
+await T.p.click('[data-a=arename]');await T.p.fill('#an','  Ruang  Panel ');await T.p.click('[data-a=arenameok]');await T.p.waitForTimeout(3500);
+s=await st();console.log('rename: hdr',await T.p.locator('header.h b').innerText(),'server',Object.values(s.docs)[0].areas[0].name);
 console.log('ERR',errs);await b.close()})();

@@ -1,6 +1,6 @@
 # Status Pengembangan ReedFOX ITM FSS
 
-Terakhir diperbarui: 20 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
+Terakhir diperbarui: 21 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
 
 ## Repo & branch
 
@@ -50,6 +50,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
+
+- 21 Des 2026 (`claude/project-thread-l24fob`): teknisi bisa mengganti nama ruangan/area (permintaan pemilik). Tombol pensil di header layar area membuka isian "Ganti nama ruangan"; nama dirapikan (spasi ganda/tepi), tidak boleh kosong atau sama dengan area lain di visit itu (tidak peka huruf besar/kecil). Tombol hanya muncul bila visit bisa diedit (Teknisi: status progress; Admin: belum terbit). Disimpan di `area.name` dan ikut sinkron (doc visit dikirim utuh, `App2.gs` tidak diubah); Admin, Report, PDF Form Checklist membaca `area.name`. Pemeriksaan: build + `cmp` identik; e2e ditambah langkah ganti nama → nama baru sampai ke server tiruan, `ERR []`; uji layar prototipe (isian, validasi nama kosong). Belum diuji di server asli/ponsel.
 
 - 20 Des 2026 (`claude/project-thread-l24fob`): tabel Findings & Recommendations dirombak agar selaras dengan tabel lain: kolom NO | ITEM | FINDING | RECOMMENDATION; temuan dikelompokkan per bagian dengan baris grup A/B/C (Initial Condition, Visual Inspection, Functional Test, Cylinder Weighing, Pressure & Puff Test, System Restoration), nomor mulai dari 1 tiap grup; sub-konteks (mis. Physical Check, SN tabung) kecil abu di bawah item; label konteks oranye dihapus. Pemeriksaan: render BRI & Sarinah tidak meluber/tidak lewat tepi; e2e `ERR []`.
 
