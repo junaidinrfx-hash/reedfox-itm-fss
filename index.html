@@ -229,12 +229,12 @@ header.h .chip{background:rgba(255,255,255,.12);color:#fff}header.h .chip.c-acc{
 .ffnote .nh{font-size:10px;font-weight:700;color:#1C2E5A;border-left:2.5px solid #F08A24;padding-left:6px;margin-bottom:4px}
 .ffnote .ln{border-bottom:1px dotted #C9CFDD;padding:5px 0 4px 4px;color:#2B3352;min-height:10px}
 .ffsig2{display:grid;grid-template-columns:262px 262px;justify-content:space-between;margin-top:8px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
-.ffsig2 .sg{position:relative;border:1px solid #D9E0E8;border-radius:12px;background:rgba(255,255,255,.94);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ffsig2 .sg{position:relative;border:1px solid #D9E0E8;border-radius:12px;background:rgba(255,255,255,.94);padding:10px 18px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .ffsig2 .sg>i{position:absolute;top:-2.5px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:3px;background:#F08A24}
 .ffsig2 .l{font-size:9.4px;color:#8A93B2;letter-spacing:.01em}
 .ffsig2 .o{font-size:9px;font-weight:800;color:#1C2E5A;margin-top:2px;letter-spacing:.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ffsig2 .sb{height:76px;width:100%;display:flex;align-items:center;justify-content:center}.ffsig2 .sb img{max-height:48px;max-width:180px}
-.ffsig2 .ln{width:150px;height:2px;transform:scaleY(.5);background:rgba(28,46,90,.22);margin:2px 0 6px}
+.ffsig2 .sb{height:56px;width:100%;display:flex;align-items:center;justify-content:center}.ffsig2 .sb img{max-height:48px;max-width:180px}
+.ffsig2 .ln{width:150px;height:2px;transform:scaleY(.5);background:rgba(28,46,90,.22);margin:0 0 5px}
 .ffsig2 .n{font-size:10px;font-weight:800;color:#1C2E5A;letter-spacing:.07em;line-height:1.25}
 .ffsig2 .j{font-size:8.4px;font-style:italic;color:#8A93B2;margin-top:1px}
 .ffsig2 .ph{font-size:9px;font-style:italic;color:#A9AFC6;line-height:1.25;padding:2px 0 9px}
@@ -1092,7 +1092,7 @@ function ffEqRows(a){let L=0;const R=[];EQ.forEach(([g,l])=>{R.push({h:25,g:1,ht
 const FFEQH=`<thead><tr><th style="width:30px">NO</th><th>EQUIPMENT</th><th style="width:92px">BRAND</th><th style="width:92px">PART NUMBER</th><th class="c" style="width:46px">QTY</th><th class="c" style="width:44px">UNIT</th><th class="c" style="width:30px">CHECK</th></tr></thead>`;
 function ffWeighRows(a){return a.weigh.map((w,n)=>{const c=wchk(a,w,n),d=c.d,bad=c.bad;return {h:22,html:`<tr><td class="no">${n+1}</td><td>${esc(w.sn||'')}</td><td class="c">${c.lbl?f1(c.lbl):''}</td><td class="c qn">${f1(pn(w.now))}</td><td class="c ${bad?'bad':''}">${c.d===null||c.src!=='label'?'':fk(c.d)}</td><td class="c">${FCK(w.now&&!bad)}</td><td class="c">${FCK(bad,'bad')}</td></tr>`}})}
 const FFWH=`<thead><tr><th style="width:30px">NO</th><th>CYLINDER SERIAL NUMBER</th><th class="c" style="width:124px;white-space:nowrap">LABEL WEIGHT (KG)</th><th class="c" style="width:124px;white-space:nowrap">CURRENT WEIGHT (KG)</th><th class="c" style="width:124px;white-space:nowrap">DIFFERENCE (%)</th><th class="c" style="width:40px">PASS</th><th class="c" style="width:40px">FAIL</th></tr></thead>`;
-// Findings & Recommendations per area (pengganti Catatan Lapangan, permintaan pemilik): temuan + rekomendasi (x.o.rec dari AI/Admin)
+// Recommendations per area (pengganti Catatan Lapangan, permintaan pemilik): temuan + rekomendasi (x.o.rec dari AI/Admin)
 const FFRH=`<thead><tr><th style="width:30px">NO</th><th style="width:172px">ITEM</th><th>FINDING</th><th style="width:36%">RECOMMENDATION</th></tr></thead>`;
 // kelompok temuan: [kategori, sub-konteks, item, sub-item, temuan]
 const FFCAT=['Initial Condition','Visual Inspection','Functional Test','Cylinder Weighing','Pressure & Puff Test','System Restoration'];
@@ -1103,7 +1103,7 @@ function ffRecRows(a,v){const F=[];findings(v).filter(x=>x.a===a).forEach(x=>{co
   G.forEach((y,n)=>R.push({h:22,html:`<tr><td class="no">${n+1}</td><td class="rw ri">${esc(y.f.it)}${y.subs.length?`<small>${esc(y.subs.join(' & '))}</small>`:''}</td><td class="rw">${esc(y.f.fd)}</td><td class="rw">${esc(y.rec)}</td></tr>`}))});return R}
 function ffSign(v){const s=v.sign||{},c=s.cli||{},t=s.tech||{};
  const box=(lbl,org,img,n,j)=>`<div class="sg"><i></i><span class="l">${lbl}</span><b class="o">${org}</b><div class="sb">${img?`<img src="${img}" alt="Tanda tangan">`:''}</div><div class="ln"></div>${n?`<b class="n">${esc(n).toUpperCase()}</b><small class="j">${j?esc(j):'&nbsp;'}</small>`:`<small class="ph">(nama jelas)</small>`}</div>`;
- return {h:150,html:`<div class="ffsig2">${box('Acknowledged by',esc(v.client.toUpperCase()),c.img,c.n,c.j)}${box('Performed by','PT REEDFOX ULTIMATE INDONESIA',t.img,v.lead,'Lead Technician')}</div>`}}
+ return {h:128,html:`<div class="ffsig2">${box('Acknowledged by',esc(v.client.toUpperCase()),c.img,c.n,c.j)}${box('Performed by','PT REEDFOX ULTIMATE INDONESIA',t.img,v.lead,'Lead Technician')}</div>`}}
 // susun blok (tabel/teks) ke halaman; tabel terpotong otomatis dengan judul "(lanjutan)"
 const FF_H=881,FF_HEAD=46,FF_INFO=94,FF_TH=29,FF_GAP=10;
 let FFSEQ=0;
@@ -1146,7 +1146,7 @@ v.areas.forEach(a=>{const ss=docSecs(a),P=ss.find(s=>s.kind==='F'&&s.sec==='P'),
  if(v.weighing&&a.weigh.length)part('Cylinder Weighing',[{th:FFWH,rows:ffWeighRows(a)}]);
  if(Q)part('Pressure & Puff Test',[{th:FFTH('TEST ITEM'),rows:ffRows(a,Q,'Q',{noGrp:1})}]);
  if(R)part('System Restoration',[{th:FFTH(),rows:ffRows(a,R,'R',{noGrp:1})}]);
- part('Findings & Recommendations',[{th:FFRH,rows:ffRecRows(a,v)}]);const g=ffSign(v);
+ part('Recommendations',[{th:FFRH,rows:ffRecRows(a,v)}]);const g=ffSign(v);
  pages.push(`<section class="pg ff" data-split="1">${ffHead(v,a,'Area '+esc(a.name),false)}${parts.join('')}<div class="ffend">${g.html}</div>${ffFoot()}</section>`);pg++;
 });
 // Sampul
