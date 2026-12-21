@@ -7,7 +7,7 @@ Terakhir diperbarui: 21 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Apli
 - Repo: https://github.com/junaidinrfx-hash/reedfox-itm-fss (publik)
 - **Branch kerja saat ini: `claude/project-thread-l24fob`** (dibuat dari `claude/project-thread-4ihyur` untuk pekerjaan PDF Form Checklist; belum di-merge ke mana pun)
 - Branch dasar: `claude/project-thread-4ihyur` (PR #1)
-- PR #2 (https://github.com/junaidinrfx-hash/reedfox-itm-fss/pull/2): `claude/project-thread-l24fob` → `main`, dibuat 21 Des 2026, **masih terbuka**; jangan merge tanpa persetujuan pemilik.
+- PR #2 (https://github.com/junaidinrfx-hash/reedfox-itm-fss/pull/2): `claude/project-thread-l24fob` → `main`, dibuat 21 Des 2026, **sudah di-merge pemilik ke `main` 21 Des 2026** (merge commit 46d6dc0, berisi semua perubahan sampai 864bb48). Branch l24fob disinkronkan dengan `main` setelah merge; perubahan berikutnya perlu PR baru.
 - PR #1 "Satukan sumber kode terbaru ke repo (_dev)": **masih terbuka**, belum di-merge ke `main`.
 - Selisih dengan `main`: 1 commit kode (`575204e`), hanya di `_dev/` dan `README.md`. File live di akar repo sama dengan `main`.
 - `main` = commit `72550bd` (menurut PR #1 sama dengan Apps Script versi 36).
