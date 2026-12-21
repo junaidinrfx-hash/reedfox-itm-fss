@@ -44,7 +44,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Kendala
 
-- 22 Des 2026: `App2.gs` dari `main` (prompt rec 1 baris + AI `short`) sudah di-deploy ke Apps Script: deployment web app yang sama (URL tetap), **versi 37**. Isi editor dicek sama persis dengan repo sebelum dan sesudah diganti.
+- 22 Des 2026: Apps Script di-deploy dari `main` 07b7145 (deployment web app yang sama, URL tetap). Versi 37: `App2.gs` (prompt rec 1 baris + AI `short`). **Versi 38**: `ITM.html` = `index.html` 07b7145 (sebelumnya masih `index.html` 72550bd, jadi fitur baru seperti Data Sistem belum tampil di link Apps Script `?app=itm`). Isi editor lama dicek sama persis dengan commit repo sebelum diganti.
 - AI `short` dan rekomendasi 1 baris belum diuji dengan Gemini asli di aplikasi live; rekomendasi lama (mis. visit Sarinah) perlu dibuat ulang lewat AI atau diedit Admin.
 - `Index.html` dan "Mesin Laporan PM.js" aplikasi lama tidak ada di repo.
 - `appsscript.json` adalah salinan 17 Des, belum dicocokkan ulang.
