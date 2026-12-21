@@ -52,6 +52,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Perubahan terakhir
 
+- 22 Des 2026 (`claude/project-thread-l24fob`): Recommendations & TTD diganti gaya "clean" (pemilik memilih dari perbandingan dengan versi tabel): judul "RECOMMENDATIONS" di atas kartu (tanpa aksen oranye), kartu berisi daftar bernomor dipisah garis titik samar, baris titik kosong bila belum ada rekomendasi; TTD 2 kotak kartu selebar kartu (pil oranye, jabatan oranye). `ffSplit`: judul bagian kini ikut pindah halaman bersama kartu (sebelumnya bisa tertinggal sendirian), TTD ikut membawa kartu rekomendasi ≤6 butir. Pemeriksaan: render Sarinah & BRI tidak meluber/tidak lewat tepi, judul & TTD satu halaman dengan kartunya; e2e `ERR []`.
+
 - 21 Des 2026 (`claude/project-thread-l24fob`): Recommendations & TTD dirapikan (pemilik: kurang enak dilihat; dipilih dari 3 pilihan, B): TTD kini bergaya tabel seperti tabel lain (header navy ACKNOWLEDGED BY | PERFORMED BY, selebar tabel, langsung di bawah Recommendations ±20px), nama perusahaan 11px tebal, jabatan miring oranye #F08A24, ruang kosong bawah dikurangi; kotak bulat + pil oranye dihapus. Teks rekomendasi 9,2px, baris lebih lega (padding 8px). Pemeriksaan: render Sarinah & BRI tidak meluber/tidak lewat tepi, header 34px; e2e `ERR []`.
 
 - 21 Des 2026 (`claude/project-thread-l24fob`, setelah PR #2 merge): tulisan kecil "FORM CHECKLIST" di atas judul cover jadi navy #1C2E5A (sebelumnya oranye), permintaan pemilik. Kotak TTD diberi jarak lebih lega dari tabel Recommendations (±44px; sebelumnya ±20px terlalu dempet). Pemeriksaan: render Sarinah & BRI tidak meluber/tidak lewat tepi; perubahan tampilan saja. Belum masuk `main`: PR #3 (l24fob → main) terbuka.

@@ -227,13 +227,16 @@ header.h .chip{background:rgba(255,255,255,.12);color:#fff}header.h .chip.c-acc{
 .ffnote{border:1px solid #D9E0E8;border-radius:12px;padding:10px 16px 10px;font-size:9px;background:rgba(255,255,255,.9)}
 .ffnote .nh{font-size:10px;font-weight:700;color:#1C2E5A;border-left:2.5px solid #F08A24;padding-left:6px;margin-bottom:4px}
 .ffnote .ln{border-bottom:1px dotted #C9CFDD;padding:5px 0 4px 4px;color:#2B3352;min-height:10px}
-.pg.ff .fft2.sgt{table-layout:fixed}.pg.ff:not(.cov) .fft2.sgt td{white-space:normal;text-align:center;vertical-align:top;padding:18px 16px 7px;font-family:'Plus Jakarta Sans',Inter,sans-serif}.pg.ff:not(.cov) .fft2.sgt td::before{display:none}
-.sgt .o{display:block;font-size:11px;font-weight:800;line-height:1.3;color:#1C2E5A;letter-spacing:.01em}
-.sgt .sb{height:68px;display:flex;align-items:center;justify-content:center}.sgt .sb img{max-height:52px;max-width:190px}
-.sgt .ln{width:170px;height:2px;margin:0 auto 6px;transform:scaleY(.5);background:rgba(28,46,90,.25)}
-.sgt .n{display:block;font-size:10px;font-weight:800;line-height:1.25;letter-spacing:.07em;color:#1C2E5A}
-.sgt .j{display:block;font-size:8.6px;font-style:italic;font-weight:500;line-height:1.3;color:#F08A24;margin-top:1px}.sgt .ph{color:#A9AFC6;font-size:9px}
-.ffsig{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ffend{display:block;margin-top:20px}.pg.ff:not(.cov) .fft2 td.rw{white-space:normal;font-size:9.2px;line-height:14px;padding-top:8px;padding-bottom:8px;padding-left:12px;padding-right:14px;vertical-align:middle;color:#3A4560}.pg.ff .fft2 tr.blank td{height:34px}.ffend .ffnote{padding:9px 14px}.ffend .ffsig{gap:10px}.ffend .ffsig>div{padding:7px 8px}.ffend .ffsig b{min-width:0;width:90%}.ffend .ffsig .sb{height:34px}.ffend .ffsig .sb img{max-height:32px;max-width:120px}.ffend .ffsig .org{font-size:6.2px}
+.rcard{border:1px solid #D9E0E8;border-radius:12px;background:rgba(255,255,255,.55);padding:6px 22px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
+.rcard ol{list-style:none;margin:0;padding:0}.rcard li{display:flex;gap:10px;padding:8px 2px;border-bottom:1px dotted rgba(28,46,90,.22);font-size:9.4px;line-height:14px;color:#3A4560}.rcard li:last-child{border-bottom:none}.rcard li b{width:14px;flex:none;color:#1C2E5A;font-weight:700}.rcard li.blank{height:30px;padding:0}.rcard li.blank:last-child{border-bottom:1px dotted rgba(28,46,90,.22);margin-bottom:8px}
+.ffsig2{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
+.ffsig2 .sg{position:relative;border:1px solid #D9E0E8;border-radius:12px;background:rgba(255,255,255,.55);padding:14px 14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ffsig2 .sg>i{position:absolute;top:-3px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#F08A24}
+.ffsig2 .l{font-size:9.6px;color:#8A93B2}.ffsig2 .o{font-size:10px;font-weight:800;color:#1C2E5A;margin-top:2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffsig2 .sb{height:78px;width:100%;display:flex;align-items:center;justify-content:center}.ffsig2 .sb img{max-height:56px;max-width:180px}
+.ffsig2 .ln{width:80%;height:2px;transform:scaleY(.5);background:rgba(28,46,90,.25);margin:0 0 6px}
+.ffsig2 .n{font-size:10.5px;font-weight:800;color:#1C2E5A;letter-spacing:.07em;line-height:1.25}.ffsig2 .j{font-size:8.8px;font-style:italic;color:#F08A24;margin-top:1px}.ffsig2 .ph{font-size:9.4px;font-style:italic;color:#A9AFC6;line-height:1.25;padding-bottom:9px}
+.ffsig{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ffend{display:block;margin-top:18px}.ffend .ffnote{padding:9px 14px}.ffend .ffsig{gap:10px}.ffend .ffsig>div{padding:7px 8px}.ffend .ffsig b{min-width:0;width:90%}.ffend .ffsig .sb{height:34px}.ffend .ffsig .sb img{max-height:32px;max-width:120px}.ffend .ffsig .org{font-size:6.2px}
 .ffsig>div{border:1px solid #D9E0E8;border-radius:12px;padding:8px 14px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;background:rgba(255,255,255,.9)}
 .ffsig>div>i{width:22px;height:2px;border-radius:2px;background:#F08A24;margin-bottom:5px}
 .ffsig span{font-size:7.2px;color:#8A93B2}.ffsig .org{font-size:7px;font-weight:700;color:#1C2E5A}
@@ -990,19 +993,18 @@ function ffEqRows(a){let L=0;const R=[];EQ.forEach(([g,l])=>{R.push({h:25,g:1,ht
 const FFEQH=`<thead><tr><th style="width:30px">NO</th><th>EQUIPMENT</th><th style="width:92px">BRAND</th><th style="width:92px">PART NUMBER</th><th class="c" style="width:46px">QTY</th><th class="c" style="width:44px">UNIT</th><th class="c" style="width:30px">CHECK</th></tr></thead>`;
 function ffWeighRows(a){return a.weigh.map((w,n)=>{const c=wchk(a,w,n),d=c.d,bad=c.bad;return {h:22,html:`<tr><td class="no">${n+1}</td><td>${esc(w.sn||'')}</td><td class="c">${c.lbl?f1(c.lbl):''}</td><td class="c qn">${f1(pn(w.now))}</td><td class="c ${bad?'bad':''}">${c.d===null||c.src!=='label'?'':fk(c.d)}</td><td class="c">${FCK(w.now&&!bad)}</td><td class="c">${FCK(bad,'bad')}</td></tr>`}})}
 const FFWH=`<thead><tr><th style="width:30px">NO</th><th>CYLINDER SERIAL NUMBER</th><th class="c" style="width:124px;white-space:nowrap">LABEL WEIGHT (KG)</th><th class="c" style="width:124px;white-space:nowrap">CURRENT WEIGHT (KG)</th><th class="c" style="width:124px;white-space:nowrap">DIFFERENCE (%)</th><th class="c" style="width:40px">PASS</th><th class="c" style="width:40px">FAIL</th></tr></thead>`;
-// Recommendations per area (pengganti Catatan Lapangan, permintaan pemilik): hanya NO | RECOMMENDATION (x.o.rec dari AI/Admin), daftar bernomor tanpa baris grup, urut per bagian
-const FFRH=`<thead><tr><th style="width:30px">NO</th><th>RECOMMENDATION</th></tr></thead>`;
+// Recommendations per area (pengganti Catatan Lapangan, permintaan pemilik): kartu "clean" berisi daftar bernomor (x.o.rec dari AI/Admin), urut per bagian
 const FFCAT=['Initial Condition','Visual Inspection','Functional Test','Cylinder Weighing','Pressure & Puff Test','System Restoration'];
 function ffFind(a,x){if(x.kind==='W')return {cat:'Cylinder Weighing'};const s=secsOf(a).find(y=>y.kind===x.kind&&y.sec===x.sec),solo=x.kind==='F'&&['P','R','Q'].includes(x.sec);return {cat:x.kind==='V'?'Visual Inspection':solo&&s?tc(s.t):'Functional Test'}}
-function ffRecRows(a,v){const fs=findings(v).filter(x=>x.a===a),F=[];fs.forEach(x=>{const rec=(x.o.rec||'').trim();if(rec&&!F.some(y=>y.rec.toLowerCase()===rec.toLowerCase()))F.push({cat:ffFind(a,x).cat,rec})});
- // rekomendasi sama di beberapa bagian cukup ditulis sekali (kemunculan pertama)
- if(!F.length)return fs.length||v.status==='progress'?[1,2,3].map(n=>({h:34,html:`<tr class="blank"><td class="no">${n}</td><td></td></tr>`})):[{h:22,html:`<tr><td class="no">–</td><td class="rw">Tidak ada rekomendasi. Seluruh peralatan yang diperiksa dalam kondisi baik.</td></tr>`}];
+function ffRecCard(a,v){const fs=findings(v).filter(x=>x.a===a),F=[];fs.forEach(x=>{const rec=(x.o.rec||'').trim();if(rec&&!F.some(y=>y.rec.toLowerCase()===rec.toLowerCase()))F.push({cat:ffFind(a,x).cat,rec})});
+ // rekomendasi sama di beberapa bagian cukup ditulis sekali (kemunculan pertama); tanpa rekomendasi: baris kosong untuk tulisan tangan
  const ci=c=>{const k=FFCAT.indexOf(c);return k<0?FFCAT.length:k};
- return F.map((y,n)=>({y,n})).sort((p,q)=>ci(p.y.cat)-ci(q.y.cat)||p.n-q.n).map(({y},n)=>({h:22,html:`<tr><td class="no">${n+1}</td><td class="rw">${esc(y.rec)}</td></tr>`}))}
+ const li=F.length?F.map((y,n)=>({y,n})).sort((p,q)=>ci(p.y.cat)-ci(q.y.cat)||p.n-q.n).map(({y},n)=>`<li><b>${n+1}.</b><span>${esc(y.rec)}</span></li>`).join(''):fs.length||v.status==='progress'?'<li class="blank"></li>'.repeat(4):'<li><span>Tidak ada rekomendasi. Seluruh peralatan yang diperiksa dalam kondisi baik.</span></li>';
+ return `<div class="rcard"><ol>${li}</ol></div>`}
 function ffSign(v){const s=v.sign||{},c=s.cli||{},t=s.tech||{};
- // TTD bergaya tabel (header navy seperti tabel lain), selebar tabel: klien kiri, ReedFOX kanan; tanpa tanggal
- const cell=(org,img,n,j)=>`<td><b class="o">${org}</b><div class="sb">${img?`<img src="${img}" alt="Tanda tangan">`:''}</div><div class="ln"></div>${n?`<b class="n">${esc(n).toUpperCase()}</b><small class="j">${j?esc(j):'&nbsp;'}</small>`:`<small class="j ph">(nama jelas)</small>`}</td>`;
- return {h:150,html:`<div class="fftw"><table class="fft2 sgt"><thead><tr><th>ACKNOWLEDGED BY</th><th>PERFORMED BY</th></tr></thead><tbody><tr>${cell(esc(v.client.toUpperCase()),c.img,c.n,c.j)}${cell('PT REEDFOX ULTIMATE INDONESIA',t.img,v.lead,'Lead Technician')}</tr></tbody></table></div>`}}
+ // 2 kotak kartu selebar kartu Recommendations: klien kiri, ReedFOX kanan; pil oranye di atas; jabatan oranye; tanpa tanggal
+ const box=(lbl,org,img,n,j)=>`<div class="sg"><i></i><span class="l">${lbl}</span><b class="o">${org}</b><div class="sb">${img?`<img src="${img}" alt="Tanda tangan">`:''}</div><div class="ln"></div>${n?`<b class="n">${esc(n).toUpperCase()}</b><small class="j">${j?esc(j):'&nbsp;'}</small>`:`<small class="ph">(nama jelas)</small>`}</div>`;
+ return {h:160,html:`<div class="ffsig2">${box('Acknowledged by',esc(v.client.toUpperCase()),c.img,c.n,c.j)}${box('Performed by','PT REEDFOX ULTIMATE INDONESIA',t.img,v.lead,'Lead Technician')}</div>`}}
 // susun blok (tabel/teks) ke halaman; tabel terpotong otomatis dengan judul "(lanjutan)"
 const FF_H=881,FF_HEAD=46,FF_INFO=94,FF_TH=29,FF_GAP=10;
 let FFSEQ=0;
@@ -1027,7 +1029,8 @@ function ffSplit(root){if(!root||!root.querySelector('[data-split]'))return;cons
      const h2=el.previousElementSibling&&el.previousElementSibling.classList.contains('ffh2')?el.previousElementSibling:null;
      move=kids.slice(over+1);if(h2){const c=h2.cloneNode(true);c.removeAttribute('data-pid');if(!c.querySelector('i'))c.insertAdjacentHTML('beforeend',' <i>(continued)</i>');nb.appendChild(c)}nb.appendChild(tw)}
     else{const prev=kids[over-1];if(prev&&prev.classList.contains('ffh2'))move=kids.slice(over-1)}}
-   if(el.classList.contains('ffend')&&over>0){const pt=kids[over-1];if(pt.classList.contains('fftw')&&pt.querySelectorAll('tbody tr').length<=6){let j=over-1;if(j>0&&kids[j-1].classList.contains('ffh2'))j--;if(j>0)move=kids.slice(j)}}
+   if(!el.classList.contains('fftw')&&over>0&&kids[over-1].classList.contains('ffh2'))move=kids.slice(over-1); // judul bagian ikut pindah bersama kartu/blok
+   if(el.classList.contains('ffend')&&over>0){const pt=kids[over-1];if((pt.classList.contains('fftw')&&pt.querySelectorAll('tbody tr').length<=6)||(pt.classList.contains('rcard')&&pt.querySelectorAll('li').length<=6)){let j=over-1;if(j>0&&kids[j-1].classList.contains('ffh2'))j--;if(j>0)move=kids.slice(j)}}
    if(move.length===kids.length&&over===0&&!nb.querySelector('.fftw'))break; // tidak bisa dipecah
    move.forEach(e=>nb.appendChild(e));cur.after(nx);cur=nx}}
  // nomor halaman & daftar isi
@@ -1045,7 +1048,7 @@ v.areas.forEach(a=>{const ss=docSecs(a),P=ss.find(s=>s.kind==='F'&&s.sec==='P'),
  if(v.weighing&&a.weigh.length)part('Cylinder Weighing',[{th:FFWH,rows:ffWeighRows(a)}]);
  if(Q)part('Pressure & Puff Test',[{th:FFTH('TEST ITEM'),rows:ffRows(a,Q,'Q',{noGrp:1})}]);
  if(R)part('System Restoration',[{th:FFTH(),rows:ffRows(a,R,'R',{noGrp:1})}]);
- part('Recommendations',[{th:FFRH,rows:ffRecRows(a,v)}]);const g=ffSign(v);
+ part('Recommendations',[{html:ffRecCard(a,v)}]);const g=ffSign(v);
  pages.push(`<section class="pg ff" data-split="1">${ffHead(v,a,'Area '+esc(a.name),false)}${parts.join('')}<div class="ffend">${g.html}</div>${ffFoot()}</section>`);pg++;
 });
 // Sampul
