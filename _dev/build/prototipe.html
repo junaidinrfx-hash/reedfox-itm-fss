@@ -314,6 +314,56 @@ header.h .chip{background:rgba(255,255,255,.12);color:#fff}header.h .chip.c-acc{
 .c6hero+.c3card{margin-top:18px}
 .c6 .c3h{margin-top:20px}
 .c6 .c3row{height:52px}
+.c8top{display:flex;justify-content:space-between;align-items:center;gap:28px}
+.c8eye{font:700 9px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#1C2E5A;opacity:.55}
+.c8t{font:700 30px/1.12 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;letter-spacing:.01em;margin-top:12px}
+.c8lg{flex:none;height:72px;display:flex;align-items:center;justify-content:flex-end}.c8lg img{max-height:72px;max-width:200px;object-fit:contain}
+.c8sub{display:flex;align-items:center;gap:14px;margin-top:8px}.c8sub span{font:500 14px/1.3 'Plus Jakarta Sans',Inter,sans-serif;color:#F08A24;letter-spacing:.02em}
+.c8sub i{flex:1;height:2px;display:flex;align-items:center}.c8sub i::before{content:'';flex:none;width:70px;height:2px;background:#F08A24}.c8sub i::after{content:'';flex:1;height:2px;transform:scaleY(.5);background:rgba(28,46,90,.1)}
+.c8h{font:700 11px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1C2E5A;margin:32px 0 10px}
+.c8card{position:relative;border-radius:8px;background:rgba(255,255,255,.55);display:grid;grid-template-columns:136px 1fr 128px 1fr;font-family:'Plus Jakarta Sans',Inter,sans-serif}
+.c8card::after,.c8tw::after{content:'';position:absolute;inset:0;border:.6px solid #D3D9E3;border-radius:8px;pointer-events:none;z-index:1}
+.c8card>b,.c8card>span{position:relative;padding:0 12px;height:31px;display:flex;align-items:center;min-width:0;white-space:nowrap}
+.c8card>b{font:700 8.6px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#1C2E5A}
+.c8card>span{font:400 10.4px/1.2 'Plus Jakarta Sans',Inter,sans-serif;color:#3A4560;overflow:hidden;text-overflow:ellipsis;display:block;line-height:31px}
+.c8card>.r:not(.r0)::before{content:'';position:absolute;left:0;right:0;top:0;border-top:1px dashed rgba(28,46,90,.12);transform:scaleY(.4);transform-origin:0 0}
+.c8card>.w{grid-column:span 3}
+.c8toc{display:grid;gap:18px;align-items:start}.c8toc.two{grid-template-columns:1fr 1fr}
+.c8tw{position:relative;border-radius:8px;background:rgba(255,255,255,.55);overflow:hidden}
+.c8tb{width:100%;border-collapse:separate;border-spacing:0;font-family:'Plus Jakarta Sans',Inter,sans-serif}
+.c8tb thead tr{box-shadow:inset 0 0 0 999px #1C2E5A}.c8tb thead{position:relative;z-index:2}
+.c8tb th{position:relative;color:#fff;font:700 8.6px/12px 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.05em;height:34px;padding:4px 6px;text-align:center;border:0;background:none}
+.c8tb th:not(:last-child)::after{content:'';position:absolute;right:0;top:50%;height:14px;margin-top:-7px;border-right:1px solid #fff;transform:scaleX(.5);transform-origin:100% 50%}
+.c8tb td{position:relative;font:400 10px/13px 'Plus Jakarta Sans',Inter,sans-serif;color:#3A4560;padding:6px 8px 5px;border:0}
+.c8tb td.n,.c8tb td.p{text-align:center}.c8tb td.p{color:#1C2E5A;font-weight:600}
+.c8tb tr.g{box-shadow:inset 0 0 0 999px #FFFAF4}.c8tb tr.g td{color:#1C2E5A;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:9.6px}
+.c8tb tbody tr.g td{border-top:1px solid rgba(28,46,90,.1)}.c8tb tbody tr:first-child td{border-top:0}
+.c8tb tbody tr.g+tr td{border-top:1px solid rgba(28,46,90,.1)}
+.c8tb tbody tr:not(.g)+tr:not(.g) td::before{content:'';position:absolute;left:0;right:0;top:-1px;border-top:1px dashed rgba(28,46,90,.12);transform:scaleY(.4);transform-origin:0 0}
+.c8toc.many .c8tb td{padding:4px 8px 3px}
+.c7top{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;padding-bottom:26px;border-bottom:1px solid rgba(28,46,90,.14)}
+.c7eye{font:700 9.5px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#1C2E5A;opacity:.6}
+.c7t{font:800 33px/1.08 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;letter-spacing:-.005em;margin-top:14px}
+.c7s{font:500 14px/1.3 'Plus Jakarta Sans',Inter,sans-serif;color:#F08A24;letter-spacing:.03em;margin-top:10px}
+.c7r{flex:none;width:200px;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.c7lg{height:64px;display:flex;align-items:center;justify-content:flex-end;margin-bottom:14px}.c7lg img{max-height:64px;max-width:190px;object-fit:contain}
+.c7r span{font:600 8.4px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#8A93B2}
+.c7r b{font:700 11.6px/1.4 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;margin-top:6px}
+.c7inf{display:grid;grid-template-columns:repeat(4,1fr);column-gap:22px;row-gap:16px;padding:22px 0 24px;border-bottom:1px solid rgba(28,46,90,.14)}
+.c7inf .w{grid-column:span 2}
+.c7inf span{display:block;font:600 8.2px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A93B2}
+.c7inf b{display:block;font:500 10.8px/1.4 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;margin-top:6px}
+.c7h{margin-top:26px;display:flex;align-items:center;gap:12px}
+.c7h span{font:700 9.5px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#1C2E5A;opacity:.6}
+.c7toc{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin-top:6px}
+.c7toc .ta{padding:14px 0 4px}
+.c7toc .tah{display:flex;align-items:baseline;gap:10px;font:700 11px/1.2 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.c7toc .tah i{font-style:normal;font:800 11px/1 'Plus Jakarta Sans',Inter,sans-serif;color:#F08A24;width:18px}
+.c7toc .tr{display:flex;align-items:baseline;gap:8px;padding:4.5px 0 4.5px 28px;font:400 10.2px/1.3 'Plus Jakarta Sans',Inter,sans-serif;color:#3A4560}
+.c7toc .tr span{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.c7toc .tr span::after{content:'';flex:1;border-bottom:1px dotted rgba(28,46,90,.22)}
+.c7toc .tr em{font:600 10px/1 'Plus Jakarta Sans',Inter,sans-serif;font-style:normal;color:#1C2E5A;min-width:14px;text-align:right}
+.c7toc.many .ta{padding:10px 0 2px}.c7toc.many .tr{padding:3px 0 3px 28px;font-size:9.6px}
 .c3top{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .c3lg2{flex:none;height:58px;max-width:170px;display:flex;align-items:center;justify-content:flex-end}.c3lg2 img{max-height:58px;max-width:170px;object-fit:contain}
 .c3pf{margin-top:34px;display:flex;align-items:center;gap:22px}
@@ -1106,7 +1156,7 @@ function ffSplit(root){if(!root||!root.querySelector('[data-split]'))return;cons
    move.forEach(e=>nb.appendChild(e));cur.after(nx);cur=nx}}
  // nomor halaman & daftar isi
  const all=[...root.querySelectorAll('section.pg.ff')];all.forEach((e,i)=>{const n=e.querySelector('.ffpn');if(n)n.textContent=i+1});
- root.querySelectorAll('[data-tp]').forEach(e=>{const t=e.dataset.tp;let i=all.findIndex(x=>x.dataset.sec===t);if(i<0){const h=root.querySelector(`[data-pid="${t}"]`);if(h)i=all.indexOf(h.closest('section'))}if(i>=0)e.textContent='Hal. '+(i+1)});
+ root.querySelectorAll('[data-tp]').forEach(e=>{const t=e.dataset.tp;let i=all.findIndex(x=>x.dataset.sec===t);if(i<0){const h=root.querySelector(`[data-pid="${t}"]`);if(h)i=all.indexOf(h.closest('section'))}if(i>=0)e.textContent=(e.closest('.c7toc,.c8toc')?'':'Hal. ')+(i+1)});
  pgs.style.zoom=z0}
 const ffTocG=items=>{const G=[['Initial Condition & Equipment List',['Initial Condition','Equipment List']],['Visual Inspection',['Visual Inspection']],['Functional Test',['Functional Test']],['Weighing, Pressure Test & Restoration',['Cylinder Weighing','Pressure & Puff Test','System Restoration']]];return G.map(([t,ks])=>{const f=items.find(x=>ks.includes(x[0]));if(!f)return null;const has=items.filter(x=>ks.includes(x[0])).map(x=>x[0]);const tt=ks.length>1&&has.length===1?has[0]:(t.startsWith('Weighing')&&has.length<3?has.join(', ').replace('Cylinder Weighing','Weighing').replace(/, (?=[^,]*$)/,' & '):t);return [tt,f[1],f[2]]}).filter(Boolean)};
 function docForm(v){FFP=0;FFSEQ=0;FFV=v;const pages=[];const toc=[];let pg=1;
@@ -1133,7 +1183,7 @@ const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'
 const inf=(k,l,val,cls)=>`<div class="${cls||''}"><i>${cvic(k)}</i><p><span>${l}</span><b>${val}</b></p></div>`;
 const tgl=ftgl(v);
 
-const lg=v.logo?`<img src="${v.logo}" alt="Logo ${esc(v.client)}">`:'',CVV=window.__covv||5;
+const lg=v.logo?`<img src="${v.logo}" alt="Logo ${esc(v.client)}">`:'',CVV=window.__covv||8;
 const kv=(k,l,x)=>`<div><span>${l}</span><b>${x}</b></div>`;
 const info3=[['Nomor Kontrak',v.po?esc(v.po):'—'],['Tanggal Pelaksanaan',tgl],['Kunjungan',`Ke-${v.no} dari ${v.of}`],['Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1))],['Lead Technician',esc(v.lead)],['Technician',esc(v.techs.join(', ')||'—')],['Perwakilan Klien',cl?esc(cl):'—']];
 const cover3=`<section class="pg ff cov"><div class="ffbody cv3 c4">
@@ -1158,7 +1208,26 @@ const cover5=`<section class="pg ff cov"><div class="ffbody cv3 c6">
 <div class="c3h">Daftar Isi</div>
 ${ffTocHtml(toc)}
 ${ffFoot()}</section>`;
-const cover=CVV===5?cover5:CVV===3?cover3:CVV===4?cover4:CVV===2?`<section class="pg ff cov"><div class="ffbody cv3">
+const info6=[['Lokasi',esc(v.loc||v.site),'w'],['Nomor Kontrak',v.po?esc(v.po):'—'],['Tanggal Pelaksanaan',tgl],['Kunjungan',`Ke-${v.no} dari ${v.of}`],['Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'w'],['Lead Technician',esc(v.lead)],['Technician',esc(v.techs.join(', ')||'—'),'w'],['Perwakilan Klien',cl?esc(cl):'—']];
+const cover6=`<section class="pg ff cov"><div class="ffbody cv3 c7">
+<div class="c7top"><div class="c7l"><div class="c7eye">Form Checklist</div><div class="c7t">Inspection, Testing<br>&amp; Maintenance</div><div class="c7s">Fire Suppression Systems</div></div>
+<div class="c7r">${lg?`<div class="c7lg">${lg}</div>`:''}<span>Prepared for</span><b>${esc(v.client)}</b></div></div>
+<div class="c7inf">${info6.map(([l,x,w])=>`<div class="${w||''}"><span>${l}</span><b>${x}</b></div>`).join('')}</div>
+<div class="c7h"><span>Daftar Isi</span></div>
+<div class="c7toc ${toc.length>4?'many':''}">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name)}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><em data-tp="${id}">${pp}</em></div>`).join('')}</div>`).join('')}</div>
+${ffFoot()}</section>`;
+const info8=[['Klien',esc(v.client),'w'],['Lokasi',esc(v.loc||v.site),'w'],['Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'w'],['Nomor Kontrak',v.po?esc(v.po):'—'],['Tanggal Pelaksanaan',tgl],['Lead Technician',esc(v.lead)],['Kunjungan',`Ke-${v.no} dari ${v.of}`],['Technician',esc(v.techs.join(', ')||'—')],['Perwakilan Klien',cl?esc(cl):'—']];let c8c=0;
+const tocT=part=>`<div class="c8tw"><table class="c8tb"><colgroup><col style="width:44px"><col><col style="width:54px"></colgroup><thead><tr><th>NO</th><th>SECTION</th><th>PAGE</th></tr></thead><tbody>${part.map(([e,n])=>`<tr class="g"><td class="n">${n+1}</td><td colspan="2">${esc(e.a.name)}</td></tr>${ffTocG(e.items).map(([t,pp,id],j)=>`<tr><td class="n">${n+1}.${j+1}</td><td>${esc(t)}</td><td class="p" data-tp="${id}">${pp}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
+const tocI=toc.map((e,n)=>[e,n]),tocH=Math.ceil(toc.length/2);
+const cover8=`<section class="pg ff cov"><div class="ffbody cv3 c8">
+<div class="c8top"><div class="c8l"><div class="c8eye">Form Checklist</div><div class="c8t">Inspection, Testing<br>&amp; Maintenance</div></div>${lg?`<div class="c8lg">${lg}</div>`:''}</div>
+<div class="c8sub"><span>Fire Suppression Systems</span><i></i></div>
+<div class="c8h">Informasi Pekerjaan</div>
+<div class="c8card">${info8.map(([l,x,w])=>{const r='r'+(c8c<1?' r0':'');c8c+=w?2:1;return `<b class="${r}">${l}</b><span class="${r} ${w||''}">${x}</span>`}).join('')}</div>
+<div class="c8h">Daftar Isi</div>
+<div class="c8toc ${toc.length>2?'two':''}${toc.length>6?' many':''}">${toc.length>2?tocT(tocI.slice(0,tocH))+tocT(tocI.slice(tocH)):tocT(tocI)}</div>
+${ffFoot()}</section>`;
+const cover=CVV===8?cover8:CVV===6?cover6:CVV===5?cover5:CVV===3?cover3:CVV===4?cover4:CVV===2?`<section class="pg ff cov"><div class="ffbody cv3">
 <div class="c3top"><div class="c3hero"><div class="c3eyeb">Form Checklist</div>
 <div class="c3tb">Inspection, Testing<br>&amp; Maintenance</div>
 <div class="c3sb">Fire Suppression Systems</div></div>${lg?`<div class="c3lg2">${lg}</div>`:''}</div>
