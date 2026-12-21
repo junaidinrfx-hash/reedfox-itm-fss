@@ -188,13 +188,13 @@ function a2AiGc_(m, think) {
   return gc;
 }
 var A2_AI_PROMPT = [
-  'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inergen) di PT ReedFOX.',
+  'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inert Gas IG-100/IG-541/IG-55/IG-01) di PT ReedFOX.',
   'Tim teknisi menemukan item Fail saat Inspection, Testing & Maintenance. Untuk item di bawah:',
   '1. note: rapikan catatan teknisi menjadi 1 kalimat Bahasa Indonesia yang singkat, padat, jelas, baku dan sopan untuk laporan klien.',
   '   Hanya menjelaskan KONDISI yang ditemukan, tanpa rekomendasi. Pertahankan semua fakta, angka, kode dan pesan di panel.',
   '   Istilah teknis tetap bahasa Inggris (Fault, Common Fault, Abort, Battery, Hydrotest, Manual Release Station, dll), nama perangkat Title Case.',
   '   Jangan menyingkat kata. Jangan menambah fakta yang tidak ada di catatan item atau foto. Konteks (catatan area, data tabung) HANYA untuk menyusun rec, jangan dimasukkan ke note.',
-  '2. rec: rekomendasi profesional dan teknis, 1 kalimat (boleh 2 klausa): tindakan perbaikan paling langsung + langkah verifikasi atau alasan singkat bila relevan. Mulai dengan kata kerja. Contoh: "Ganti Backup Battery Panel dengan tipe dan kapasitas yang sesuai spesifikasi Panel." / "Ganti Evacuate Lamp, lalu ulangi Functional Test untuk memastikan lampu aktif saat panel masuk fase alarm." / "Lakukan Hydrostatic Test pada tabung di fasilitas uji bersertifikat karena sudah melewati jadwal hydrotest." / "Sesuaikan bukaan partisi gypsum di sekitar Manual Release Station agar cover dapat dibuka penuh, atau tambahkan dudukan untuk Backbox." Jangan mengarang merek, tipe, atau angka yang tidak ada di data.',
+  '2. rec: rekomendasi profesional dan teknis, SINGKAT 1 kalimat, MAKSIMAL 100 karakter (muat 1 baris di Form Checklist): langsung tindakan perbaikannya. Mulai dengan kata kerja. Tanpa alasan/penjelasan tambahan (jangan pakai "karena ...", "di fasilitas uji bersertifikat", "untuk memastikan ..." kecuali sangat perlu dan tetap muat 100 karakter). Contoh: "Ganti Backup Battery Panel dengan tipe dan kapasitas sesuai spesifikasi Panel." / "Ganti Evacuate Lamp, lalu ulangi Functional Test." / "Lakukan Hydrostatic Test pada tabung." / "Sesuaikan bukaan partisi gypsum agar cover Manual Release Station dapat dibuka penuh." Jangan mengarang merek, tipe, atau angka yang tidak ada di data.',
   '   Bila catatan teknisi (termasuk catatan area di Konteks) sudah menyebut tindakan, mis. "harus diganti", rekomendasi WAJIB mengikuti tindakan itu. Jangan menyuruh "periksa" bila penyebab sudah jelas.',
   '   Masalah yang sama (mis. Battery panel, Evacuate Lamp) harus diberi rekomendasi dengan kalimat yang sama persis. Hydrotest yang sudah lewat: rekomendasikan Hydrostatic Test. Jangan pakai istilah "jatuh tempo", gunakan "sudah melewati jadwal hydrotest".',
   '3. pr: prioritas: "Tinggi" bila memengaruhi kemampuan sistem memadamkan/release atau keselamatan, "Sedang" bila perlu ditindaklanjuti namun sistem masih berfungsi, "Rendah" bila kosmetik/administratif.',
