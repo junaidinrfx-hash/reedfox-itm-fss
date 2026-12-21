@@ -266,6 +266,24 @@ header.h .chip{background:rgba(255,255,255,.12);color:#fff}header.h .chip.c-acc{
 .c3eye{font:600 11px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1C2E5A;display:flex;align-items:center;gap:8px;margin-top:5px}.c3eye i{width:3px;height:3px;border-radius:50%;background:#F08A24}
 .c3t{font:700 22px/1.2 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;white-space:nowrap;letter-spacing:.01em;margin-top:4px}
 .c3s{display:flex;align-items:center;gap:14px;margin-top:3px}.c3s span{font:500 13px/1.3 'Plus Jakarta Sans',Inter,sans-serif;color:#F08A24;letter-spacing:.02em}.c3s i{flex:1;height:2px;display:flex;align-items:center}.c3s i::before{content:'';flex:none;width:70px;height:2px;background:#F08A24}.c3s i::after{content:'';flex:1;height:2px;transform:scaleY(.5);background:rgba(28,46,90,.1)}
+.c3eyeb{display:flex;align-items:center;gap:10px;font:700 10.5px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F08A24}
+.c3eyeb::before{content:'';width:26px;height:2px;background:#F08A24}
+.c3tb{font:800 31px/1.12 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;text-transform:uppercase;letter-spacing:.005em;margin-top:12px}
+.c3sb{font:500 15px/1.3 'Plus Jakarta Sans',Inter,sans-serif;color:#F08A24;letter-spacing:.02em;margin-top:8px}
+.c3hero+.c3pf{margin-top:22px;padding-top:20px;border-top:1px solid rgba(28,46,90,.1)}
+.c3top+.c3card{margin-top:30px}
+.c3lg2{flex:none;height:84px;max-width:180px;display:flex;align-items:center;justify-content:flex-end}.c3lg2 img{max-height:84px;max-width:180px;object-fit:contain}
+.c3top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.c3lg2{flex:none;height:58px;max-width:170px;display:flex;align-items:center;justify-content:flex-end}.c3lg2 img{max-height:58px;max-width:170px;object-fit:contain}
+.c3pf{margin-top:34px;display:flex;align-items:center;gap:22px}
+.c3lg{flex:none;width:130px;height:78px;display:flex;align-items:center;justify-content:center}.c3lg img{max-width:130px;max-height:78px;object-fit:contain}
+.c3pf .c3lg+.c3pft{border-left:1px solid rgba(28,46,90,.12);padding-left:22px}
+.c3pft{min-width:0;flex:1}
+.c3pft span{display:block;font:600 10px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#F08A24}
+.c3pft b{display:block;font:700 17px/1.25 'Plus Jakarta Sans',Inter,sans-serif;color:#1C2E5A;margin-top:7px;letter-spacing:.01em}
+.c3pft small{display:flex;align-items:center;gap:6px;font:400 11px/1.4 'Plus Jakarta Sans',Inter,sans-serif;color:#5B6386;margin-top:5px}
+.c3pft small svg{width:12px;height:12px;flex:none;stroke:#F9A51A}
+.c3pf+.c3card{margin-top:22px}.c3card+.c3h{margin-top:28px}
 .c3card{margin-top:34px;background:rgba(255,255,255,.55);border:.6px solid #D3D9E3;border-radius:16px;padding:4px 20px;box-shadow:0 4px 14px rgba(28,46,90,.04)}
 .c3row{display:grid;grid-template-columns:.85fr 1.15fr 1.32fr;gap:12px;padding:0;height:56px;box-sizing:border-box;align-items:center;border-top:1px solid rgba(28,46,90,.1)}.c3row:first-child{border-top:0}.c3row .w{grid-column:span 2}.c3row .f{grid-column:1/-1}.c3row .n b{white-space:nowrap}.c3row>div{display:flex;align-items:center;gap:12px;min-width:0}.c3row>div>i{flex:none;width:22px;height:28px;display:flex;align-items:center;justify-content:center}.c3row>div>p{margin:0;min-width:0;flex:1}
 .c3row span{display:block;font:600 11px/1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#1C2E5A;margin-bottom:5px}.c3row i svg{width:20px;height:20px;stroke:#F9A51A;stroke-width:2}
@@ -998,6 +1016,7 @@ const GEN={'DETEKTOR':'FIRE DETECTORS','PERANGKAT NOTIFIKASI (AUDIBLE & VISUAL)'
 function ffRows(a,s,letter,opts={}){const kd=s.kind,R=[];if(!opts.noGrp)R.push({h:25,g:1,html:`<tr class="grp"><td><span class="lt">${letter}</span></td><td colspan="5">${esc(enG(s.t))}</td><td class="gr">${opts.sub||''}</td></tr>`});
  s.items.forEach((i,n)=>{const r=a.res[kd+':'+i.k]||{};const t=fullT(i,a,kd);R.push({h:22,html:`<tr><td class="no">${n+1}</td><td class="ur">${t}</td><td class="nv">${vtxt(a,kd,i,r)}</td>${ffRes(r)}<td class="kt ${r.s==='bad'?'bad':''}"><div>${kd==='V'&&i.k==='E3'&&r.s!=='na'&&htLate(a)?'Wajib segera dilakukan hydrotest':esc(r.sh&&r.shOf===r.rm?r.sh:(r.rm||''))}</div></td></tr>`})});return R}
 const FSI={ag:'<path d="M9 7h6a2 2 0 0 1 2 2v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a2 2 0 0 1 2-2z"/><path d="M10 7V4h4v3M14 4h3M7 13h10"/>',cf:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2.5h12V16"/>',su:'<rect x="3.5" y="8" width="6.5" height="13" rx="2"/><rect x="14" y="8" width="6.5" height="13" rx="2"/><path d="M5.8 8V5h2v3M16.3 8V5h2v3"/>',pn:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="4" rx=".5"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="16" r="1"/>'};
+function ffTocHtml(toc){return `<div class="c3toc ${toc.length>1?'two':''}${toc.length>4?' many':''}">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name)}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}</div>`}
 function ffSys(a){const y=sysOf(a),ag=a.agent?a.agent+(AGD[a.agent]?' ('+AGD[a.agent]+')':''):'';return `<div class="ffsys">${[['ag','EXTINGUISHING AGENT',ag],['cf','SYSTEM CONFIGURATION',y.cfg],['su','AGENT SUPPLY',y.sup],['pn','CONTROL PANEL TYPE',y.pnl]].map(([k,l,x])=>`<div><i><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${FSI[k]}</svg></i><p><b>${l}</b><span>${x?esc(x):'&nbsp;'}</span></p></div>`).join('')}</div>`}
 function ffEqRows(a){let L=0;const R=[];EQ.forEach(([g,l])=>{R.push({h:25,g:1,html:`<tr class="grp"><td><span class="lt">${String.fromCharCode(65+L++)}</span></td><td colspan="6">${esc(enG(g))}</td></tr>`});l.forEach(([k,nm],n)=>{const q=+(a.eq||{})[k]||0,b=(a.br||{})[k]||{};R.push({h:22,html:`<tr class="${q?'':'off'}"><td class="no">${n+1}</td><td>${esc(nm)}</td><td class="c">${q?esc(b.m||''):'—'}</td><td class="c">${q?esc(b.pn||''):'—'}</td><td class="c qn">${q||''}</td><td class="c">${q?'Ea':''}</td><td class="c">${FCK(q>0)}</td></tr>`})})});
  if((a.il||[]).length)R.push({h:25,g:1,html:`<tr class="grp"><td><span class="lt">${String.fromCharCode(65+L++)}</span></td><td colspan="6">INTEGRATED SYSTEMS</td></tr>`},...(a.il||[]).map((k,n)=>({h:22,html:`<tr><td class="no">${n+1}</td><td>${esc((ILS.find(x=>x[0]===k)||[k,k])[1])}</td><td class="c">—</td><td class="c">—</td><td class="c qn">1</td><td class="c">System</td><td class="c">${FCK(true)}</td></tr>`})));return R}
@@ -1073,16 +1092,27 @@ const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'
 const inf=(k,l,val,cls)=>`<div class="${cls||''}"><i>${cvic(k)}</i><p><span>${l}</span><b>${val}</b></p></div>`;
 const tgl=ftgl(v);
 
-const cover=`<section class="pg ff cov"><div class="ffbody cv3">
-<div class="c3eye">Form Checklist</div>
-<div class="c3t">Inspection, Testing &amp; Maintenance</div>
-<div class="c3s"><span>Fire Suppression Systems</span><i></i></div>
+const lg=v.logo?`<img src="${v.logo}" alt="Logo ${esc(v.client)}">`:'',CVV=window.__covv||1;
+const cover=CVV===2?`<section class="pg ff cov"><div class="ffbody cv3">
+<div class="c3top"><div class="c3hero"><div class="c3eyeb">Form Checklist</div>
+<div class="c3tb">Inspection, Testing<br>&amp; Maintenance</div>
+<div class="c3sb">Fire Suppression Systems</div></div>${lg?`<div class="c3lg2">${lg}</div>`:''}</div>
 <div class="c3card"><div class="c3row">${inf('kl','Klien',esc(v.client.toUpperCase()),'w')}${inf('dc','Nomor Kontrak',v.po?esc(v.po):'<em></em>','n')}</div>
 <div class="c3row">${inf('lo','Lokasi',esc(v.loc||v.site),'w')}${inf('ca','Tanggal Pelaksanaan',tgl,'n')}</div>
 <div class="c3row">${inf('cl','Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'w')}${inf('rp','Kunjungan',`Ke-${v.no} dari ${v.of}`,'n')}</div>
 <div class="c3row">${inf('uc','Lead Technician',esc(v.lead))}${inf('ug','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div></div>
 <div class="c3h">Daftar Isi</div>
-<div class="c3toc ${toc.length>1?'two':''}${toc.length>4?' many':''}">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name)}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}</div>
+${ffTocHtml(toc)}
+${ffFoot()}</section>`:`<section class="pg ff cov"><div class="ffbody cv3">
+<div class="c3hero"><div class="c3eyeb">Form Checklist</div>
+<div class="c3tb">Inspection, Testing<br>&amp; Maintenance</div>
+<div class="c3sb">Fire Suppression Systems</div></div>
+<div class="c3pf">${lg?`<div class="c3lg">${lg}</div>`:''}<div class="c3pft"><span>Prepared for</span><b>${esc(v.client.toUpperCase())}</b><small>${cvic('lo')}${esc(v.loc||v.site)}</small></div></div>
+<div class="c3card"><div class="c3row">${inf('dc','Nomor Kontrak',v.po?esc(v.po):'<em></em>','w')}${inf('ca','Tanggal Pelaksanaan',tgl,'n')}</div>
+<div class="c3row">${inf('cl','Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'w')}${inf('rp','Kunjungan',`Ke-${v.no} dari ${v.of}`,'n')}</div>
+<div class="c3row">${inf('uc','Lead Technician',esc(v.lead))}${inf('ug','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div></div>
+<div class="c3h">Daftar Isi</div>
+${ffTocHtml(toc)}
 ${ffFoot()}</section>`;
 // renumber: cover=1, pages follow
 let html=cover+pages.join('');let k=0;html=html.replace(/<span class="ffpn">\d+<\/span>/g,()=>`<span class="ffpn">${++k}</span>`);return html}
