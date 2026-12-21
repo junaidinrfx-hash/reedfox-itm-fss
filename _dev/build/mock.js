@@ -1,6 +1,6 @@
 // Server tiruan: meniru App2.gs (login, pull, push, photo, photoGet) + menyajikan out/
 const http=require('http'),fs=require('fs'),path=require('path');
-const OUT=process.argv[2]||'/home/user/web/outtest';const PORT=+process.argv[3]||8099;
+const OUT=process.argv[2]||require('path').join(require('os').tmpdir(),'itm-uji');const PORT=+process.argv[3]||8099;
 const st={ix:{},docs:{},photos:{},people:[],fail:0,calls:[]};
 const tok=r=>'tok-'+r;
 function auth(t,need){const r=String(t||'').replace('tok-','');if(!['admin','teknisi'].includes(r))throw new Error('AUTH: sesi tidak valid, silakan masuk lagi.');if(need==='admin'&&r!=='admin')throw new Error('Hanya Admin');return r}

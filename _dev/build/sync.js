@@ -5,12 +5,14 @@ const SES_KEY='itm-session',DIRTY_KEY='itm-dirty',SINCE_KEY='itm-since';
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+async function gasCall(fn,args){const j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error('Server tidak merespons. '+(e&&e.message||'')))).a2Rpc({fn,args}));
+  if(!j||!j.ok){const e=new Error(String(j&&j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j&&j.err||'');throw e}return j.res}
 async function api(fn,args){
-  if(GAS){const j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error('Server tidak merespons. '+(e&&e.message||''))))
-.a2Rpc({fn,args}));if(!j||!j.ok){const e=new Error(String(j&&j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j&&j.err||'');throw e}return j.res}
-  if(!API)throw new Error('Alamat server belum diatur.');
-  const r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'});
-  if(!r.ok)throw new Error('Server tidak merespons ('+r.status+').');
+  if(!API){if(GAS)return gasCall(fn,args);throw new Error('Alamat server belum diatur.')}
+  let r;
+  try{r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'})}
+  catch(x){if(GAS)return gasCall(fn,args);throw new Error('Tidak ada koneksi ke server.')}
+  if(!r.ok){if(GAS)return gasCall(fn,args);throw new Error('Server tidak merespons ('+r.status+').')}
   const j=await r.json();
   if(!j.ok){const e=new Error(String(j.err||'Gagal').replace(/^AUTH:\s*/,''));e.auth=/^AUTH:/.test(j.err||'');throw e}
   return j.res;
@@ -66,7 +68,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
     for(const a of v.areas||[]){const refs=[];walk(JSON.parse(JSON.stringify(a)),x=>{if(x.startsWith('l:'))refs.push(x);return x});
       for(const ref of refs){const data=await PH.get(ref);if(!data){walk(a,x=>x===ref?'':x);continue}
         const r=await api('photo',[tok,v.id,{area:a.name,caption:capOf(a,ref)},data]);await PH.setRef('d:'+r.id,data);walk(a,x=>x===ref?'d:'+r.id:x);await PH.del(ref);rawSave()}}
-    const r=await api('push',[tok,clean(v),v._rev]);v._rev=r.rev;v._upd=r.upd;
+    const r=await api('push',[tok,clean(v),v._rev]);v._rev=r.conflict?r.rev-1:r.rev;v._upd=r.upd;if(r.conflict)ls.set(SINCE_KEY,0);
   }
   function stripLocal(v){const c=JSON.parse(JSON.stringify(clean(v)));walk(c,x=>x.startsWith('l:')?'':x);return c}
   function capOf(a,ref){for(const[k,r]of Object.entries(a.res||{})){if(JSON.stringify(r).includes(ref))return k}const w=(a.weigh||[]).findIndex(x=>JSON.stringify(x).includes(ref));if(w>=0)return 'Tabung '+(w+1)+((a.weigh[w].sn)?' '+a.weigh[w].sn:'');return 'Foto Tambahan'}
@@ -86,6 +88,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
   function paint(){document.querySelectorAll('[data-sync]').forEach(e=>{const l=label();e.textContent=l.t;e.classList.toggle('on',l.on)})}
   function start(){stop();flush().then(pull);iv=setInterval(()=>{flush().then(pull)},30000)}
   function stop(){clearInterval(iv);iv=null}
+  window.ITM_AI=items=>api('ai',[AUTH.token(),items]);
   window.addEventListener('online',()=>{paint();flush().then(pull)});window.addEventListener('offline',paint);
   return {mark,touch,flush,pull,start,stop,label,paint,dirty,get lastErr(){return lastErr}};
 })();
