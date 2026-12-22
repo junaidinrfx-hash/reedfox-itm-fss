@@ -1108,7 +1108,7 @@ const FFI={kl:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 
 const ffic=k=>`<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#1C2E5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FFI[k]}</svg>`;
 let FFP=0,FFV=null;const htLate=a=>{const d=dueOf(a.cyl||{},a.agent||a.g);if(!d)return false;const ref=new Date((FFV&&FFV.start)||Date.now());return d.y<ref.getFullYear()||(d.y===ref.getFullYear()&&d.m<ref.getMonth()+1)};const ffFoot=()=>`</div>`;
 function ffHead(v,a,title,cont){return `<div class="ffbody"><div class="ffhd"><div class="ffttl">Inspection, Testing &amp; Maintenance</div><span class="ffpill">${esc((a?a.name:title).toUpperCase())}</span><div class="ffsub"><span>Fire Suppression Systems</span><i></i></div></div>`}
-const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];function ftgl(v){const dp=d=>{const p=String(d||'').split('-');return {d:+p[2],m:BLN[+p[1]-1]||'',y:p[0]}};if(!v.start)return '';const a=dp(v.start);if(!v.finish||v.finish===v.start)return `${a.d} ${a.m} ${a.y}`+(v.finish?'':' – selesai');const b=dp(v.finish);if(a.y!==b.y)return `${a.d} ${a.m} ${a.y} - ${b.d} ${b.m} ${b.y}`;if(a.m!==b.m)return `${a.d} ${a.m} - ${b.d} ${b.m} ${b.y}`;return `${a.d} - ${b.d} ${b.m} ${b.y}`}
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];const BLNE=['January','February','March','April','May','June','July','August','September','October','November','December'];function ftgl(v,en){const M=en?BLNE:BLN;const dp=d=>{const p=String(d||'').split('-');return {d:+p[2],m:M[+p[1]-1]||'',y:p[0]}};if(!v.start)return '';const a=dp(v.start);if(!v.finish||v.finish===v.start)return `${a.d} ${a.m} ${a.y}`+(v.finish?'':(en?' – completion':' – selesai'));const b=dp(v.finish);if(a.y!==b.y)return `${a.d} ${a.m} ${a.y} - ${b.d} ${b.m} ${b.y}`;if(a.m!==b.m)return `${a.d} ${a.m} - ${b.d} ${b.m} ${b.y}`;return `${a.d} - ${b.d} ${b.m} ${b.y}`}
 const FFTH=(c2='INSPECTION ITEM',c3='VALUE')=>`<thead><tr><th style="width:30px">NO</th><th>${c2}</th><th style="width:78px">${c3}</th><th class="c" style="width:40px">PASS</th><th class="c" style="width:40px">FAIL</th><th class="c" style="width:40px">N/A</th><th style="width:170px">REMARKS</th></tr></thead>`;
 const ffRes=r=>{r=r||{};return `<td class="c">${FCK(r.s==='ok')}</td><td class="c">${FCK(r.s==='bad','bad')}</td><td class="c">${FCK(r.s==='na')}</td>`};
 // baris tabel: {h: tinggi perkiraan px, html, g: baris grup}
@@ -1164,7 +1164,7 @@ function ffSplit(root){if(!root||!root.querySelector('[data-split]'))return;cons
    move.forEach(e=>nb.appendChild(e));cur.after(nx);cur=nx}}
  // nomor halaman & daftar isi
  const all=[...root.querySelectorAll('section.pg.ff')];all.forEach((e,i)=>{const n=e.querySelector('.ffpn');if(n)n.textContent=i+1});
- root.querySelectorAll('[data-tp]').forEach(e=>{const t=e.dataset.tp;let i=all.findIndex(x=>x.dataset.sec===t);if(i<0){const h=root.querySelector(`[data-pid="${t}"]`);if(h)i=all.indexOf(h.closest('section'))}if(i>=0)e.textContent='Hal. '+(i+1)});
+ root.querySelectorAll('[data-tp]').forEach(e=>{const t=e.dataset.tp;let i=all.findIndex(x=>x.dataset.sec===t);if(i<0){const h=root.querySelector(`[data-pid="${t}"]`);if(h)i=all.indexOf(h.closest('section'))}if(i>=0)e.textContent='Page '+(i+1)});
  pgs.style.zoom=z0}
 const ffTocG=items=>{const G=[['Initial Condition & Equipment List',['Initial Condition','Equipment List']],['Visual Inspection',['Visual Inspection']],['Functional Test',['Functional Test']],['Weighing, Pressure Test & Restoration',['Cylinder Weighing','Pressure & Puff Test','System Restoration']]];return G.map(([t,ks])=>{const f=items.find(x=>ks.includes(x[0]));if(!f)return null;const has=items.filter(x=>ks.includes(x[0])).map(x=>x[0]);const tt=ks.length>1&&has.length===1?has[0]:(t.startsWith('Weighing')&&has.length<3?has.join(', ').replace('Cylinder Weighing','Weighing').replace(/, (?=[^,]*$)/,' & '):t);return [tt,f[1],f[2]]}).filter(Boolean)};
 function docForm(v){FFP=0;FFSEQ=0;FFV=v;const pages=[];const toc=[];let pg=1;
@@ -1186,11 +1186,11 @@ let gt=0,gp=0,gf=0,gn=0,gph=0;const arow=toc.map(e=>{const a=e.a;let t=0,p=0,f=0
  return `<tr><td><b>${esc(a.name)}</b><small>${esc(a.agent||'')}${cylCount(a)?' · '+cylCount(a)+' tabung':''}</small></td><td>${e.items.map(([t,pp])=>`<div class="cs"><span>${esc(t)}</span><i></i><em>${pp}</em></div>`).join('')}</td><td class="c">${t}</td><td class="c"><span class="cn ok">${p}</span></td><td class="c"><span class="${f?'cn bad':''}">${f}</span></td><td class="c">${n}</td></tr>`}).join('');
 const CVI={kl:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/>',lo:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',dc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',cl:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',ca:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',us:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',rp:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',uc:'<circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/><path d="M16 11l2 2 4-4"/>',ug:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.3 3.4-5 6.5-5s5.5 1.7 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/>'};const cvic=k=>`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1C2E5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CVI[k]}</svg>`;
 Object.assign(CVI,{sag:FSI.ag,ssu:FSI.su,scf:FSI.cf,spn:FSI.pn});
-const jen=['Inspeksi','uji fungsi'];if(v.weighing)jen.push('weighing');if(v.puff)jen.push('pressure test');const jtx=jen.slice(0,-1).join(', ')+' & '+jen[jen.length-1];
+const jen=['Inspection','function test'];if(v.weighing)jen.push('weighing');if(v.puff)jen.push('pressure test');const jtx=jen.slice(0,-1).join(', ')+' & '+jen[jen.length-1];
 const cl=(v.sign&&v.sign.cli&&v.sign.cli.n)||'';const cf=(k,l,val)=>`<div><span>${cvic(k)}${l}</span><b>${val}</b></div>`;
 const agents=[...new Set(v.areas.map(a=>a.agent).filter(Boolean))].join(', ')||'—';
 const inf=(k,l,val,cls)=>`<div class="${cls||''}"><p><span><i>${cvic(k)}</i>${l}</span><b>${val}</b></p></div>`;
-const tgl=ftgl(v);
+const tgl=ftgl(v,1);
 
 
 const lg=v.logo?`<div class="c3lgo"><img src="${v.logo}" alt="Logo ${esc(v.client)}"></div>`:'';
@@ -1198,13 +1198,13 @@ const cover=`<section class="pg ff cov"><div class="ffbody cv3">
 <div class="c3hd"><div class="c3hl"><div class="c3eye">Form Checklist</div>
 <div class="c3t">Inspection, Testing &amp; Maintenance</div>
 <div class="c3s"><span>Fire Suppression Systems</span><i></i></div></div>${lg}</div>
-<div class="c3h c3h1">Informasi Proyek</div>
-<div class="c3card"><div class="c3row">${inf('kl','Klien',esc(v.client.toUpperCase()),'w')}${inf('dc','Nomor Kontrak',v.po?esc(v.po):'<em></em>','n')}</div>
-<div class="c3row">${inf('lo','Lokasi',esc(v.loc||v.site),'w')}${inf('ca','Tanggal Pelaksanaan',tgl,'n')}</div>
-<div class="c3row">${inf('cl','Lingkup Pekerjaan',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'w')}${inf('rp','Kunjungan',`Ke-${v.no} dari ${v.of}`,'n')}</div>
-<div class="c3row">${inf('uc','Lead Technician',esc(v.lead))}${inf('ug','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Perwakilan Klien',cl?esc(cl):'<em></em>')}</div></div>
-<div class="c3h">Daftar Isi</div>
-<div class="c3toc ${toc.length>1?'two':''}${toc.length>4?' many':''}">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name)}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><em data-tp="${id}">Hal. ${pp}</em></div>`).join('')}</div>`).join('')}</div>
+<div class="c3h c3h1">Project Information</div>
+<div class="c3card"><div class="c3row">${inf('kl','Client',esc(v.client.toUpperCase()),'w')}${inf('dc','Contract Number',v.po?esc(v.po):'<em></em>','n')}</div>
+<div class="c3row">${inf('lo','Location',esc(v.loc||v.site),'w')}${inf('ca','Date of Work',tgl,'n')}</div>
+<div class="c3row">${inf('cl','Scope of Work',esc(jtx.charAt(0).toUpperCase()+jtx.slice(1)),'w')}${inf('rp','Visit',`${v.no} of ${v.of}`,'n')}</div>
+<div class="c3row">${inf('uc','Lead Technician',esc(v.lead))}${inf('ug','Technician',esc(v.techs.join(', ')||'—'))}${inf('us','Client Representative',cl?esc(cl):'<em></em>')}</div></div>
+<div class="c3h">Table of Contents</div>
+<div class="c3toc ${toc.length>1?'two':''}${toc.length>4?' many':''}">${toc.map((e,n)=>`<div class="ta"><div class="tah"><i>${String(n+1).padStart(2,'0')}</i>${esc(e.a.name)}</div>${ffTocG(e.items).map(([t,pp,id])=>`<div class="tr"><span>${esc(t)}</span><em data-tp="${id}">Page ${pp}</em></div>`).join('')}</div>`).join('')}</div>
 ${ffFoot()}</section>`;
 // renumber: cover=1, pages follow
 let html=cover+pages.join('');let k=0;html=html.replace(/<span class="ffpn">\d+<\/span>/g,()=>`<span class="ffpn">${++k}</span>`);return html}
