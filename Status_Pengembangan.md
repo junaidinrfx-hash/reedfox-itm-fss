@@ -58,6 +58,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
+- 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): kartu Data Sistem PDF jadi NAVY + garis oranye bawah 2,5px + ikon oranye, label putih samar, isian putih (pemilik pilih C dari 3 versi navy). Cek: tidak meluber (maks 1000).
 - 22 Des 2026 (`claude/project-thread-l24fob`): garis tepi abu kartu Data Sistem ditipiskan ke ±0,3px (permintaan pemilik). LIVE: PR #9 merge (0853a06), Apps Script **versi 44**.
 - 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): garis tepi kartu Data Sistem PDF: dicoba navy tipis, pemilik pilih ABU #B8C0CF (±0,6px, box-shadow inset). LIVE bersama oranye muda: PR #8 merge (3517e52), Apps Script **versi 43**.
 - 22 Des 2026 (`claude/project-thread-l24fob`): kartu Data Sistem PDF jadi blok oranye muda (latar #FFF3E5, tepi #F5C894, ikon #F08A24, tulisan navy), pilihan pemilik B. LIVE: PR #7 merge (8989bb3), Apps Script **versi 42**.
