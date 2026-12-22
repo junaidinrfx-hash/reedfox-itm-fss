@@ -58,7 +58,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
-- 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): garis tepi kartu Data Sistem PDF jadi navy #1C2E5A dan sangat tipis (±0,28px, box-shadow inset; permintaan pemilik).
+- 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): garis tepi kartu Data Sistem PDF: dicoba navy tipis, pemilik pilih ABU #B8C0CF (±0,6px, box-shadow inset).
 - 22 Des 2026 (`claude/project-thread-l24fob`): kartu Data Sistem PDF jadi blok oranye muda (latar #FFF3E5, tepi #F5C894, ikon #F08A24, tulisan navy), pilihan pemilik B. LIVE: PR #7 merge (8989bb3), Apps Script **versi 42**.
 - 22 Des 2026 (`claude/project-thread-l24fob`): kartu Data Sistem PDF diberi ikon kecil KUNING (#F9A51A, 10px) di samping label miring (permintaan pemilik). Cek: tidak meluber (maks 1001). LIVE: PR #6 merge (2998fb8), Apps Script **versi 41**.
 - 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): PDF: kartu Data Sistem dipindah ke paling atas halaman area (sebelum Initial Condition, tanpa judul); Cylinder List jadi bagian sendiri, lalu "EQUIPMENT LIST" langsung tabel (judul ganda "Equipment List" + "Equipment" dihapus). Daftar Isi tetap "Initial Condition & Equipment List". Cek: e2e ERR [], e2e-tabung OK, tidak meluber (maks 1000), hz OK, wide []. LIVE: PR #5 di-merge ke main (cfbe432) atas permintaan pemilik; Apps Script **versi 40** (ITM.html = index.html cfbe432).
