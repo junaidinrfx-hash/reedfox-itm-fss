@@ -29,7 +29,7 @@ await T.click('[data-a=st][data-key="V:A7"][data-v=na]');r=await ar();assert.equ
 // belum 3 tahun: Pass otomatis
 await fill('032024');r=await ar();assert.equal(r.bat.mfg,'03/2024');assert.equal(r.a7.s,'ok');assert.equal(r.a7.rm,'');await sh('bat-ok');
 // tepat 3 tahun: Fail otomatis + alasan, Pass ditolak
-await fill('012023');r=await ar();assert.equal(r.a7.s,'bad');assert(r.a7.auto);assert.equal(r.a7.rm,'Sudah jatuh tempo penggantian 3 tahun');
+await fill('012023');r=await ar();assert.equal(r.a7.s,'bad');assert(r.a7.auto);assert.equal(r.a7.rm,'Baterai ≥3 tahun, ganti / load test');
 await T.click('[data-a=st][data-key="V:A7"][data-v=ok]');assert.equal((await ar()).a7.s,'bad');
 // kondisi fisik: tandai -> Fail, lepas -> kosong
 await T.click('[data-a=batdm][data-v=Menggembung]');await T.click('[data-a=batdm][data-v=Bocor]');r=await ar();assert.equal(r.a9.s,'bad');assert.equal(r.a9.rm,'Baterai menggembung, bocor');await sh('bat-fail');

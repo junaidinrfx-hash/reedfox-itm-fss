@@ -855,7 +855,7 @@ function dueOf(c,g){const n=htYears(g);const b=/^\d{2}\/\d{4}$/.test(c.ht||'')?c
 const BATY=3,BATD=['Retak','Menggembung','Bocor'];
 function batDue(a){const b=(a.bat||{}).mfg||'';if(!/^\d{2}\/\d{4}$/.test(b))return null;const[m,y]=b.split('/').map(Number);return {m,y:y+BATY,s:String(m).padStart(2,'0')+'/'+(y+BATY)}}
 function batLate(a,ref){const d=batDue(a);if(!d)return false;ref=ref||new Date((visitOf(a)||{}).start||Date.now());return ref.getFullYear()*12+ref.getMonth()+1>=d.y*12+d.m}
-const BATM={ok:'',bad:'Sudah jatuh tempo penggantian '+BATY+' tahun',na:'Tanggal produksi tidak diketahui'};
+const BATM={ok:'',bad:'Baterai ≥'+BATY+' tahun, ganti / load test',na:'Tanggal produksi tidak diketahui'};
 function batSync(a){const r7=a.res['V:A7']=a.res['V:A7']||{},b=a.bat||{};const want=batDue(a)?(batLate(a)?'bad':'ok'):b.unk?'na':'';
 if(want){if(r7.s!==want||!r7.auto){r7.s=want;r7.auto=true;r7.rm=BATM[want]}}else if(r7.auto){r7.s='';r7.auto=false;r7.rm=''}
 const r9=a.res['V:A9']=a.res['V:A9']||{},dm=r9.dm||[];if(dm.length){r9.s='bad';r9.auto=true;r9.rm='Baterai '+dm.map(x=>x.toLowerCase()).join(', ')}else if(r9.auto){r9.s='';r9.auto=false;r9.rm=''}}
