@@ -1,4 +1,4 @@
-// Uji baterai panel: tanggal produksi >=3 tahun (NFPA 72 2025 Tabel 14.4.3.2 butir 9(5)) dan kondisi tidak layak = Fail otomatis.
+// Uji baterai panel: status A7 otomatis dari tanggal produksi (NFPA 72 2025 Tabel 14.4.3.2 butir 9(5): >=3 tahun Fail); A9 kondisi fisik manual.
 // Pakai seperti e2e.js (server tiruan mock.js di port 8099). SHOT=<folder> untuk tangkapan layar.
 const {chromium}=require('playwright');const assert=require('assert');const U='http://localhost:8099/';
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const errs=[];
@@ -31,10 +31,8 @@ await fill('032024');r=await ar();assert.equal(r.bat.mfg,'03/2024');assert.equal
 // tepat 3 tahun: Fail otomatis + alasan, Pass ditolak
 await fill('012023');r=await ar();assert.equal(r.a7.s,'bad');assert(r.a7.auto);assert.equal(r.a7.rm,'Baterai ≥3 tahun, ganti / load test');
 await T.click('[data-a=st][data-key="V:A7"][data-v=ok]');assert.equal((await ar()).a7.s,'bad');
-// kondisi fisik: tandai -> Fail, lepas -> kosong
-await T.click('[data-a=batdm][data-v=Menggembung]');await T.click('[data-a=batdm][data-v=Bocor]');r=await ar();assert.equal(r.a9.s,'bad');assert.equal(r.a9.rm,'Baterai menggembung, bocor');await sh('bat-fail');
-await T.click('[data-a=st][data-key="V:A9"][data-v=ok]');assert.equal((await ar()).a9.s,'bad');
-await T.click('[data-a=batdm][data-v=Menggembung]');await T.click('[data-a=batdm][data-v=Bocor]');r=await ar();assert.equal(r.a9.s,'');assert.equal(r.a9.rm,'');
+// kondisi fisik: Pass/Fail manual seperti item biasa
+assert.equal(await T.locator('[data-a=batdm]').count(),0);await T.click('[data-a=st][data-key="V:A9"][data-v=ok]');r=await ar();assert.equal(r.a9.s,'ok');await sh('bat-fail');
 // tanggal diganti lagi ke baru: Fail otomatis dilepas
 await fill('062025');r=await ar();assert.equal(r.a7.s,'ok');assert(!r.a7.rm);
 await fill('');r=await ar();assert.equal(r.a7.s,'');
