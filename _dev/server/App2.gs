@@ -11,7 +11,7 @@ var A2 = { folder: 'ReedFOX ITM FSS', index: 'index.json', people: 'people.json'
 /** Halaman aplikasi: .../exec?app=itm (dipanggil dari doGet di Kode.gs). Tampilan ada di file ITM.html. */
 function a2Page_() {
   return HtmlService.createHtmlOutputFromFile('ITM')
-    .setTitle('FirePro by ReedFOX')
+    .setTitle('FirePro | PT ReedFOX Ultimate Indonesia')
     .setFaviconUrl('https://raw.githubusercontent.com/junaidinrfx-hash/reedfox-itm-fss/main/favicon.png')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover')
     .addMetaTag('mobile-web-app-capable', 'yes')

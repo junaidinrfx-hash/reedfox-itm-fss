@@ -52,7 +52,7 @@ R('<span class="grow">Penyimpanan data</span><span class="am">Di perangkat${on?\
 # 9. login: tanda sedang memeriksa
 R('<div class="lg3f">Lupa PIN?', '${S.busy?\'<div class="lgbusy">Memeriksa PIN…</div>\':\'\'}<div class="lg3f">Lupa PIN?')
 # 10. kepala dokumen: manifest, ikon, service worker
-R('<title>Prototipe PM Report System</title>', '<title>FirePro by ReedFOX</title>');R('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2143"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FirePro"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="favicon.png"><script>window.ITM_CONFIG={api:%s};</script>\n<title>')
+R('<title>Prototipe PM Report System</title>', '<title>FirePro | PT ReedFOX Ultimate Indonesia</title>');R('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2143"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FirePro"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="favicon.png"><script>window.ITM_CONFIG={api:%s};</script>\n<title>')
 s = s.replace('window.ITM_CONFIG={api:%s};', 'window.ITM_CONFIG={api:'+json.dumps(API)+'};', 1)
 sync = open(os.path.join(HERE, 'sync.js'), encoding='utf-8').read()
 R("<script>\n{\nconst FM=", "<script>\n{\n" + sync + "\nconst FM=")
@@ -67,7 +67,7 @@ open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
 open(os.path.join(OUT, 'config.js'), 'w').write('window.ITM_CONFIG={api:%s};\n' % json.dumps(API))
 ver = hashlib.md5(s.encode()).hexdigest()[:10]
 open(os.path.join(OUT, 'manifest.webmanifest'), 'w').write(json.dumps({
-    "name": "FirePro by ReedFOX", "short_name": "FirePro", "start_url": "./", "scope": "./", "display": "standalone",
+    "name": "FirePro | PT ReedFOX Ultimate Indonesia", "short_name": "FirePro", "start_url": "./", "scope": "./", "display": "standalone",
     "background_color": "#FFFFFF", "theme_color": "#1C2143", "orientation": "any",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, indent=1))
