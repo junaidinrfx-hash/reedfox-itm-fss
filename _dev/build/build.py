@@ -39,7 +39,7 @@ R("const m=480,k=Math.min(1,m/Math.max(im.width,im.height))", "const m=1024,k=Ma
 # 5. simpan → antre kirim ke server
 R("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori browser penuh, foto terakhir tidak tersimpan.')}};",
   "const rawSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori perangkat penuh, data terakhir tidak tersimpan.')}};const save=()=>{rawSave();SYNC.touch()};")
-RX(r"(DB\.visits\.unshift\(\{id,client:p\.client.*?\)\}\);)\n(teamSync\(DB\.visits\[0\]\);attSync\(DB\.visits\[0\]\);)save\(\);", r"\1\n\2SYNC.mark(id);save();")
+RX(r"(DB\.visits\.unshift\(\{id,client:p\.client.*?\)\}\);)\n(teamSync\(DB\.visits\[0\]\);attSync\(DB\.visits\[0\]\);const nc=carryAreas\(DB\.visits\[0\]\);)save\(\);", r"\1\n\2SYNC.mark(id);save();")
 # 6. setelah render: tampilkan foto dari perangkat/server + status sinkron
 R("app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();", "app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();PH.hydrate().then(()=>fitDocs());SYNC.paint();")
 # 7. tanpa panel demo & foto demo
