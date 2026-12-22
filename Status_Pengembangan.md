@@ -58,7 +58,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
-- 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): judul tab/aplikasi "ReedFOX ITM FSS" → "FirePro | PT ReedFOX Ultimate Indonesia" (pilihan pemilik; nama pendek di ponsel "FirePro"); build.py (title, manifest, apple title) + App2.gs setTitle; folder Drive tidak diubah. Live perlu merge + ITM.html + deploy App2.gs.
+- 22 Des 2026 (`claude/project-thread-l24fob`): keterangan bahasa Indonesia di pilihan System Configuration (layar Equipment List > Data Sistem), mis. "(1 Ruangan - 1 Tabung)", lewat peta SYSD; PDF tidak berubah. Cek: e2e ERR [], e2e-tabung OK.
+- 22 Des 2026 (`claude/project-thread-l24fob`): judul tab/aplikasi "ReedFOX ITM FSS" → "FirePro | PT ReedFOX Ultimate Indonesia" (pilihan pemilik; nama pendek di ponsel "FirePro"); build.py (title, manifest, apple title) + App2.gs setTitle; folder Drive tidak diubah. LIVE: PR #11 di-merge ke main (ffbb8b2) atas permintaan pemilik; Apps Script **versi 46** (ITM.html = index.html ffbb8b2, App2.gs setTitle baru).
 - 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): kartu Data Sistem PDF jadi NAVY + garis oranye bawah 2,5px + ikon oranye, label putih samar, isian putih (pemilik pilih C dari 3 versi navy). Cek: tidak meluber (maks 1000). LIVE: PR #10 di-merge ke main (12e3a38) atas permintaan pemilik; Apps Script **versi 45** (ITM.html = index.html 12e3a38).
 - 22 Des 2026 (`claude/project-thread-l24fob`): garis tepi abu kartu Data Sistem ditipiskan ke ±0,3px (permintaan pemilik). LIVE: PR #9 merge (0853a06), Apps Script **versi 44**.
 - 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): garis tepi kartu Data Sistem PDF: dicoba navy tipis, pemilik pilih ABU #B8C0CF (±0,6px, box-shadow inset). LIVE bersama oranye muda: PR #8 merge (3517e52), Apps Script **versi 43**.
