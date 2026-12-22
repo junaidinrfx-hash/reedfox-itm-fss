@@ -1,6 +1,6 @@
 {
- "name": "ReedFOX ITM FSS",
- "short_name": "ReedFOX ITM",
+ "name": "FirePro by ReedFOX",
+ "short_name": "FirePro",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
