@@ -1,6 +1,6 @@
 # Status Pengembangan ReedFOX ITM FSS
 
-Terakhir diperbarui: 21 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
+Terakhir diperbarui: 22 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
 
 ## Repo & branch
 
@@ -59,6 +59,8 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Perubahan terakhir
 - 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): tulisan cover Form Checklist berbahasa Inggris (permintaan pemilik): Project Information, Client, Contract Number, Location, Date of Work ("7 December 2026 – completion"), Scope of Work ("Inspection, function test, weighing & pressure test"), Visit ("1 of 1"), Lead Technician, Technician, Client Representative, Table of Contents, "Page x". Susunan tidak berubah. Cek: tidak meluber (cover BRI 862px, Sarinah 712px); tanpa e2e (hanya teks cover).
+
+- 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): fitur **Daftar Tabung** (`a.cyls` = {a:[agent],p:[pilot]}, isi {sn,to,pv,ok}). Layar Equipment List: kartu Daftar Tabung (serial, ruangan untuk Multiple Hazards), tombol ✓ untuk data dari visit lalu, kotak "Tabung untuk ruangan ini ada di …". Weighing: serial otomatis, koreksi di salah satu layar ikut ke layar lain. PDF: tabel CYLINDER LIST + kolom PROTECTED AREA; laporan lama tanpa data ini tidak berubah. Visit baru (`carryAreas`, saat Admin membuat proyek): equipment, merek, data sistem, tanggal produksi/hydrotest, berat label, dan tabung disalin dari visit terakhir dengan klien, lokasi, dan nama ruangan yang sama. Kapasitas & berat label masih satu data per ruangan (dari Visual Inspection). Serial kosong tidak menahan simpan di Equipment List (tetap wajib di Weighing). Pemeriksaan: `e2e.js` `ERR []`; `e2e-tabung.js` (baru) lulus; render PDF Single Hazard, Multiple Hazards, dan laporan lama tidak meluber. Belum diuji di ponsel/server asli. Langkah berikut: tinjauan pemilik; usulan berat label per tabung dan tanda Utama/Cadangan belum dikerjakan.
 
 - 22 Des 2026 (`claude/project-thread-l24fob`, BELUM live): Cover: 2 bagian berjudul "Informasi Proyek" dan "Daftar Isi" (jarak judul 30/12px) + logo klien. Gaya isian kartu baru sesuai contoh pemilik: ikon kecil 12px abu sebaris LABEL abu #6B7391 9,6px (spasi huruf .035em, dirapatkan atas permintaan pemilik), isian tebal navy 12px; tinggi baris 52px. Ikon kecil di label sejajar tengah dengan teks (sisa margin-bottom 9px dihapus). Kartu Data Sistem (final pilihan pemilik setelah beberapa variasi ikon): TANPA ikon, rata tengah, label huruf biasa MIRING abu 9,4px, isian KAPITAL tebal navy 9,8px 1 baris (agent ikut kapital, mis. HFC-227EA), jarak rapat 3px. Data Sistem: sempat dipindah ke cover (kartu 2 baris, tabel per area, kartu 4 kolom) lalu pemilik memilih KEMBALI di atas Equipment List tiap area, dengan gaya baru satu kartu 4 kolom (label abu + ikon kecil, isian tebal navy, garis pemisah tipis, radius 8px; `ffSys2`). Diuji render: Sarinah & demo BRI 4 area; ov ≤1000, hz & one OK; build OK; e2e ERR []. Belum diuji di ponsel.
 
