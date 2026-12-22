@@ -23,15 +23,19 @@ await open('2026-01-05','Ruang Server');for(const k of ['A1','B1'])await T.click
 await T.evaluate(()=>{const x=document.createElement('button');x.dataset.a='opens';x.dataset.k='V';x.dataset.s='G2';document.querySelector('#app').appendChild(x);x.click()});await T.waitForSelector('#it-A9');
 const sh=async n=>{if(!process.env.SHOT)return;await T.setViewportSize({width:390,height:2600});await T.locator('#it-A7').screenshot({path:process.env.SHOT+'/'+n+'-a7.png'});await T.locator('#it-A9').screenshot({path:process.env.SHOT+'/'+n+'-a9.png'});await T.setViewportSize({width:390,height:844})};
 const fill=async x=>{await T.fill('[data-bat=mfg]',x);await T.locator('[data-bat=mfg]').blur()};
-// masih dalam masa pakai: tidak otomatis
-await fill('032024');let r=await ar();assert.equal(r.bat.mfg,'03/2024');assert(!r.a7||!r.a7.s);await T.click('[data-a=st][data-key="V:A7"][data-v=ok]');assert.equal((await ar()).a7.s,'ok');await sh('bat-ok');
+// tanggal kosong: N/A = tidak diketahui (toggle), Pass ditolak
+await T.click('[data-a=st][data-key="V:A7"][data-v=ok]');let r=await ar();assert(!r.a7||!r.a7.s);
+await T.click('[data-a=st][data-key="V:A7"][data-v=na]');r=await ar();assert.equal(r.a7.s,'na');assert.equal(r.a7.rm,'Tanggal produksi tidak diketahui');await sh('bat-na');
+// belum 3 tahun: Pass otomatis
+await fill('032024');r=await ar();assert.equal(r.bat.mfg,'03/2024');assert.equal(r.a7.s,'ok');assert.equal(r.a7.rm,'');await sh('bat-ok');
 // tepat 3 tahun: Fail otomatis + alasan, Pass ditolak
-await fill('012023');r=await ar();assert.equal(r.a7.s,'bad');assert(r.a7.auto);assert(/3 tahun/.test(r.a7.rm));
+await fill('012023');r=await ar();assert.equal(r.a7.s,'bad');assert(r.a7.auto);assert.equal(r.a7.rm,'Sudah jatuh tempo penggantian 3 tahun');
 await T.click('[data-a=st][data-key="V:A7"][data-v=ok]');assert.equal((await ar()).a7.s,'bad');
 // kondisi fisik: tandai -> Fail, lepas -> kosong
 await T.click('[data-a=batdm][data-v=Menggembung]');await T.click('[data-a=batdm][data-v=Bocor]');r=await ar();assert.equal(r.a9.s,'bad');assert.equal(r.a9.rm,'Baterai menggembung, bocor');await sh('bat-fail');
 await T.click('[data-a=st][data-key="V:A9"][data-v=ok]');assert.equal((await ar()).a9.s,'bad');
 await T.click('[data-a=batdm][data-v=Menggembung]');await T.click('[data-a=batdm][data-v=Bocor]');r=await ar();assert.equal(r.a9.s,'');assert.equal(r.a9.rm,'');
 // tanggal diganti lagi ke baru: Fail otomatis dilepas
-await fill('062025');r=await ar();assert.equal(r.a7.s,'');assert(!r.a7.rm);
+await fill('062025');r=await ar();assert.equal(r.a7.s,'ok');assert(!r.a7.rm);
+await fill('');r=await ar();assert.equal(r.a7.s,'');
 assert.deepEqual(errs,[]);console.log('Baterai: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
