@@ -62,7 +62,11 @@ R("render();\n}\n\nconst DEMOK=", boot)
 for bad in ['Demo: ', 'PIN demo']:
     assert bad not in s, bad
 
+# mesin laporan PM (PDF Report): disalin ke folder output, versinya dipakai sebagai penanda cache
+eng = open(os.path.join(HERE, 'report-engine.js'), 'rb').read()
+R("report-engine.js?v=ENGV", "report-engine.js?v=" + hashlib.md5(eng).hexdigest()[:10])
 os.makedirs(OUT, exist_ok=True)
+open(os.path.join(OUT, 'report-engine.js'), 'wb').write(eng)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
 open(os.path.join(OUT, 'config.js'), 'w').write('window.ITM_CONFIG={api:%s};\n' % json.dumps(API))
 ver = hashlib.md5(s.encode()).hexdigest()[:10]
