@@ -82,7 +82,10 @@ function a2Pull_(token, since) {
 /** Saat data yang dikirim lebih lama dari server: jangan timpa hasil AI yang lebih baru dan isian manual Admin. */
 function a2KeepNewer_(cur, doc) {
   var F = ['rm', 'rm0', 'aiOut', 'aiAt', 'aiCtx', 'rec', 'pr', 'recMan', 'prMan'];
-  (doc.areas || []).forEach(function (a) {
+  // ruangan yang baru ditambah Admin tidak hilang saat HP teknisi mengirim versi lama (aplikasi tidak punya hapus ruangan)
+  var ids = (doc.areas || []).map(function (a) { return a.id; });
+  doc.areas = (doc.areas || []).concat((cur.areas || []).filter(function (a) { return ids.indexOf(a.id) < 0; }));
+  doc.areas.forEach(function (a) {
     var ca = (cur.areas || []).filter(function (x) { return x.id === a.id; })[0];
     if (!ca) return;
     Object.keys(a.res || {}).forEach(function (k) {

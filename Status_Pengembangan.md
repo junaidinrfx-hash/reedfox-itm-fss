@@ -1,11 +1,12 @@
 # Status Pengembangan ReedFOX ITM FSS
 
-Terakhir diperbarui: 22 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
+Terakhir diperbarui: 24 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
 
 ## Repo & branch
 
 - Repo: https://github.com/junaidinrfx-hash/reedfox-itm-fss (publik)
-- **Branch kerja saat ini: `claude/project-thread-l24fob`** (dibuat dari `claude/project-thread-4ihyur` untuk pekerjaan PDF Form Checklist; belum di-merge ke mana pun)
+- **Branch kerja terbaru (24 Des 2026): `claude/project-thread-s8q26o`** (dari l24fob 83cd912 / main 270dc51): tombol Tambah Ruangan, belum di-merge.
+- Branch kerja sebelumnya: `claude/project-thread-l24fob` (dibuat dari `claude/project-thread-4ihyur` untuk pekerjaan PDF Form Checklist; belum di-merge ke mana pun)
 - Branch dasar: `claude/project-thread-4ihyur` (PR #1)
 - PR #2 (https://github.com/junaidinrfx-hash/reedfox-itm-fss/pull/2): `claude/project-thread-l24fob` → `main`, dibuat 21 Des 2026, **sudah di-merge pemilik ke `main` 21 Des 2026** (merge commit 46d6dc0, berisi semua perubahan sampai 864bb48). Branch l24fob disinkronkan dengan `main` setelah merge; perubahan berikutnya perlu PR baru. PR #3 (lanjutan: Recommendations & TTD clean, Data Sistem, Extinguishing Agent) **sudah di-merge pemilik ke `main` 22 Des 2026**.
 - PR #1 "Satukan sumber kode terbaru ke repo (_dev)": **masih terbuka**, belum di-merge ke `main`.
@@ -44,6 +45,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Kendala
 
+- 24 Des 2026 (`claude/project-thread-s8q26o`, BELUM live): tombol **Tambah Ruangan** untuk Admin di Review > Ringkasan (bisa beberapa ruangan sekaligus: nama + agent). Visit In Progress: langsung muncul di HP teknisi. Submitted: bisa ditambah, status tetap, lalu tekan Kembalikan ke teknisi. Report Issued: tombol tidak ada, KECUALI visitnya tidak punya ruangan. Visit kosong yang terkunci otomatis kembali ke In Progress saat ruangan disimpan (tanggal selesai dikosongkan). Nama sama ditolak; equipment & tabung disalin dari visit lalu bila klien, lokasi, dan nama ruangan sama (`carryAreas(v,baru)`). `App2.gs` (`a2KeepNewer_`): ruangan baru tidak hilang bila HP teknisi mengirim versi lama; **App2.gs perlu di-deploy bersama ITM.html**. Cek: `e2e-ruangan.js` (baru), e2e-tabung, e2e-baterai lulus, e2e `ERR []`. Belum diuji di ponsel/server asli. Belum ada tombol hapus ruangan. Langkah berikut: tinjauan preview oleh pemilik, lalu PR ke main bila diminta.
 - 22 Des 2026 (`claude/project-thread-l24fob`): nama item Detector Response Time Test jadi "Detector 001", "Detector 002", dst. (permintaan pemilik), di aplikasi dan PDF. Item Functional Test "Detektor 1 aktif (LED merah)" tidak diubah. Pemeriksaan: render PDF demo.
 - 22 Des 2026 (`claude/project-thread-l24fob`): kotak TTD dinilai pemilik terlalu lebar; versi A (kotak 250px sejajar tepi) dinilai aneh. Lalu dinilai kegedean. Sekarang versi C (DISETUJUI pemilik 22 Des: "Pake yg C aja"; dicatat di Pedoman): TTD tanpa kotak/bingkai dan tanpa pil oranye, 2 kolom 280px dibagi rata (space-around), ruang tanda tangan 64px (dulu 83), nama perusahaan boleh 2 baris (tidak dipotong "…"). ov/one aman. ov/one aman.
 - 22 Des 2026 (`claude/project-thread-l24fob`): baris Data Sistem di PDF (permintaan pemilik): ikon garis oranye (#F9A51A, gaya ikon cover) di tiap kolom: tabung (agent), bagan (configuration), 2 tabung (supply), panel (control panel); Extinguishing Agent ditulis lengkap "FM-200 (HFC-227ea)" dst. Revisi pemilik: garis pemisah titik antar kolom dihapus; judul kolom lebih besar dari isian (judul 9,4px tebal, isian 9px); kolom selebar isi dan dibagi rata (max-content + space-between), ikon 17px; diuji semua agent (termasuk IG-541) + pilihan terpanjang: muat 1 baris tanpa terpotong; hz/ov/one aman.

@@ -35,6 +35,7 @@ Build dari prototipe yang sama harus menghasilkan file yang identik dengan akar 
 ITM_API=http://localhost:8099/api python3 _dev/build/build.py /tmp/itm-uji
 node _dev/build/mock.js /tmp/itm-uji 8099 &
 node _dev/build/e2e.js        # butuh paket playwright; CHROME=<path> bila perlu
+node _dev/build/e2e-ruangan.js # uji Tambah Ruangan (mock.js diulang dulu)
 node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu supaya datanya kosong)
 ```
 Yang diuji: PIN salah, Admin membuat proyek, Teknisi menarik visit, foto terkirim, mode offline lalu online, Admin melihat foto, sesi tetap setelah reload. Akhir yang benar: `ERR []`.
