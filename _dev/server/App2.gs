@@ -246,7 +246,7 @@ function a2Ai_(token, items) {
 
 function a2AiOne_(key, it) {
   var isN = it.kind === 'notes', isR = it.kind === 'rshort', isS = it.kind === 'short' || isR;
-  var parts = [{ text: isR ? A2_AI_RSHORT_PROMPT + '\n\nItem: ' + (it.title || '-') + '\nRekomendasi: ' + (it.note || '') : isS ? A2_AI_SHORT_PROMPT + '\n\nItem: ' + (it.title || '-') + '\nKeterangan: ' + (it.note || '') : isN ? A2_AI_NOTES_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nCatatan teknisi: ' + (it.note || '') : A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
+  var parts = [{ text: isR ? A2_AI_RSHORT_PROMPT.replace('MAKSIMAL 100', 'MAKSIMAL ' + Math.max(50, Math.min(100, +it.max || 100))) + '\n\nItem: ' + (it.title || '-') + '\nRekomendasi: ' + (it.note || '') : isS ? A2_AI_SHORT_PROMPT + '\n\nItem: ' + (it.title || '-') + '\nKeterangan: ' + (it.note || '') : isN ? A2_AI_NOTES_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nCatatan teknisi: ' + (it.note || '') : A2_AI_PROMPT + '\n\nArea: ' + (it.area || '-') + '\nItem: ' + (it.title || '-') +
     (it.value ? '\nNilai terukur: ' + it.value : '') + (it.ctx ? '\nKonteks: ' + it.ctx : '') + '\nCatatan teknisi: ' + (it.note || '(kosong)') }];
   (isS ? [] : it.photos || []).slice(0, 3).forEach(function (fid) {
     try {
