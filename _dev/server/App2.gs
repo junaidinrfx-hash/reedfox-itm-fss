@@ -249,6 +249,8 @@ function a2AiOne_(key, it) {
     return JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: a2AiGc_(m, think) });
   };
   var models = (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || '').split(',').filter(String).concat(A2_AI_MODELS), last = '';
+  // ringkasan 1 baris: model lite dulu (cepat ±1 dtk); model utama kadang sibuk/lambat sampai menit-an sehingga panggilan habis waktu
+  if (isS) models = models.filter(function (m) { return /lite/.test(m); }).concat(models.filter(function (m) { return !/lite/.test(m); }));
   for (var i = 0; i < models.length; i++) {
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent';
     var opt = { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key }, payload: mk(models[i], true) };
