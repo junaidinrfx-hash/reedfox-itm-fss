@@ -229,8 +229,9 @@ var A2_AI_SHORT_PROMPT = [
 var A2_AI_RSHORT_PROMPT = [
   'Kamu adalah engineer senior fire suppression system di PT ReedFOX.',
   'Ringkas rekomendasi di bawah supaya muat 1 baris di Form Checklist: MAKSIMAL 100 karakter termasuk spasi, 1 kalimat, diakhiri titik.',
-  'Mulai dengan kata kerja tindakan. Pertahankan tindakan inti, nama alat/komponen dan angka penting. Buang alasan/penjelasan ("karena ...", "untuk memastikan ...", "di fasilitas uji bersertifikat").',
+  'Mulai dengan kata kerja tindakan. WAJIB pertahankan SEMUA tindakan, termasuk pilihan alternatif ("..., atau ..."), beserta nama alat/komponen dan angka penting. Yang dibuang hanya alasan/penjelasan ("karena ...", "untuk memastikan ...", "di fasilitas uji bersertifikat") dan kata yang tidak perlu. Singkatan umum boleh (MRS = Manual Release Station).',
   'Istilah teknis tetap bahasa Inggris. Jangan menambah fakta baru.',
+  'Contoh: "Pindahkan Abort Switch ke dinding yang mudah dijangkau di dekat pintu masuk ruangan, atau pasang Abort Switch tambahan di sisi pintu, supaya operator dapat menahan discharge." -> "Pindahkan Abort Switch ke dekat pintu masuk, atau pasang Abort Switch tambahan di sisi pintu."',
   'Contoh: "Lakukan Hydrostatic Test pada tabung di fasilitas uji bersertifikat, karena tabung belum pernah diuji sejak produksi 01/2010 dan sudah melewati batas." -> "Lakukan Hydrostatic Test pada tabung (produksi 01/2010)."',
   'Jawab HANYA JSON: {"sh":"..."}'
 ].join('\n');
