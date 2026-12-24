@@ -188,7 +188,7 @@ function a2AiGc_(m, think) {
   return gc;
 }
 var A2_AI_PROMPT = [
-  'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inert Gas IG-100/IG-541/IG-55/IG-01) di PT ReedFOX.',
+  'Kamu adalah engineer senior fire suppression system (FM-200, Novec-1230, CO2, Inert Gas IG-100/IG-541/IG-55/IG-01) di PT ReedFOX.',
   'Tim teknisi menemukan item Fail saat Inspection, Testing & Maintenance. Untuk item di bawah:',
   '1. note: rapikan catatan teknisi menjadi 1 kalimat Bahasa Indonesia yang singkat, padat, jelas, baku dan sopan untuk laporan klien.',
   '   Hanya menjelaskan KONDISI yang ditemukan, tanpa rekomendasi. Pertahankan semua fakta, angka, kode dan pesan di panel.',
