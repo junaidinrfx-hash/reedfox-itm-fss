@@ -36,6 +36,9 @@ R("logout(){S.role=null;go('login')}", "logout(){AUTH.logout();S.role=null;go('l
 # 4. foto disimpan di perangkat (IndexedDB), DB hanya menyimpan referensi
 R("res(c.toDataURL('image/jpeg',.7))", "res(PH.put(c.toDataURL('image/jpeg',.8)))")
 R("const m=480,k=Math.min(1,m/Math.max(im.width,im.height))", "const m=1024,k=Math.min(1,m/Math.max(im.width,im.height))")
+# 4b. lampiran Report (PDF) disimpan ke server lewat fileAdd / fileGet, salinannya di perangkat
+R("const lampPut=async(v,k,n,data)=>data;", "const lampPut=async(v,k,n,data)=>{if(!navigator.onLine)throw new Error('Unggah lampiran perlu koneksi internet.');if(v._rev==null)await SYNC.flush();const r=await api('fileAdd',[AUTH.token(),v.id,{kind:k,name:n},data]);const ref='f:'+r.id;await PH.setRef(ref,data);return ref};")
+R("const lampGet=async ref=>ref;", "const lampGet=async ref=>{const x=await PH.get(ref);if(x||!ref.startsWith('f:'))return x||ref;const r=await api('fileGet',[AUTH.token(),ref.slice(2)]);if(r&&r.data)await PH.setRef(ref,r.data);return (r&&r.data)||null};")
 # 5. simpan → antre kirim ke server
 R("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori browser penuh, foto terakhir tidak tersimpan.')}};",
   "const rawSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori perangkat penuh, data terakhir tidak tersimpan.')}};const save=()=>{rawSave();SYNC.touch()};")

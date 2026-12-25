@@ -10,6 +10,7 @@ Semua sumber untuk membangun dan memasang aplikasi ada di folder ini. File di ak
 | `build/sync.js` | Modul sinkron, login, foto (disuntik ke prototipe saat build). |
 | `build/build.py` | Patch prototipe → web app di akar repo. |
 | `build/api_url.txt` | Alamat server Apps Script `/exec`. |
+| `build/report-engine.src.js` | Sumber mesin PDF Report PM. Setelah diubah: `npx terser _dev/build/report-engine.src.js -c -m --comments some -o _dev/build/report-engine.js`, lalu jalankan `build.py`. |
 | `build/mock.js`, `build/e2e.js`, `build/foto.jpg` | Server tiruan + uji ujung ke ujung (Playwright). |
 | `server/Kode.gs` | Kode.gs aplikasi lama yang LIVE (doGet `?app=itm`, `login`, `auth_`, `getThumbs`, dll). |
 | `server/App2.gs` | Server ITM (doPost, sinkron, foto, AI Gemini). |
@@ -36,6 +37,8 @@ ITM_API=http://localhost:8099/api python3 _dev/build/build.py /tmp/itm-uji
 node _dev/build/mock.js /tmp/itm-uji 8099 &
 node _dev/build/e2e.js        # butuh paket playwright; CHROME=<path> bila perlu
 node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu supaya datanya kosong)
+node _dev/build/e2e-baterai.js  # uji baterai panel (mock.js kosong)
+node _dev/build/e2e-lampiran.js # uji lampiran Report, tanda tangan, jam foto EXIF (mock.js kosong; butuh pdftotext)
 ```
 Yang diuji: PIN salah, Admin membuat proyek, Teknisi menarik visit, foto terkirim, mode offline lalu online, Admin melihat foto, sesi tetap setelah reload. Akhir yang benar: `ERR []`.
 
