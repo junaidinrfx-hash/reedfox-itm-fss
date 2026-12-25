@@ -38,6 +38,7 @@ node _dev/build/mock.js /tmp/itm-uji 8099 &
 node _dev/build/e2e.js        # butuh paket playwright; CHROME=<path> bila perlu
 node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu supaya datanya kosong)
 node _dev/build/e2e-baterai.js  # uji baterai panel (mock.js kosong)
+node _dev/build/e2e-visit.js    # uji pilihan Visit sekarang di Proyek baru (mock.js kosong; butuh pdftotext)
 node _dev/build/e2e-lampiran.js # uji lampiran Report, tanda tangan, jam foto EXIF (mock.js kosong; butuh pdftotext)
 ```
 Yang diuji: PIN salah, Admin membuat proyek, Teknisi menarik visit, foto terkirim, mode offline lalu online, Admin melihat foto, sesi tetap setelah reload. Akhir yang benar: `ERR []`.
