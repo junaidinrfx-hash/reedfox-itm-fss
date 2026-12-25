@@ -2,14 +2,18 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=process.argv[2]||require('path').join(require('os').tmpdir(),'itm-uji');const PORT=+process.argv[3]||8099;
 const st={ix:{},docs:{},photos:{},people:[],fail:0,calls:[]};
+// aturan gabung saat bentrok diambil langsung dari App2.gs supaya yang diuji kode server sebenarnya
+const gs=fs.readFileSync(path.join(__dirname,'../server/App2.gs'),'utf8'),fn=n=>{const i=gs.indexOf('function '+n+'(');return gs.slice(i,gs.indexOf('\n}',i)+2)};
+const keepNewer=new Function(fn('a2KeepEq_')+fn('a2KeepNewer_')+'return a2KeepNewer_')();
 const tok=r=>'tok-'+r;
 function auth(t,need){const r=String(t||'').replace('tok-','');if(!['admin','teknisi'].includes(r))throw new Error('AUTH: sesi tidak valid, silakan masuk lagi.');if(need==='admin'&&r!=='admin')throw new Error('Hanya Admin');return r}
 const API={
  login(pin){if(pin==='8888')return{token:tok('admin'),role:'admin',exp:Date.now()+864e5};if(pin==='0000')return{token:tok('teknisi'),role:'teknisi',exp:Date.now()+864e5};throw new Error('PIN salah. Periksa lagi PIN dari Admin.')},
  pull(t,since){const role=auth(t);const docs=Object.keys(st.ix).filter(id=>!st.ix[id].del&&st.ix[id].upd>(+since||0)).map(id=>JSON.parse(st.docs[id]));return{role,at:Date.now(),docs,ids:Object.keys(st.ix).filter(id=>!st.ix[id].del),people:st.people}},
  push(t,doc,base){const role=auth(t);let e=st.ix[doc.id];if(!e){if(role!=='admin')throw new Error('Visit ini belum dibuat Admin di server.');e=st.ix[doc.id]={rev:0}}
+  const old=st.docs[doc.id]?JSON.parse(st.docs[doc.id]):null,conflict=!!(old&&old._rev&&base!=null&&+base!==+old._rev);if(conflict)keepNewer(old,doc);
   if(role!=='admin'&&st.docs[doc.id]){const cur=JSON.parse(st.docs[doc.id]);['lamp','formSrc','esign','repDate'].forEach(f=>{if(cur[f]!==undefined)doc[f]=cur[f];else delete doc[f]})}
-  e.rev++;e.upd=Date.now();doc._rev=e.rev;doc._upd=e.upd;st.docs[doc.id]=JSON.stringify(doc);return{rev:e.rev,upd:e.upd}},
+  e.rev++;e.upd=Date.now();doc._rev=e.rev;doc._upd=e.upd;st.docs[doc.id]=JSON.stringify(doc);return{rev:e.rev,upd:e.upd,conflict}},
  photo(t,vid,meta,data){auth(t);if(!st.ix[vid])throw new Error('Visit belum tersimpan di server.');const id='F'+Object.keys(st.photos).length;st.photos[id]={data,meta,vid};return{id}},
  fileAdd(t,vid,meta,data){auth(t,'admin');if(!st.ix[vid])throw new Error('Visit belum tersimpan di server.');if(!/^data:application\/pdf/.test(data))throw new Error('Lampiran harus PDF.');const id='P'+Object.keys(st.photos).length;st.photos[id]={data,meta,vid};return{id}},
  fileGet(t,id){auth(t);return{data:st.photos[id]?st.photos[id].data:''}},
