@@ -46,6 +46,8 @@ var A2_API = {
   push: function (token, doc, baseRev) { return a2Push_(token, doc, baseRev); },
   photo: function (token, visitId, meta, dataUrl) { return a2Photo_(token, visitId, meta, dataUrl); },
   photoGet: function (token, ids) { return getThumbs(token, ids); },
+  fileAdd: function (token, visitId, meta, dataUrl) { return a2FileAdd_(token, visitId, meta, dataUrl); },
+  fileGet: function (token, id) { return a2FileGet_(token, id); },
   remove: function (token, id) { return a2Remove_(token, id); },
   people: function (token, list) { return a2People_(token, list); },
   ai: function (token, items) { return a2Ai_(token, items); }
@@ -115,6 +117,8 @@ function a2Push_(token, doc, baseRev) {
     if (role !== 'admin' && cur && cur.status === 'issued') throw new Error('Laporan visit ini sudah terbit, tidak bisa diubah.');
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
+    // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
+    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;
@@ -153,6 +157,24 @@ function a2Photo_(token, visitId, meta, dataUrl) {
   return { id: f.getId() };
 }
 
+/** Lampiran Report (PDF) yang diunggah Admin, disimpan di subfolder "Lampiran Report" pada folder visit. */
+function a2FileAdd_(token, visitId, meta, dataUrl) {
+  auth_(token, 'admin');
+  meta = meta || {};
+  if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('Lampiran harus PDF.');
+  var e = a2ReadIndex_()[visitId];
+  if (!e || e.del) throw new Error('Visit belum tersimpan di server.');
+  var name = safeName_(String(meta.name || 'Lampiran').replace(/\.pdf$/i, '') + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss'));
+  var f = sub_(DriveApp.getFolderById(e.folder), 'Lampiran Report').createFile(blobFromDataUrl_(dataUrl, name + '.pdf'));
+  return { id: f.getId() };
+}
+function a2FileGet_(token, id) {
+  auth_(token);
+  var b = DriveApp.getFileById(id).getBlob();
+  if (b.getContentType() !== 'application/pdf') throw new Error('File bukan PDF.');
+  return { data: 'data:application/pdf;base64,' + Utilities.base64Encode(b.getBytes()) };
+}
+
 function a2Remove_(token, id) {
   auth_(token, 'admin');
   var l = lock_();
@@ -188,7 +210,7 @@ function a2AiGc_(m, think) {
   return gc;
 }
 var A2_AI_PROMPT = [
-  'Kamu adalah engineer senior fire suppression system (FM-200, Novec 1230, CO2, Inert Gas IG-100/IG-541/IG-55/IG-01) di PT ReedFOX.',
+  'Kamu adalah engineer senior fire suppression system (FM-200, Novec-1230, CO2, Inert Gas IG-100/IG-541/IG-55/IG-01) di PT ReedFOX.',
   'Tim teknisi menemukan item Fail saat Inspection, Testing & Maintenance. Untuk item di bawah:',
   '1. note: rapikan catatan teknisi menjadi 1 kalimat Bahasa Indonesia yang singkat, padat, jelas, baku dan sopan untuk laporan klien.',
   '   Hanya menjelaskan KONDISI yang ditemukan, tanpa rekomendasi. Pertahankan semua fakta, angka, kode dan pesan di panel.',

@@ -81,6 +81,14 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
 - Label tabung (E10), keputusan pemilik 24 Des 2026: isian "Berat Kosong / Berat Agent / Berat Total" dengan pilihan satuan kg atau lbs; perhitungan weighing tetap dalam kg (lbs dikonversi). Tanpa peringatan total < kosong + agent.
 - Equipment A1 bernama "Extinguishing Control Panel" (dulu "Main Control Panel"), keputusan pemilik 24 Des 2026.
 - Physical Check (Visual Inspection), keputusan pemilik 24 Des 2026: item D3 Warning Sign & instruksi operasi di pintu, E13 nozzle, F4 perubahan fungsi/isi ruangan, dan F5 Pressure Relief Vent DIHAPUS dari aplikasi dan PDF.
+- Report PM (pemilik, 24-26 Des 2026), jangan diubah tanpa permintaan:
+  - Susunan: cover, Table of Contents, 01 Executive Summary, 02 Project Information & Visit Program, 03 Inspection Results by Area, 04 Findings & Recommendations, 05 Closing & Approval, Appendix, cover penutup. Judul bahasa Inggris, isi kalimat bahasa Indonesia. Oranye logo #FAA519 secukupnya, kepala kartu abu muda #E9EDF4.
+  - Urutan Appendix (huruf otomatis): Work Order/SPK (khusus BRI, unggah), MOP (unggah), Calibration Certificates (unggah), Equipment List, Visual Inspection, Functional Test, Cylinder Weighing, Pressure & Puff Test (sesuai jadwal), Panel Event History per panel (unggah, opsional), Field Inspection Form (dari Form ITM atau unggah), Photo Documentation, Attendance List, BAST (unggah; aplikasi tidak membuat BAST).
+  - Nomor halaman hanya sampai Section 05; halaman Appendix tanpa nomor (kecuali bawaan PDF unggahan), nomornya tetap ada di Table of Contents.
+  - Pengesahan 2 TTD: CHECKED BY ReedFOX (kiri), APPROVED BY klien (kanan); khusus BRI klien di kiri. Tanpa tanggal. Catatan tanda tangan elektronik hanya bila Jenis Tanda Tangan = Digital (bawaan Basah).
+  - Tekanan uji ditampilkan dalam Psi (3 bar = 40 Psi), teknisi tetap mengisi bar. Attendance List tanpa TTD/paraf.
+  - Foto detektor: wajib satu per tipe yang terpasang (Smoke Photoelectric, Smoke Ionization, Heat, HSSD), bukan per unit.
+  - Foto label tanggal produksi baterai (A7) wajib untuk Pass maupun Fail. Jam di foto mengikuti jam pengambilan (EXIF), bukan jam unggah.
 - Admin mengisi Nomor Kontrak/PO per visit (kartu "Data Proyek" di Review).
 - Cylinder Weighing (permintaan pemilik, Des 2026): acuan berat = data label tabung yang diisi teknisi di Visual Inspection "Periksa label kapasitas agent" (berat kosong, berat isi, berat total; diisi manual, total tidak dihitung otomatis karena termasuk N2). Selisih tabung agent dihitung terhadap berat total label, dalam % berat isi agent; batas 5% clean agent, 10% CO2. Tabung pilot diisi "Berat Total Tabung Pilot" (batas 10%); bila label kosong, cadangan dibanding visit lalu. Tabel PDF tanpa kolom Previous: LABEL WEIGHT, CURRENT WEIGHT, DIFFERENCE (%) = % berat isi agent, PASS, FAIL.
 
