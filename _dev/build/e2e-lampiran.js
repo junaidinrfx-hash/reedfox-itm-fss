@@ -38,6 +38,12 @@ await T.locator('#ujQ1').setInputFiles({name:'a.jpg',mimeType:'image/jpeg',buffe
 await T.evaluate(()=>{if(!document.querySelector('#ujQ2')){const i=document.createElement('input');i.type='file';i.dataset.ph='F:Q2';i.id='ujQ2';document.querySelector('#app').appendChild(i)}});
 const lama=path.join(require('os').tmpdir(),'foto-lama.jpg');fs.writeFileSync(lama,FOTO);fs.utimesSync(lama,1.7e9,1.7e9);await T.locator('#ujQ2').setInputFiles(lama);await T.waitForFunction(()=>((__itm.DB.visits[0].areas[0].res||{})['F:Q2']||{}).ph);assert.equal(await tm('F:Q2'),undefined);
 await until(s=>/"d:/.test(JSON.stringify(s.areas[0].res['F:Q2']||{})),'foto terkirim');
+// foto detektor satu per tipe: Smoke + Heat + HSSD
+await T.evaluate(()=>{const a=__itm.DB.visits[0].areas[0];a.eq={...(a.eq||{}),A3:4,A5:2,A14:1};a.eqOk=true;a.res['V:B1']={s:'ok'};const x=document.createElement('button');x.dataset.a='opens';x.dataset.k='V';x.dataset.s='G1';document.querySelector('#app').appendChild(x);x.click()});
+await T.waitForSelector('#it-B1 .slot');assert.deepEqual(await T.locator('#it-B1 .slot .grow').allInnerTexts(),['Bersihkan Smoke Detector (Photoelectric)','Bersihkan Heat Detector','Bersihkan High Sensitivity Smoke Detection (HSSD)']);
+for(const [k,m] of [['A3',1],['A5',2],['A14',3]]){await T.locator(`#it-B1 [data-slot="${k}"][data-ph]`).setInputFiles({name:k+'.jpg',mimeType:'image/jpeg',buffer:exif(FOTO,'2026:12:17 17:0'+m+':00')});await T.waitForFunction(()=>document.querySelector('.pf button'));await T.locator('.pf button').first().click();await T.waitForFunction(k=>(((__itm.DB.visits[0].areas[0].res['V:B1']||{}).phs||{})[k]||[]).length===1,k)}
+if(process.env.SHOT){await T.locator('#it-B1').screenshot({path:process.env.SHOT+'/hssd.png'})}
+await until(s=>{const p=(s.areas[0].res['V:B1']||{}).phs||{};return ['A3','A5','A14'].every(k=>/^d:/.test((p[k]||[])[0]))},'foto detektor terkirim');
 // Report: semua lampiran masuk, dibaca dari server (cache dikosongkan)
 await A.evaluate(()=>__itm.SYNC.pull());
 const buat=async n=>{await A.evaluate(()=>{const v=__itm.DB.visits[0];Object.assign(__itm.S,{vid:v.id});const x=document.createElement('button');x.dataset.a='odoc';x.dataset.v='report';document.querySelector('#app').appendChild(x);x.click()});
@@ -46,6 +52,7 @@ const buat=async n=>{await A.evaluate(()=>{const v=__itm.DB.visits[0];Object.ass
  const f=path.join(process.env.SHOT||require('os').tmpdir(),n);fs.writeFileSync(f,Buffer.from(u,'base64'));await A.evaluate(()=>{const x=document.createElement('button');x.dataset.a='review';x.dataset.id=__itm.DB.visits[0].id;x.dataset.v=x.dataset.id;document.querySelector('#app').appendChild(x);x.click()});await A.evaluate(()=>{__itm.S.tab='sum'});if(!await A.locator('[data-lampcard]').count())await A.click('[data-a=tab][data-v=sum]');return require('child_process').execFileSync('pdftotext',['-layout',f,'-']).toString().split('\f')};
 {const pos=(P,s)=>P.findIndex(x=>x.includes(s));
  let P=await buat('lampiran-1.pdf');const U1=['SPKX 1','SPKX 2','MOPX 1','CALA 1','CALB 1','CALB 2','EVTX 1','BASTX 1'].map(s=>pos(P,s));assert(U1.every((x,i)=>x>0&&(!i||x>U1[i-1])),'urutan '+U1);assert(/electronic|elektronik/i.test(P.join(' ')),'catatan TTD digital');const tt=P[pos(P,'CHECKED BY')]||'';assert(tt.includes('APPROVED BY')&&tt.indexOf('APPROVED BY')<tt.indexOf('CHECKED BY'),'2 TTD, BRI: klien di kiri');assert(/DESEMBER 2026/.test(P[0]));
+ {const h=P.slice(P.findIndex(x=>/PHOTO DOCUMENTATION/.test(x)&&/APPENDIX/.test(x))).join(' ').replace(/\s+/g,' ');assert(/Heat Detector/.test(h)&&/High Sensitivity Smoke/.test(h),'foto Heat & HSSD di Report')}
  // Field Inspection Form: unggahan menggantikan Form ITM
  await A.click('[data-a=vformsrc][data-v=pdf]');await up('form',await F('Form.pdf','FORMX',1));P=await buat('lampiran-2.pdf');assert(pos(P,'FORMX 1')>pos(P,'EVTX 1')&&pos(P,'FORMX 1')<pos(P,'BASTX 1'));}
 // hapus

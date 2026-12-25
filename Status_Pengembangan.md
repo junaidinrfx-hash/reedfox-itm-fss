@@ -59,6 +59,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
+- 26 Des 2026 (`claude/project-thread-l24fob`, **BELUM live**): item "Bersihkan detektor" punya kotak foto wajib untuk HSSD (`SLOTS['V:B1']` + A14; permintaan pemilik), sama seperti Smoke dan Heat: satu foto per tipe yang jumlahnya diisi di Equipment List. Visit yang sudah dikirim sebelumnya tidak diminta. Cek: e2e ERR [], e2e-tabung OK, e2e-baterai OK, e2e-lampiran OK (Smoke + Heat + HSSD sampai ke Report).
 - 26 Des 2026 (`claude/project-thread-l24fob`, **BELUM live**, dipasang atas izin pemilik "Pasang sekarang"): **Report PM desain baru lengkap** (disetujui pemilik halaman per halaman): cover, Table of Contents, Section 01-05, sampul & isi Appendix, cover penutup.
   - Mesin: sumber terbaca `_dev/build/report-engine.src.js` → diperkecil jadi `report-engine.js` (perintah di `_dev/README.md`). Field Inspection Form = halaman Form Checklist apa adanya (`formOps`), atau PDF unggahan Admin.
   - Review > Ringkasan (Admin): kartu **Lampiran Report** (`v.lamp` {spk,mop,cal,form,bast,ev:{idArea}}, `v.formSrc`), **Tanggal Laporan** (`v.repDate`, terisi otomatis saat diterbitkan), **Jenis Tanda Tangan** Basah/Digital (`v.esign`, satu lokasi). SPK hanya muncul untuk klien BRI; Panel Event History per ruangan dengan panel Addressable. PDF maks 15 MB per file, file bersandi ditolak, terkunci setelah terbit.

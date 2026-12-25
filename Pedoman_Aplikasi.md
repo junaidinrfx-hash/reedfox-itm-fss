@@ -87,6 +87,7 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
   - Nomor halaman hanya sampai Section 05; halaman Appendix tanpa nomor (kecuali bawaan PDF unggahan), nomornya tetap ada di Table of Contents.
   - Pengesahan 2 TTD: CHECKED BY ReedFOX (kiri), APPROVED BY klien (kanan); khusus BRI klien di kiri. Tanpa tanggal. Catatan tanda tangan elektronik hanya bila Jenis Tanda Tangan = Digital (bawaan Basah).
   - Tekanan uji ditampilkan dalam Psi (3 bar = 40 Psi), teknisi tetap mengisi bar. Attendance List tanpa TTD/paraf.
+  - Foto detektor: wajib satu per tipe yang terpasang (Smoke Photoelectric, Smoke Ionization, Heat, HSSD), bukan per unit.
   - Foto label tanggal produksi baterai (A7) wajib untuk Pass maupun Fail. Jam di foto mengikuti jam pengambilan (EXIF), bukan jam unggah.
 - Admin mengisi Nomor Kontrak/PO per visit (kartu "Data Proyek" di Review).
 - Cylinder Weighing (permintaan pemilik, Des 2026): acuan berat = data label tabung yang diisi teknisi di Visual Inspection "Periksa label kapasitas agent" (berat kosong, berat isi, berat total; diisi manual, total tidak dihitung otomatis karena termasuk N2). Selisih tabung agent dihitung terhadap berat total label, dalam % berat isi agent; batas 5% clean agent, 10% CO2. Tabung pilot diisi "Berat Total Tabung Pilot" (batas 10%); bila label kosong, cadangan dibanding visit lalu. Tabel PDF tanpa kolom Previous: LABEL WEIGHT, CURRENT WEIGHT, DIFFERENCE (%) = % berat isi agent, PASS, FAIL.
