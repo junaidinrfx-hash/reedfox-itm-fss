@@ -87,6 +87,7 @@ function a2KeepNewer_(cur, doc) {
   (doc.areas || []).forEach(function (a) {
     var ca = (cur.areas || []).filter(function (x) { return x.id === a.id; })[0];
     if (!ca) return;
+    a2KeepEq_(ca, a);
     Object.keys(a.res || {}).forEach(function (k) {
       var r = a.res[k], c = (ca.res || {})[k];
       if (!r || !c) return;
@@ -96,6 +97,15 @@ function a2KeepNewer_(cur, doc) {
     });
     if ((ca.notesAiAt || 0) > (a.notesAiAt || 0)) ['notes', 'notes0', 'notesAi', 'notesAiAt'].forEach(function (f) { if (ca[f] !== undefined) a[f] = ca[f]; });
   });
+}
+
+/** Equipment List: isian Admin yang lebih baru, atau yang sudah dicek teknisi, tidak boleh ditimpa salinan lama yang belum dicek. */
+function a2KeepEq_(ca, a) {
+  if (a.eqOk || !(ca.eqOk || (ca.eqAt || 0) > (a.eqAt || 0))) return;
+  ['eq', 'eqOk', 'eqAdm', 'eqAt', 'br', 'sys', 'il', 'cyls', 'agent'].forEach(function (f) { if (ca[f] !== undefined) a[f] = ca[f]; else delete a[f]; });
+  delete a.eqd; delete a.eqc;
+  var isi = (a.weigh || []).some(function (w) { return w && (w.now || (w.ph || []).some(Boolean)); });
+  if (!isi) a.weigh = ca.weigh || [];
 }
 
 function a2Push_(token, doc, baseRev) {
