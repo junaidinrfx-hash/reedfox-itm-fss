@@ -12,7 +12,7 @@ const API={
  pull(t,since){const role=auth(t);const docs=Object.keys(st.ix).filter(id=>!st.ix[id].del&&st.ix[id].upd>(+since||0)).map(id=>JSON.parse(st.docs[id]));return{role,at:Date.now(),docs,ids:Object.keys(st.ix).filter(id=>!st.ix[id].del),people:st.people}},
  push(t,doc,base){const role=auth(t);let e=st.ix[doc.id];if(!e){if(role!=='admin')throw new Error('Visit ini belum dibuat Admin di server.');e=st.ix[doc.id]={rev:0}}
   const old=st.docs[doc.id]?JSON.parse(st.docs[doc.id]):null,conflict=!!(old&&old._rev&&base!=null&&+base!==+old._rev);if(conflict)keepNewer(old,doc);
-  if(role!=='admin'&&st.docs[doc.id]){const cur=JSON.parse(st.docs[doc.id]);['lamp','formSrc','esign','repDate'].forEach(f=>{if(cur[f]!==undefined)doc[f]=cur[f];else delete doc[f]})}
+  if(role!=='admin'&&st.docs[doc.id]){const cur=JSON.parse(st.docs[doc.id]);['lamp','formSrc','esign','repDate','hid'].forEach(f=>{if(cur[f]!==undefined)doc[f]=cur[f];else delete doc[f]})}
   e.rev++;e.upd=Date.now();doc._rev=e.rev;doc._upd=e.upd;st.docs[doc.id]=JSON.stringify(doc);return{rev:e.rev,upd:e.upd,conflict}},
  photo(t,vid,meta,data){auth(t);if(!st.ix[vid])throw new Error('Visit belum tersimpan di server.');const id='F'+Object.keys(st.photos).length;st.photos[id]={data,meta,vid};return{id}},
  fileAdd(t,vid,meta,data){auth(t,'admin');if(!st.ix[vid])throw new Error('Visit belum tersimpan di server.');if(!/^data:application\/pdf/.test(data))throw new Error('Lampiran harus PDF.');const id='P'+Object.keys(st.photos).length;st.photos[id]={data,meta,vid};return{id}},

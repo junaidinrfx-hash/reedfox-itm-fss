@@ -104,8 +104,10 @@ function a2KeepNewer_(cur, doc) {
 
 /** Equipment List: isian Admin yang lebih baru, atau yang sudah dicek teknisi, tidak boleh ditimpa salinan lama yang belum dicek. */
 function a2KeepEq_(ca, a) {
-  if (a.eqOk || !(ca.eqOk || (ca.eqAt || 0) > (a.eqAt || 0))) return;
-  ['eq', 'eqOk', 'eqAdm', 'eqAt', 'br', 'sys', 'il', 'cyls', 'agent'].forEach(function (f) { if (ca[f] !== undefined) a[f] = ca[f]; else delete a[f]; });
+  // eqH = ditandai selesai karena visit khusus Admin, belum pernah dicek teknisi
+  var cek = function (x) { return !!x.eqOk && !x.eqH; };
+  if (cek(a) || !(cek(ca) || (ca.eqAt || 0) > (a.eqAt || 0))) return;
+  ['eq', 'eqOk', 'eqH', 'eqAdm', 'eqAt', 'br', 'sys', 'il', 'cyls', 'agent'].forEach(function (f) { if (ca[f] !== undefined) a[f] = ca[f]; else delete a[f]; });
   delete a.eqd; delete a.eqc;
   var isi = (a.weigh || []).some(function (w) { return w && (w.now || (w.ph || []).some(Boolean)); });
   if (!isi) a.weigh = ca.weigh || [];
@@ -131,7 +133,7 @@ function a2Push_(token, doc, baseRev) {
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
     // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
-    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
+    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'hid'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;

@@ -40,6 +40,7 @@ node _dev/build/e2e-ruangan.js # uji Tambah Ruangan (mock.js diulang dulu)
 node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu supaya datanya kosong)
 node _dev/build/e2e-baterai.js  # uji baterai panel (mock.js kosong)
 node _dev/build/e2e-equipment.js # uji Admin mengisi Equipment List, teknisi mencocokkan (mock.js kosong)
+node _dev/build/e2e-khusus.js  # uji visit khusus Admin yang disembunyikan dari teknisi (mock.js kosong)
 node _dev/build/e2e-visit.js    # uji pilihan Visit sekarang di Proyek baru (mock.js kosong; butuh pdftotext)
 node _dev/build/e2e-lampiran.js # uji lampiran Report, tanda tangan, jam foto EXIF (mock.js kosong; butuh pdftotext)
 ```
