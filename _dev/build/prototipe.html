@@ -1305,7 +1305,11 @@ function engLoader(v){const b64=b64dec;
   const src=ref==='logo'?v.logo:await phSrc(ref);if(!src||!/^(data:|blob:|https?:)/.test(src))return null;
   const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});if(!im)return null;
   const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');if(ref!=='logo'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);
-  return b64(c.toDataURL(ref==='logo'?'image/png':'image/jpeg',.72).split(',')[1])}}
+  return b64((ref==='logo'?trimLogo(c):c).toDataURL(ref==='logo'?'image/png':'image/jpeg',.72).split(',')[1])}}
+/* buang pinggiran kosong (transparan, atau putih bila latarnya putih) supaya ukuran semua logo di cover Report setara */
+function trimLogo(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,put=i=>d[i]>244&&d[i+1]>244&&d[i+2]>244,lat=[0,w-1,(h-1)*w,h*w-1].every(p=>d[p*4+3]>242&&put(p*4));
+ let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<13||lat&&put(i))continue;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<x0||(x0===0&&y0===0&&x1===w-1&&y1===h-1))return c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o}
 /* Field Inspection Form di Report: baca posisi asli halaman Form ITM -> daftar gambar (px, 96 dpi) */
 async function formOps(v){const box=document.createElement('div');box.className='pgs full';box.style.cssText='position:fixed;left:-12000px;top:0;width:794px;zoom:1;pointer-events:none';box.setAttribute('aria-hidden','true');
  box.innerHTML=docForm(v);document.body.appendChild(box);
