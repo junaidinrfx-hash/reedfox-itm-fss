@@ -22,6 +22,8 @@ await A.fill('[data-vf=finish]','2026-12-27');await A.locator('main').evaluate(e
 // hilang dari semua layar teknisi, visit lain tetap ada
 await T.evaluate(()=>__itm.SYNC.pull());await T.waitForFunction(()=>__itm.DB.visits.some(v=>v.hid));assert.deepEqual(await lihat(),[false,false,false]);await T.evaluate(()=>{__itm.S.view='home'});await lihat();
 await T.evaluate(()=>{const x=document.createElement('button');x.dataset.a='nav';x.dataset.v='home';document.querySelector('#app').appendChild(x);x.click()});assert.match(await isi(T),/Gedung Biasa/);await shot(T,'khusus-teknisi');
+// perubahan yang ditulis server tepat saat HP teknisi menarik data (upd sedikit lebih tua dari tarikan terakhir) tetap sampai
+await T.evaluate(async()=>{const v=__itm.DB.visits.find(x=>x.hid);delete v.hid;v._rev--;localStorage.setItem('itm-since',JSON.stringify(v._upd+5000));await __itm.SYNC.pull()});assert(await T.evaluate(()=>__itm.DB.visits.some(v=>v.hid)),'perubahan terlewat');
 // salinan lama teknisi tidak memunculkannya lagi
 await T.evaluate(async()=>{const v=__itm.DB.visits.find(x=>x.hid);delete v.hid;__itm.SYNC.mark(v.id);await __itm.SYNC.flush()});d=await until(()=>true,'');assert.equal(d.hid,1);
 await A.evaluate(()=>__itm.SYNC.pull());
