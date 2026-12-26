@@ -36,6 +36,34 @@ const PH=(()=>{let dbp=null;const mem=new Map();
   return {put,get,del,setRef,hydrate};
 })();
 
+/* ---------- salinan foto asli ke HP teknisi ----------
+   Android: langsung diunduh (masuk folder Download, tampil di galeri).
+   iPhone/iPad: Apple mewajibkan ketukan, jadi foto diantre dan disimpan sekaligus lewat menu bagikan ("Simpan Gambar"). */
+const GAL=(()=>{const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),MAX=100,SEKALI=20;let q=[],dbp=null;
+  const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('itm-galeri',1);r.onupgradeneeded=()=>r.result.createObjectStore('q');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('q',mode);fn(t.objectStore('q'));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})};
+  const nama=(f,i)=>{const v=V(),a=A(),d=new Date(),p=n=>String(n).padStart(2,'0');return [v&&v.site,a&&a.name,''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+(i?'-'+(i+1):'')].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,' ')+({'image/png':'.png','image/webp':'.webp','image/heic':'.heic'}[f.type]||'.jpg')};
+  const unduh=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+  const gambar=()=>{if(!S.sheet&&['home','visit','area','final','done'].includes(S.view)){S._keep=true;render()}};
+  /* pilih=true: foto bisa berasal dari galeri, jadi hanya yang baru diambil yang disalin */
+  async function keep(files,pilih){if(S.role!=='tek'||!(android||ios))return;
+    let fs=[...files];if(pilih){const t=await Promise.all(fs.map(photoTime));fs=fs.filter((f,i)=>t[i].jam&&Math.abs(Date.now()-t[i].d)<3e5)}
+    fs=fs.map((f,i)=>new File([f],nama(f,i),{type:f.type||'image/jpeg'}));
+    if(android)return fs.forEach(unduh);
+    if(!navigator.canShare)return;
+    for(const f of fs){if(q.length>=MAX){toast('Simpan dulu foto yang menunggu ke galeri HP');break}
+      const x={k:Date.now().toString(36)+Math.random().toString(36).slice(2,7),f};q.push(x);try{await tx('readwrite',s=>s.put(f,x.k))}catch(e){}}
+    gambar()}
+  async function share(){const now=q.slice(0,SEKALI),files=now.map(x=>x.f);if(!files.length)return;
+    try{if(!navigator.canShare({files}))throw new Error('x');await navigator.share({files})}
+    catch(e){return e.name==='AbortError'?undefined:toast('Belum bisa disimpan. Buka aplikasi lewat firepro.digital.')}
+    q=q.filter(x=>!now.includes(x));try{await tx('readwrite',s=>now.forEach(x=>s.delete(x.k)))}catch(e){}
+    gambar();toast(now.length+' foto tersimpan di HP')}
+  const bar=()=>S.role==='tek'&&q.length?`<div class="card p row" style="gap:12px">${tile('img','#FFF2E8','#F26A21')}<div class="grow" style="min-width:0"><div class="nm">${q.length} foto belum di galeri HP</div><div class="mut">Tekan, lalu pilih Simpan Gambar</div></div><button class="btn pri" style="flex:none;height:40px;min-height:40px;padding:0 14px;font-size:13px" data-a="galsave">Simpan</button></div>`:'';
+  if(ios)(async()=>{const a=[];await tx('readonly',s=>{s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){a.push({k:c.key,f:c.value});c.continue()}}});q=a.concat(q);if(a.length)gambar()})().catch(()=>{});
+  return {keep,share,bar};
+})();
+
 /* ---------- login ---------- */
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const AUTH={
