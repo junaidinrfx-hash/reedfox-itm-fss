@@ -41,6 +41,7 @@ node _dev/build/e2e-isian.js  # uji alur pengisian teknisi: ketukan, fokus, Kemb
 node _dev/build/e2e-menu.js   # uji menu samping: tiap menu membuka halamannya sendiri (mock.js kosong)
 node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu supaya datanya kosong)
 node _dev/build/e2e-baterai.js  # uji baterai panel (mock.js kosong)
+node _dev/build/e2e-hydrotest.js # uji stamping tabung: hydrotest lewat = Fail + keterangan otomatis (mock.js kosong)
 node _dev/build/e2e-equipment.js # uji Admin mengisi Equipment List, teknisi mencocokkan (mock.js kosong)
 node _dev/build/e2e-khusus.js  # uji visit khusus Admin yang disembunyikan dari teknisi (mock.js kosong)
 node _dev/build/e2e-visit.js    # uji pilihan Visit sekarang di Proyek baru (mock.js kosong; butuh pdftotext)
