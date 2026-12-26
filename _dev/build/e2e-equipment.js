@@ -47,4 +47,18 @@ await A.evaluate(()=>{__itm.S.view='review'});await tab();assert.match(await tek
 d=await until(s=>+s.areas[0].eq.B9===1,'admin perbaiki');assert.equal(d.areas[0].eqOk,true);
 assert.equal(dua,true,'dua ruangan');assert.equal(await A.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 await A.setViewportSize({width:390,height:844});await shot(A,'eq-admin-hp');assert.equal(await A.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+// panel / tabung dipakai bersama: ruangan yang tidak mencatatnya tidak ditanya lagi, yang sudah diisi tetap tampil
+await T.evaluate(()=>__itm.SYNC.pull());
+const buka2=async(o,act)=>{await T.evaluate(([o,act])=>{const v=__itm.DB.visits[0],[a,b]=v.areas,cfg=o.multi?'Multiple Hazards, Multiple Cylinders':'Single Hazard, Single Cylinder';v.status='progress';a.sys={...(a.sys||{}),cfg};b.sys={...(b.sys||{}),cfg};
+ a.eq={...a.eq,A1:1,B1:1};b.eq={A3:1,B9:1,...(o.panel?{A1:1}:{}),...(o.tabung?{B1:1}:{})};b.eqOk=!0;delete b.eqd;b.res=o.isi?{'F:P1':{s:'ok'}}:{};a.cyls.a[0].to=[a.id,b.id];Object.assign(__itm.S,{vid:v.id,aid:b.id,eqMore:false});const x=document.createElement('button');x.dataset.a=act;document.querySelector('#app').appendChild(x);x.click()},[o,act]);await T.waitForTimeout(150);return teks(T)};
+{let t=await buka2({tabung:1},'openP');assert.match(t,/awal tabung/i);assert.doesNotMatch(t,/awal panel/i);
+ assert.match(await buka2({tabung:1,panel:1},'openP'),/awal panel/i);assert.match(await buka2({tabung:1,isi:1},'openP'),/awal panel/i,'yang sudah diisi tetap tampil');
+ t=await buka2({multi:1},'openP');assert.doesNotMatch(t,/awal (panel|tabung)/i);assert.match(t,/Solenoid/i);assert.match(await buka2({},'openP'),/awal tabung/i,'Single Hazard: tabung tetap ditanya');
+ t=await buka2({multi:1},'equip');await T.click('[data-a=eqmore]');assert.match(await teks(T),/Selector Valve/);assert.match(t,/Tabung untuk ruangan ini ada di Ruang Server/);await buka2({tabung:1},'equip');await T.click('[data-a=eqmore]');t=await teks(T);assert.match(t,/Annunciator/);assert.doesNotMatch(t,/Selector Valve/)}
+// Panel Event History: satu per panel
+const ev=o=>T.evaluate(o=>{const v=__itm.DB.visits[0],[a,b]=v.areas,P='Addressable Systems';a.sys={...a.sys,pnl:P};b.sys={...b.sys,pnl:P};a.eq={...a.eq,A1:1};b.eq=o.kosong?undefined:{A3:1,...(o.panel?{A1:1}:{})};v.lamp={ev:{[a.id]:[{id:'f:a',n:'a.pdf',pg:1}],...(o.file?{[b.id]:[{id:'f:b',n:'b.pdf',pg:1}]}:{})}};
+ return [lampRows(v).filter(r=>r[0].startsWith('ev:')).map(r=>r[1]),lampAtt(v).filter(r=>r.role==='history').map(r=>r.title)]},o);
+{const n=await T.evaluate(()=>__itm.DB.visits[0].areas.map(a=>a.name)),R=l=>l.map(x=>'Panel Event History · '+x);
+ assert.deepEqual(await ev({}),[['Panel Event History'],['Panel Event History']]);assert.deepEqual(await ev({panel:1}),[R(n),['Panel Event History - '+n[0]]]);
+ assert.deepEqual((await ev({kosong:1}))[0],R(n),'equipment belum diisi: tetap ditanya');assert.deepEqual(await ev({file:1}),[R(n),n.map(x=>'Panel Event History - '+x)],'yang sudah diunggah tetap tampil')}
 assert.deepEqual(errs,[]);console.log('Equipment Admin: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
