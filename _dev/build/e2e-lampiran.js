@@ -29,11 +29,11 @@ await fetch(U+'__gagal=2');await up('cal',{name:'Besar.pdf',mimeType:'applicatio
 // bukan PDF ditolak, tidak menambah data
 await A.locator('[data-lamp="mop"]').setInputFiles({name:'palsu.pdf',mimeType:'application/pdf',buffer:Buffer.from('bukan pdf')});await A.waitForFunction(()=>/bukan PDF/.test((document.querySelector('.toast')||{}).innerText||''));assert.equal((await doc()).lamp.mop.length,1);
 // jenis tanda tangan & tanggal laporan
-await A.click('[data-a=vesign][data-v="1"]');await A.fill('[data-vf=repDate]','2026-12-28');await until(s=>s.esign===true&&s.repDate==='2026-12-28','esign & tanggal');
+await A.click('[data-a=vesign][data-v="1"]');await A.fill('[data-vf=aprN]','Penanda Uji');await A.fill('[data-vf=repDate]','2026-12-28');await until(s=>s.esign===true&&s.repDate==='2026-12-28','esign & tanggal');
 if(process.env.SHOT){await A.setViewportSize({width:1366,height:2400});await A.screenshot({path:process.env.SHOT+'/lampiran.png'});await A.setViewportSize({width:1366,height:900})}
 // teknisi memegang versi lama: isian Admin tidak tertimpa
 await T.goto(U);await pin(T,'0000');await T.waitForFunction(()=>__itm.DB.visits.length===1);await T.evaluate(()=>{const v=__itm.DB.visits[0];delete v.lamp;delete v.repDate;v.esign=false;v.areas[0].cek='tek';__itm.SYNC.mark(v.id);__itm.SYNC.flush()});
-d=await until(s=>s.areas[0].cek==='tek','kiriman teknisi');assert(d.lamp&&d.lamp.spk.length===1);assert.equal(d.repDate,'2026-12-28');assert.equal(d.esign,true);
+d=await until(s=>s.areas[0].cek==='tek','kiriman teknisi');assert.equal(d.aprN,'Penanda Uji');assert(d.lamp&&d.lamp.spk.length===1);assert.equal(d.repDate,'2026-12-28');assert.equal(d.esign,true);
 assert.equal(await T.evaluate(()=>document.querySelectorAll('[data-lampcard]').length),0);
 // jam foto: EXIF dipakai, tanpa EXIF & file lama = tanpa jam
 await T.evaluate(()=>{const v=__itm.DB.visits[0];Object.assign(__itm.S,{vid:v.id,aid:v.areas[0].id});for(const k of ['F:Q1','F:Q2','F:QX']){const i=document.createElement('input');i.type='file';i.dataset.ph=k;i.id='uj'+k.slice(2);document.querySelector('#app').appendChild(i)}});
