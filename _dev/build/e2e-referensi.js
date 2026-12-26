@@ -1,4 +1,4 @@
-// Uji sumber referensi ("Ref: ...") di Recommendation Report, untuk Novec dan CO2, interval hydrotest 5 tahun, APPROVED BY opsional, dan Attendance List per perusahaan. Data contoh.
+// Uji sumber referensi ("Ref: ...") di Recommendation Report, untuk Novec dan CO2, interval hydrotest 5 tahun, APPROVED BY opsional, dan Attendance List. Data contoh.
 // Pakai seperti e2e.js (server tiruan mock.js di port 8099). SHOT=<folder> untuk tangkapan layar & PDF hasil.
 const {chromium}=require('playwright');const assert=require('assert');const fs=require('fs');const path=require('path');const U='http://localhost:8099/';
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const errs=[];
@@ -32,6 +32,6 @@ t=await cek('ref-co2.pdf',[...umum,'NFPA 12, Section 4.6.5.2','NFPA 12, Section 
 {const h=(await buat('ttd.pdf')).find(x=>/APPROVED BY/.test(x)&&/CHECKED BY/.test(x));assert(/PT CONTOH/.test(h)&&/FADHLAN HAMID/.test(h)&&!/wakil uji|network/i.test(h),'APPROVED BY tanpa nama & jabatan')}
 await A.fill('[data-vf=aprN]','Budi Contoh');await A.fill('[data-vf=aprJ]','Building Manager');if(process.env.SHOT)await A.locator('[data-vf=aprN]').locator('xpath=ancestor::*[contains(@class,"card")][1]').screenshot({path:process.env.SHOT+'/apr.png'}).catch(()=>{});
 await until(s=>s.aprN==='Budi Contoh'&&s.aprJ==='Building Manager','nama APPROVED BY tersimpan di server');
-{const P=await buat('ttd-isi.pdf'),H=P.find(x=>/ATTENDANCE LIST/.test(x)&&/POSITION/.test(x));assert(/A\s+PT REEDFOX ULTIMATE INDONESIA[\s\S]*Lead Contoh[\s\S]*Teknisi Dua[\s\S]*B\s+PT CONTOH[\s\S]*Andi Contoh[\s\S]*Network Support/.test(H)&&!/COMPANY/.test(H),'Attendance List per perusahaan');const h=P.find(x=>/APPROVED BY/.test(x)&&/CHECKED BY/.test(x));assert(/BUDI CONTOH/.test(h)&&/Building Manager/.test(h)&&!/wakil uji/i.test(h),'APPROVED BY sesuai isian Admin')}
+{const P=await buat('ttd-isi.pdf'),H=P.find(x=>/ATTENDANCE LIST/.test(x)&&/POSITION/.test(x));assert(/COMPANY/.test(H)&&/Teknisi Dua\s+Technician\s+PT REEDFOX ULTIMATE INDONESIA[\s\S]*Sari Contoh\s+Network Support\s+PT CONTOH/.test(H),'Attendance List 3 kolom');const h=P.find(x=>/APPROVED BY/.test(x)&&/CHECKED BY/.test(x));assert(/BUDI CONTOH/.test(h)&&/Building Manager/.test(h)&&!/wakil uji/i.test(h),'APPROVED BY sesuai isian Admin')}
 for(const g of ['CO2','Inergen (IG-541)','IG-100','Novec 1230','FM-200'])assert.equal(await A.evaluate(g=>dueOf({mfg:'06/2020'},g).s,g),'06/2025',g);
 assert.deepEqual(errs,[]);console.log('Sumber referensi: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
