@@ -59,6 +59,8 @@ Status visit: `progress` (In Progress) → `submitted` → `issued` (Report Issu
 
 Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
 - Bahasa tampilan: Indonesia.
+- Desain layar aplikasi (disetujui pemilik 27 Des 2026): navy #1C2143 + oranye #F26A21, font Plus Jakarta Sans, latar doodle, menu samping navy di laptop, pita sapaan, kartu angka berwarna. Tidak memakai nuansa pastel, tombol berkontras tajam, atau tiruan benda (manometer, tag). Tidak berlaku untuk PDF Form Checklist dan Report.
+- Login (disetujui pemilik 27 Des 2026): satu latar doodle utuh tanpa blok warna, gambar sistem dengan gas menyembur dari nozzle, tombol angka lembut, tombol Masuk jadi oranye setelah 4 angka.
 - Peran Admin ditulis "Project Administrator"; Teknisi ditampilkan "Lead Technician".
 - Tidak memakai skala prioritas temuan; AI tidak memakai istilah "jatuh tempo".
 - Data lama tidak menimpa hasil AI/isian Admin yang lebih baru (`a2KeepNewer_`).

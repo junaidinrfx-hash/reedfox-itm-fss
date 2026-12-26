@@ -1,12 +1,12 @@
 # Status Pengembangan ReedFOX ITM FSS
 
-Terakhir diperbarui: 26 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
+Terakhir diperbarui: 27 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
 
 ## Repo & branch
 
 - Repo: https://github.com/junaidinrfx-hash/reedfox-itm-fss (publik)
 - **Branch kerja saat ini: `claude/project-thread-l24fob`** (dibuat dari `claude/project-thread-4ihyur` untuk pekerjaan PDF Form Checklist; belum di-merge ke mana pun)
-- **Branch perbaikan UI/UX: `claude/project-thread-3dvnga`** (dari l24fob 72d8c28; 26 Des 2026, BELUM di-merge, menunggu pemilik melihat gambar sebelum/sesudah)
+- **Branch perbaikan UI/UX & desain baru: `claude/project-thread-3dvnga`** (dari l24fob 72d8c28; desain disetujui pemilik 27 Des 2026, BELUM di-merge, belum live)
 - Branch dasar: `claude/project-thread-4ihyur` (PR #1)
 - PR #2 (https://github.com/junaidinrfx-hash/reedfox-itm-fss/pull/2): `claude/project-thread-l24fob` → `main`, dibuat 21 Des 2026, **sudah di-merge pemilik ke `main` 21 Des 2026** (merge commit 46d6dc0, berisi semua perubahan sampai 864bb48). Branch l24fob disinkronkan dengan `main` setelah merge; perubahan berikutnya perlu PR baru. PR #3 (lanjutan: Recommendations & TTD clean, Data Sistem, Extinguishing Agent) **sudah di-merge pemilik ke `main` 22 Des 2026**.
 - PR #1 "Satukan sumber kode terbaru ke repo (_dev)": **masih terbuka**, belum di-merge ke `main`.
@@ -60,14 +60,21 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
-- 26 Des 2026 (`claude/project-thread-3dvnga`, **BELUM live, menunggu persetujuan pemilik**): **perbaikan UI/UX alur teknisi** (permintaan pemilik, acuan skill ui-ux-pro-max v2.15.0; hanya `prototipe.html`, server tidak berubah).
+- 27 Des 2026 (`claude/project-thread-3dvnga`, **BELUM live; desain disetujui pemilik 27 Des 01:11 WIB dari gambar semua layar**): **desain baru semua layar Admin, Teknisi, dan login** (hanya `prototipe.html`; server, data, dan mesin Report tidak berubah).
+  - Isi: blok CSS "Tema tegas" (navy + oranye, kepala kartu, kartu angka berwarna, doodle tetap) dan "Perapian 27 Des" di `prototipe.html`. Berlaku untuk layar aplikasi saja; `#app .pg` memulihkan warna dan font lama supaya dokumen tidak ikut berubah.
+  - Laptop (≥1100px): menu samping (`snav`, kelas `.sn`), isi pintasan ke layar yang sudah ada. Nama layar jadi kelas `v-<view>` di `#app` untuk mengatur lebar tiap layar. Detail visit & Findings dua kolom.
+  - Login: satu latar doodle tanpa blok warna, gas menyembur dari 4 nozzle (kanvas `gas()`, `GASP`; berhenti saat keluar dari login, diam bila perangkat memilih "kurangi gerakan").
+  - Urutan kartu: Kegiatan di kolom kiri beranda teknisi (laptop), Report Issued di kolom kiri beranda Admin, Tim & Kegiatan & Jadwal Visit Berikutnya di kolom kiri Review. Compliance dibulatkan ke bawah bila ada findings (tidak tampil 100%). Kartu Form Checklist: "N ruangan" (dulu tertulis "halaman").
+  - Uji: 12 uji e2e lulus dari kode ini (server tiruan); PDF Form Checklist dibanding desain lama: 27 halaman, kata sama, selisih posisi maks 0,03 pt. Layar dicek di 360, 390, 820, 1180, 1440, 1920 px. `e2e-baterai.js`: proyek ganda sisa di awal uji dihapus (uji menunggu tepat 1 visit).
+  - Belum diuji: HP Android/iPhone asli, server asli.
+  - Langkah berikut: bila pemilik minta live, PR ke `main` + perbarui ITM.html di Apps Script (ikut membawa perbaikan UI/UX 26 Des di bawah).
+- 26 Des 2026 (`claude/project-thread-3dvnga`, **BELUM live, ikut desain baru di atas**): **perbaikan UI/UX alur teknisi** (permintaan pemilik, acuan skill ui-ux-pro-max v2.15.0; hanya `prototipe.html`, server tidak berubah).
   - Bug alur isian yang ditemukan & diperbaiki: ketukan pertama ke Pass/isian berikutnya setelah mengetik angka tidak terhitung (render ditunda lewat `nanti()` sampai ketukan selesai, fokus dikembalikan `fkey`/`fokusKe`); menutup foto melempar layar ke atas; pesan singkat hilang saat pindah layar; "Lanjutkan" di Cylinder Weighing yang belum lengkap berputar di layar yang sama; chip "Tabung 2" menimpa teks di Final Check; bar progres Jadwal 1% tampil penuh.
   - Tombol kaki layar seragam (`bKiri`, `bKanan`, `geser`): Kembali = langkah sebelumnya, Lanjut: <nama langkah> (oranye) bila lengkap, Lewati dulu (abu) bila belum; panah kepala layar = daftar langkah. Final Check: tombol utama "Lengkapi N bagian lagi" / "Tanda Tangan Lead Technician", Submit baru muncul bila lengkap (syarat submit tetap). Pass Semua bisa dibatalkan dari pesan bawah. "Belum diisi" & "x dari y sudah dicek" bisa ditap ke item pertama yang kurang.
   - Tampilan: blok CSS "Penyempurnaan UI/UX 26 Des": area sentuh min 44px, teks min 12px, isian 16px, kontras teks min 4,5:1; tablet/desktop kepala-isi-kaki satu lebar 680px. Keterangan kecil System Configuration jadi 12px (tetap 1 baris).
   - Kartu Tim & Jadwal: label "Lengkap" kini mengikuti isi (`timKurang`: nama Lead Technician + tanggal mulai); bila kurang tampil "Belum lengkap" dan isian yang kurang (diminta pemilik; diuji di e2e-isian).
   - Uji (Playwright + server tiruan): 11 uji e2e lama + `e2e-isian.js` (baru) lulus; Form Checklist PDF 27 halaman dibanding sebelum = identik per piksel; mesin Report tidak disentuh. Layar dicek di 360, 390, 768, 1024, 1440 px.
   - Belum diuji: HP Android/iPhone asli, server asli. Sisa: teks putih di tombol oranye merek #F26A21 kontrasnya 3,06:1 (di bawah acuan 4,5:1); warna merek sengaja dipertahankan, menggelapkannya keputusan pemilik.
-  - Langkah berikut: pemilik setuju, lalu PR ke `main` + perbarui ITM.html di Apps Script.
 - 26 Des 2026 (`claude/project-thread-l24fob`, **LIVE 26 Des 22:56 WIB atas izin pemilik: PR #38 merge f1f85e5, Apps Script versi 72 (hanya ITM.html)**): **Batalkan terbit & konfirmasi terbit** (permintaan pemilik 22:48 WIB, setelah sebuah laporan terbit tanpa disadari). Tombol "Terbitkan laporan final" kini bertanya dulu; di laporan yang sudah terbit, Admin punya tombol "Batalkan terbit" (juga bertanya dulu) yang mengembalikan status ke Submitted dan membuka kunci isian. Tanggal Laporan yang terisi otomatis saat terbit ikut dihapus (`v.repAuto`), yang diisi sendiri tetap. App2.gs tidak berubah. Uji: `_dev/build/e2e-terbit.js` baru + 10 uji lama lulus (server tiruan); belum dicoba di server asli.
 - 26 Des 2026 (`claude/project-thread-l24fob`, **LIVE 26 Des 22:33 WIB atas izin pemilik: PR #37 merge 3c60279, Apps Script versi 71 (App2.gs + ITM.html)**): **Attendance List di Report dirapikan** (pemilik 22:23 WIB: "belum rapih"): tetap 3 kolom NAME, POSITION, COMPANY (pilihan pemilik 22:26 WIB; versi kelompok per perusahaan ditolak), semua isi rata tengah, huruf awal jabatan kapital. Uji: 9 suite + e2e-referensi lulus.
 - 26 Des 2026 (`claude/project-thread-l24fob`, **LIVE 26 Des 22:33 WIB atas izin pemilik: PR #37 merge 3c60279, Apps Script versi 71 (App2.gs + ITM.html)**): **APPROVED BY di Report** tidak lagi mengambil nama perwakilan klien dari Form Checklist (permintaan pemilik 22:19-22:20 WIB). Admin bisa mengisi nama & jabatan (opsional) di Review > Ringkasan (`v.aprN`, `v.aprJ`); kosong = hanya nama perusahaan. Client Rep. di Section 02 dan TTD Form Checklist tidak berubah. Isian Admin tidak tertimpa data teknisi (App2.gs). Uji: 9 suite + e2e-referensi lulus.

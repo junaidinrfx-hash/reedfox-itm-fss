@@ -15,7 +15,6 @@ const open=async(start,room)=>{await T.evaluate(([s,r])=>{const v=__itm.DB.visit
 const chip=(t,i,name)=>T.locator(`[data-a=cylto][data-t=${t}][data-i="${i}"]`,{hasText:name}).click();
 const vis=start=>T.evaluate(s=>JSON.parse(JSON.stringify(__itm.DB.visits.find(x=>x.start===s))),start);
 // visit 1
-await proj('2026-01-05',['Ruang Tabung','Ruang Server','Ruang Panel']);await until(s=>s.length===1,'visit 1');
 const ar=()=>T.evaluate(()=>{const a=__itm.DB.visits.find(v=>v.id===__itm.S.vid).areas.find(a=>a.id===__itm.S.aid);return JSON.parse(JSON.stringify({bat:a.bat,a7:a.res['V:A7'],a9:a.res['V:A9']}))});
 await proj('2026-01-05',['Ruang Server']);await until(s=>s.length===1,'visit');
 await T.goto(U);await pin(T,'0000');await T.waitForFunction(()=>__itm.DB.visits.length===1);
