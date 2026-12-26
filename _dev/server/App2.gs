@@ -47,7 +47,11 @@ var A2_API = {
   photo: function (token, visitId, meta, dataUrl) { return a2Photo_(token, visitId, meta, dataUrl); },
   photoGet: function (token, ids) { return getThumbs(token, ids); },
   fileAdd: function (token, visitId, meta, dataUrl) { return a2FileAdd_(token, visitId, meta, dataUrl); },
-  fileGet: function (token, id) { return a2FileGet_(token, id); },
+  fileGet: function (token, id, from) { return a2FileGet_(token, id, from); },
+  // file besar: dikirim per bagian (sesi upload Google Drive, lihat uploadChunk / uploadFinish di Kode.gs)
+  fileStart: function (token, visitId, meta) { return a2FileStart_(token, visitId, meta); },
+  filePart: function (token, qid, offset, b64) { return uploadChunk(token, qid, offset, b64); },
+  fileEnd: function (token, qid) { return { id: uploadFinish(token, qid, {}).id }; },
   remove: function (token, id) { return a2Remove_(token, id); },
   people: function (token, list) { return a2People_(token, list); },
   ai: function (token, items) { return a2Ai_(token, items); }
@@ -173,21 +177,50 @@ function a2Photo_(token, visitId, meta, dataUrl) {
 }
 
 /** Lampiran Report (PDF) yang diunggah Admin, disimpan di subfolder "Lampiran Report" pada folder visit. */
-function a2FileAdd_(token, visitId, meta, dataUrl) {
-  auth_(token, 'admin');
-  meta = meta || {};
-  if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('Lampiran harus PDF.');
+var A2_FILE_PART = 8 * 1024 * 1024, A2_FILE_MAX = 100 * 1024 * 1024;
+function a2FileDir_(visitId) {
   var e = a2ReadIndex_()[visitId];
   if (!e || e.del) throw new Error('Visit belum tersimpan di server.');
-  var name = safeName_(String(meta.name || 'Lampiran').replace(/\.pdf$/i, '') + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss'));
-  var f = sub_(DriveApp.getFolderById(e.folder), 'Lampiran Report').createFile(blobFromDataUrl_(dataUrl, name + '.pdf'));
-  return { id: f.getId() };
+  return sub_(DriveApp.getFolderById(e.folder), 'Lampiran Report');
 }
-function a2FileGet_(token, id) {
+function a2FileName_(meta) {
+  return safeName_(String((meta || {}).name || 'Lampiran').replace(/\.pdf$/i, '') + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss')) + '.pdf';
+}
+function a2FileAdd_(token, visitId, meta, dataUrl) {
+  auth_(token, 'admin');
+  if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('Lampiran harus PDF.');
+  return { id: a2FileDir_(visitId).createFile(blobFromDataUrl_(dataUrl, a2FileName_(meta))).getId() };
+}
+/** Buka sesi upload untuk file besar. meta: { name, size } */
+function a2FileStart_(token, visitId, meta) {
+  auth_(token, 'admin');
+  var size = Math.floor(Number((meta || {}).size) || 0), mime = 'application/pdf', name = a2FileName_(meta);
+  if (!(size > 0)) throw new Error('Ukuran file tidak terbaca.');
+  if (size > A2_FILE_MAX) throw new Error('File lebih dari ' + Math.round(A2_FILE_MAX / 1048576) + ' MB.');
+  var r = fetch_(UPLOAD_URL, {
+    method: 'post', contentType: 'application/json; charset=UTF-8',
+    payload: JSON.stringify({ name: name, parents: [a2FileDir_(visitId).getId()], mimeType: mime }),
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) }
+  });
+  var loc = header_(r, 'Location');
+  if (r.getResponseCode() !== 200 || !loc) throw new Error('Google Drive belum menerima file (' + r.getResponseCode() + '). Coba lagi.');
+  var qid = 'U' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  CacheService.getScriptCache().put('UP_' + qid, JSON.stringify({ u: loc, total: size, mime: mime, name: name, kind: 'itm', owner: visitId }), 21600);
+  return { qid: qid, part: A2_FILE_PART };
+}
+/** File kecil dikirim utuh { data }; file besar per bagian { b64, total }, aplikasi meminta lagi mulai byte `from`. */
+function a2FileGet_(token, id, from) {
   auth_(token);
-  var b = DriveApp.getFileById(id).getBlob();
-  if (b.getContentType() !== 'application/pdf') throw new Error('File bukan PDF.');
-  return { data: 'data:application/pdf;base64,' + Utilities.base64Encode(b.getBytes()) };
+  var f = DriveApp.getFileById(id), total = f.getSize();
+  if (f.getMimeType() !== 'application/pdf') throw new Error('File bukan PDF.');
+  if (total <= A2_FILE_PART) return { data: 'data:application/pdf;base64,' + Utilities.base64Encode(f.getBlob().getBytes()) };
+  from = Math.max(0, Math.floor(Number(from) || 0));
+  if (from >= total) throw new Error('Bagian file tidak sesuai ukuran.');
+  var r = fetch_('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&supportsAllDrives=true', {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + from + '-' + (Math.min(total, from + A2_FILE_PART) - 1) }
+  });
+  if (r.getResponseCode() !== 206) throw new Error('Lampiran belum bisa dibaca dari Google Drive (' + r.getResponseCode() + '). Coba lagi.');
+  return { b64: Utilities.base64Encode(r.getContent()), total: total };
 }
 
 function a2Remove_(token, id) {
