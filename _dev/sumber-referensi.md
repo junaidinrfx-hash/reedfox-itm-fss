@@ -1,6 +1,6 @@
-# Sumber referensi per jenis temuan (disetujui pemilik 26 Des 2026, BELUM DIPASANG)
+# Sumber referensi per jenis temuan (disetujui pemilik 26 Des 2026)
 
-Tampilan sudah disetujui pemilik 26 Des 2026 (baris kecil abu "Ref: ..." di bawah Recommendation). Semua baris sudah ada di draf kode (`SRC`, `SID`, fungsi `sumber`).
+Tampilan sudah disetujui pemilik 26 Des 2026 (baris kecil abu "Ref: ..." di bawah Recommendation). Semua baris sudah ada di `report-engine.src.js` (`SRC`, `SID`, fungsi `sumber`).
 Sistem CO2 memakai NFPA 12 sebagai pengganti NFPA 2001. NFPA 72 dan NFPA 12 ditulis tanpa tahun edisi, sama seperti halaman Reference Standards di Report. Pasal NFPA 2001 disebut dengan nama judul karena nomornya berubah tiap edisi.
 
 | Temuan | Kode di engine | Sumber |
