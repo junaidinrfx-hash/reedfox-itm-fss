@@ -37,6 +37,12 @@ await aksi('opens',{k:'V',s:'G3'});const n0=await T.locator('.pf .on').count();a
 await T.evaluate(()=>{document.querySelector('main').scrollTop=9999});await T.click('.need[data-a=tofirst]').catch(async()=>{await aksi('tofirst')});await T.waitForSelector('.it.kilat');
 // 7. Final Check: tombol utama selalu mengarah ke yang kurang, Submit hanya muncul bila lengkap
 await aksi('final');assert.equal(await T.locator('[data-a=submit]').count(),0);assert.match(await T.locator('footer.f .btn').innerText(),/^Lengkapi \d+ bagian lagi$/);await T.click('footer.f .btn');assert.notEqual(await judul(),'Final Check');
+// label kartu Tim & Jadwal mengikuti isinya
+{const kartu=async f=>{await T.evaluate(f);await aksi('openv',{id:await T.evaluate(()=>__itm.DB.visits[0].id)});return T.locator('main [data-a=go][data-v=team]').innerText()};
+let k=await kartu(()=>{const v=__itm.DB.visits[0];window.__t=JSON.stringify([v.team,v.start])});assert.match(k,/Lengkap/);assert.doesNotMatch(k,/Belum/);
+k=await kartu(()=>{const v=__itm.DB.visits[0];v.team=[{n:' ',j:'Lead Technician'},{n:'Teknisi Uji',j:'Technician'}]});assert.match(k,/Belum lengkap/);assert.match(k,/Belum diisi: nama Lead Technician$/);
+k=await kartu(()=>{const v=__itm.DB.visits[0];v.start=''});assert.match(k,/Belum diisi: nama Lead Technician, tanggal mulai$/);if(process.env.SHOT)await T.screenshot({path:`${process.env.SHOT}/tim-kurang-${sentuh?'hp':'mouse'}.png`});
+k=await kartu(()=>{const v=__itm.DB.visits[0];[v.team,v.start]=JSON.parse(window.__t)});assert.doesNotMatch(k,/Belum/)}
 // 8. area sentuh minimal 44px dan tidak ada geser ke samping di layar isian
 for(const [l,d] of [['equip',{}],['opens',{k:'V',s:'G2'}],['opens',{k:'V',s:'G3'}],['weigh',{}],['notes',{}],['final',{}]]){await aksi(l,d);const kecil=await T.evaluate(()=>[...document.querySelectorAll('#app button,#app input:not([type=file]),#app select,#app textarea,#app label.cam')].filter(e=>!e.closest('.hint')).map(e=>[e.outerHTML.slice(0,90),e.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.height<43.5||r.width<43.5)).map(([h,r])=>h+' '+r.width+'x'+r.height));assert.deepEqual(kecil,[],l);assert(await T.evaluate(()=>{const m=document.querySelector('main');return m.scrollWidth<=m.clientWidth&&document.documentElement.scrollWidth<=innerWidth}),'geser samping '+l);
  if(process.env.SHOT)await T.screenshot({path:`${process.env.SHOT}/isian-${sentuh?'hp':'mouse'}-${l}${d.s||''}.png`})}
