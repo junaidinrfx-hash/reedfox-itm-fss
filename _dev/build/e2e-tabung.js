@@ -22,7 +22,7 @@ assert.equal(await T.locator('[data-csn]').count(),4);assert.equal(await T.locat
 await T.locator('[data-a=systog][data-v="Multiple Hazards, Multiple Cylinders"]').click();
 for(const[k,x]of [['a:0','A001'],['a:1','A002'],['a:2','A003'],['p:0','P001']])await T.fill(`[data-csn="${k}"]`,x);
 await chip('a',0,'Ruang Server');await chip('a',1,'Ruang Server');await chip('a',2,'Ruang Panel');await chip('p',0,'Semua ruangan');
-assert.equal(await T.locator('#cyln').innerText(),'4 dari 4 terisi');await T.locator('#cyln').scrollIntoViewIfNeeded();await shot(T,'app-visit1','.card:has(#cyln)');
+assert.equal(await T.locator('#cyln').innerText(),'4 dari 4 terisi');{const t=await T.locator('.card:has(#cyln)').innerText();assert(/Tabung 1[\s\S]*Tabung 2[\s\S]*Tabung 3/.test(t)&&!/\d\. (Agent|Pilot)/.test(t),t)}await T.locator('#cyln').scrollIntoViewIfNeeded();await shot(T,'app-visit1','.card:has(#cyln)');
 await T.click('[data-a=eqsave]');let v=await vis('2026-01-05'),a=v.areas[0];
 assert.deepEqual(a.weigh.map(w=>w.sn),['A001','A002','A003','P001']);
 // tambah 1 agent sesudah disimpan: baris pilot tidak bergeser
