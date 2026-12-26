@@ -1,0 +1,32 @@
+[
+ {
+  "file": "_dev/build/prototipe.html",
+  "lama": "    cylUse:cylCount(a)?0:cylUse(a).reduce((n,u)=>n+u.n,0),tab:ffTabs(a,v),foto:ffFoto(a),\n",
+  "baru": "    sn:htSN(a),cylUse:cylCount(a)?0:cylUse(a).reduce((n,u)=>n+u.n,0),tab:ffTabs(a,v),foto:ffFoto(a),\n"
+ },
+ {
+  "file": "_dev/build/report-engine.src.js",
+  "lama": "if(m)g.finding=sentence(m[1]);if(f.key===\"HYDRO\"){",
+  "baru": "if(m)g.finding=sentence(m[1]);var sn=uniq([].concat.apply([],es.map(function(e){return e.sn&&e.sn.length?e.sn:((e.weighing||{}).rows||[]).map(function(r){return r.sn})})));if(f.key===\"HYSOON\")g.recommendation=\"Rencanakan Hydrotest pada tabung \"+(sn.length&&sn.length<=4?\"dengan S/N \"+joinID(sn)+\" \":\"\")+\"sebelum jatuh tempo.\";if(f.key===\"HYDRO\"){"
+ },
+ {
+  "file": "_dev/build/report-engine.src.js",
+  "lama": "var sn=uniq([].concat.apply([],es.map(function(e){return((e.weighing||{}).rows||[]).map(function(r){return r.sn})})));",
+  "baru": ""
+ },
+ {
+  "file": "_dev/build/report-engine.src.js",
+  "lama": "g.impact=dampak(g,c);return g}",
+  "baru": "g.impact=dampak(g,c);g.std=f.key===\"HYDRO\"||f.key===\"HYSOON\"?[\"Permenaker No. 37 Tahun 2016,\",\"Pasal 75 & Lampiran Tabel 2;\",(es.some(function(e){return(e.cyl||[]).some(function(k){return agentClass(k._agent||k.agent||e.agent)===\"co2\"})})?\"NFPA 12\":\"NFPA 2001\")+\", Container Test\"]:f.ref&&f.ref.f===\"visual\"&&c[0]===\"A7\"?[\"NFPA 72 (2025),\",\"Table 14.4.3.2, Item 9(5)\"]:null;return g}"
+ },
+ {
+  "file": "_dev/build/report-engine.src.js",
+  "lama": "var h=28+12+13+Math.max.apply(null,L.map(function(l){return l.length}))*TS*LH+12;",
+  "baru": "var RS=7.2,sd=(f.std||[]).reduce(function(o,t,j){return o.concat(d.wrap((j?\"\":\"Ref: \")+t,cw,{size:RS}))},[]),sh=sd.length?5+sd.length*RS*LH:0;var h=28+12+13+Math.max(Math.max(L[0].length,L[1].length)*TS*LH,L[2].length*TS*LH+sh)+12;"
+ },
+ {
+  "file": "_dev/build/report-engine.src.js",
+  "lama": "size:TS,color:GR})}",
+  "baru": "size:TS,color:GR});if(k===2&&sd.length)d.drawLines(sd,cx,y+52+L[2].length*TS*LH+5,cw,{size:RS,lh:LH,color:GR})}"
+ }
+]
