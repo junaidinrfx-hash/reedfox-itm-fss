@@ -43,6 +43,18 @@
   [
    "ilter(g=>g.items.length),\n    tab:ffTabs(a,v),foto:ffFoto(a),\n    vGroups:docSecs(a).filter(",
    "ilter(g=>g.items.length),\n    cylUse:cylCount(a)?0:cylUse(a).reduce((n,u)=>n+u.n,0),tab:ffTabs(a,v),foto:ffFoto(a),\n    vGroups:docSecs(a).filter("
+  ],
+  [
+   "function lampRows(v){",
+   "// satu panel = satu Panel Event History: ruangan tanpa panel (panelnya dicatat di ruangan lain) tidak diminta, kecuali sudah ada filenya\nconst evPnl=x=>+((x.eq||{}).A1)>0,evRoom=v=>(v.areas||[]).filter(a=>lampOf(v,'ev:'+a.id).length||/^Addressable/.test(sysOf(a).pnl||'')&&!(a.eq&&!evPnl(a)&&v.areas.some(evPnl))),evOne=v=>(v.areas||[]).length>1&&v.areas.filter(evPnl).length===1&&evRoom(v).length===1;\nfunction lampRows(v){"
+  ],
+  [
+   "(v.areas||[]).forEach(a=>{if(/^Addressable/.test(sysOf(a).pnl||'')||lampOf(v,'ev:'+a.id).length)R.push(['ev:'+a.id,'Panel Event History · '+a.name,'Opsional'])});",
+   "evRoom(v).forEach(a=>R.push(['ev:'+a.id,'Panel Event History'+(evOne(v)?'':' · '+a.name),'Opsional']));"
+  ],
+  [
+   "((v.areas||[]).length>1?' - '+a.name:'')",
+   "((v.areas||[]).length>1&&!evOne(v)?' - '+a.name:'')"
   ]
  ],
  "_dev/build/report-engine.src.js": [
@@ -71,6 +83,10 @@
   [
    "rollWidth<=innerWidth),true);\nassert.deepEqual(errs,[]);cons",
    "rollWidth<=innerWidth),true);\n// panel / tabung dipakai bersama: ruangan yang tidak mencatatnya tidak ditanya lagi, yang sudah diisi tetap tampil\nawait T.evaluate(()=>__itm.SYNC.pull());\nconst buka2=async(o,act)=>{await T.evaluate(([o,act])=>{const v=__itm.DB.visits[0],[a,b]=v.areas,cfg=o.multi?'Multiple Hazards, Multiple Cylinders':'Single Hazard, Single Cylinder';v.status='progress';a.sys={...(a.sys||{}),cfg};b.sys={...(b.sys||{}),cfg};\n a.eq={...a.eq,A1:1,B1:1};b.eq={A3:1,B9:1,...(o.panel?{A1:1}:{}),...(o.tabung?{B1:1}:{})};b.eqOk=!0;delete b.eqd;b.res=o.isi?{'F:P1':{s:'ok'}}:{};a.cyls.a[0].to=[a.id,b.id];Object.assign(__itm.S,{vid:v.id,aid:b.id,eqMore:false});const x=document.createElement('button');x.dataset.a=act;document.querySelector('#app').appendChild(x);x.click()},[o,act]);await T.waitForTimeout(150);return teks(T)};\n{let t=await buka2({tabung:1},'openP');assert.match(t,/awal tabung/i);assert.doesNotMatch(t,/awal panel/i);\n assert.match(await buka2({tabung:1,panel:1},'openP'),/awal panel/i);assert.match(await buka2({tabung:1,isi:1},'openP'),/awal panel/i,'yang sudah diisi tetap tampil');\n t=await buka2({multi:1},'openP');assert.doesNotMatch(t,/awal (panel|tabung)/i);assert.match(t,/Solenoid/i);assert.match(await buka2({},'openP'),/awal tabung/i,'Single Hazard: tabung tetap ditanya');\n t=await buka2({multi:1},'equip');await T.click('[data-a=eqmore]');assert.match(await teks(T),/Selector Valve/);assert.match(t,/Tabung untuk ruangan ini ada di Ruang Server/);await buka2({tabung:1},'equip');await T.click('[data-a=eqmore]');t=await teks(T);assert.match(t,/Annunciator/);assert.doesNotMatch(t,/Selector Valve/)}\nassert.deepEqual(errs,[]);cons"
+  ],
+  [
+   "assert.deepEqual(errs,[]);console.log('Equipment Admin",
+   "// Panel Event History: satu per panel\nconst ev=o=>T.evaluate(o=>{const v=__itm.DB.visits[0],[a,b]=v.areas,P='Addressable Systems';a.sys={...a.sys,pnl:P};b.sys={...b.sys,pnl:P};a.eq={...a.eq,A1:1};b.eq=o.kosong?undefined:{A3:1,...(o.panel?{A1:1}:{})};v.lamp={ev:{[a.id]:[{id:'f:a',n:'a.pdf',pg:1}],...(o.file?{[b.id]:[{id:'f:b',n:'b.pdf',pg:1}]}:{})}};\n return [lampRows(v).filter(r=>r[0].startsWith('ev:')).map(r=>r[1]),lampAtt(v).filter(r=>r.role==='history').map(r=>r.title)]},o);\n{const n=await T.evaluate(()=>__itm.DB.visits[0].areas.map(a=>a.name)),R=l=>l.map(x=>'Panel Event History · '+x);\n assert.deepEqual(await ev({}),[['Panel Event History'],['Panel Event History']]);assert.deepEqual(await ev({panel:1}),[R(n),['Panel Event History - '+n[0]]]);\n assert.deepEqual((await ev({kosong:1}))[0],R(n),'equipment belum diisi: tetap ditanya');assert.deepEqual(await ev({file:1}),[R(n),n.map(x=>'Panel Event History - '+x)],'yang sudah diunggah tetap tampil')}\nassert.deepEqual(errs,[]);console.log('Equipment Admin"
   ]
  ]
 }
