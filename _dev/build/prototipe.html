@@ -1243,24 +1243,26 @@ function ffFoto(a){const out=[],seen=new Set(),un=h=>{const t=document.createEle
  return G.filter(x=>x.items.length)}
 /* Lampiran Report yang diunggah Admin (PDF). v.lamp={spk,mop,cal,sld,form,bast:[{id,n,pg}],ev:{idArea:[...]}}; v.formSrc 'pdf' = Field Inspection Form memakai unggahan */
 const isBRI=v=>/\bBRI\b|bank rakyat indonesia/i.test(v.client||''),lampOf=(v,k)=>{const l=v.lamp||{};return k.startsWith('ev:')?((l.ev||{})[k.slice(3)]||[]):(l[k]||[])};
-function lampRows(v){const R=[];if(isBRI(v)||lampOf(v,'spk').length)R.push(['spk','Work Order (SPK)','Khusus BRI']);R.push(['mop','Method of Procedure (MOP)',''],['cal','Calibration Certificates','Bisa lebih dari satu file'],['sld','Single Line Diagram','Opsional · bisa lebih dari satu file']);
+function lampRows(v){const R=[];if(isBRI(v)||lampOf(v,'spk').length)R.push(['spk','Work Order (SPK)','Khusus BRI']);R.push(['mop','Method of Procedure (MOP)',''],['cal','Equipment Calibration Certificate','Bisa lebih dari satu file'],['sld','Single Line Diagram','Opsional · bisa lebih dari satu file']);
  (v.areas||[]).forEach(a=>{if(/^Addressable/.test(sysOf(a).pnl||'')||lampOf(v,'ev:'+a.id).length)R.push(['ev:'+a.id,'Panel Event History · '+a.name,'Opsional'])});
  if(v.formSrc==='pdf')R.push(['form','Field Inspection Form','Menggantikan Form ITM']);R.push(['bast','BAST','']);return R}
 function lampAtt(v){const F=(k,role,title)=>{const l=lampOf(v,k);return l.length?[{role,title,files:l.map(x=>x.id)}]:[]};
- return [...F('spk','spk','Work Order (SPK)'),...F('mop','mop','Method of Procedure (MOP)'),...F('cal','calibration','Calibration Certificates'),...F('sld','sld','Single Line Diagram'),...(v.areas||[]).flatMap(a=>F('ev:'+a.id,'history','Panel Event History'+((v.areas||[]).length>1?' - '+a.name:''))),...(v.formSrc==='pdf'?F('form','checklist','Field Inspection Form'):[]),...F('bast','bast','Handover Certificate (BAST)')]}
-const LAMPMAX=15;
-function lampCard(v,lock){const tb=(k,l)=>`<label class="btn sec" style="flex:none;position:relative;overflow:hidden;height:34px;min-height:34px;font-size:12.5px;padding:0 12px${S.lampBusy?';opacity:.6;pointer-events:none':''}">${S.lampBusy===k?'Mengunggah…':'Unggah PDF'}<input type="file" accept="application/pdf,.pdf" multiple data-lamp="${k}" style="position:absolute;inset:0;opacity:0" aria-label="Unggah ${esc(l)}"></label>`;
+ return [...F('spk','spk','Work Order (SPK)'),...F('mop','mop','Method of Procedure (MOP)'),...F('cal','calibration','Equipment Calibration Certificate'),...F('sld','sld','Single Line Diagram'),...(v.areas||[]).flatMap(a=>F('ev:'+a.id,'history','Panel Event History'+((v.areas||[]).length>1?' - '+a.name:''))),...(v.formSrc==='pdf'?F('form','checklist','Field Inspection Form'):[]),...F('bast','bast','Handover Certificate (BAST)')]}
+const LAMPMAX=100;
+function lampCard(v,lock){const tb=(k,l)=>`<label class="btn sec" style="flex:none;position:relative;overflow:hidden;height:34px;min-height:34px;font-size:12.5px;padding:0 12px${S.lampBusy?';opacity:.6;pointer-events:none':''}">${S.lampBusy===k?`<span data-lamppct>${S.lampPct||'Mengunggah…'}</span>`:'Unggah PDF'}<input type="file" accept="application/pdf,.pdf" multiple data-lamp="${k}" style="position:absolute;inset:0;opacity:0" aria-label="Unggah ${esc(l)}"></label>`;
  return `<div class="col" style="gap:8px"><div class="sech" style="margin-top:0"><span>Lampiran Report</span></div><div class="card p col" style="gap:0" data-lampcard><div class="col" style="gap:8px;padding-bottom:12px"><div class="nm">Field Inspection Form</div><div class="row"><div class="seg">${[['','Dari Form ITM'],['pdf','Unggah PDF']].map(([k,l])=>`<button class="${(v.formSrc||'')===k?'on':''}" data-a="vformsrc" data-v="${k}" ${lock?'disabled':''}>${l}</button>`).join('')}</div></div>${v.formSrc==='pdf'&&!lampOf(v,'form').length?'<div class="am">Belum ada PDF. Sementara memakai Form ITM.</div>':''}</div>
 ${lampRows(v).map(([k,l,h])=>{const L=lampOf(v,k);return `<div class="col" style="gap:6px;border-top:1px solid #EEF0F5;padding:12px 0"><div class="row" style="gap:10px;align-items:center"><div class="grow" style="min-width:0"><div class="nm">${esc(l)}</div>${h?`<div class="am">${h}</div>`:''}</div>${lock?(L.length?'':'<span class="am">Tidak ada</span>'):tb(k,l)}</div>${L.map((x,i)=>`<div class="row" style="gap:8px;align-items:center;background:#F7F8FB;border-radius:8px;padding:7px 10px"><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px">${esc(x.n)}</span><span class="am" style="flex:none">${x.pg} hal.</span>${lock?'':`<button class="lnk" data-a="lampdel" data-v="${k}|${i}">Hapus</button>`}</div>`).join('')}</div>`}).join('')}
 <div class="am" style="border-top:1px solid #EEF0F5;padding-top:10px">File PDF, maksimal ${LAMPMAX} MB per file. Masuk ke Report sesuai urutan lampiran. Yang kosong tidak ditampilkan.</div></div></div>`}
 async function lampAdd(v,k,files){if(S.role!=='admin'||v.status==='issued'||S.lampBusy)return;S.lampBusy=k;S._keep=true;render();let n=0,msg='';
  try{await engLoad();const L=window.PDFLib||PMReport.PDFLib;for(const f of files){if(f.size>LAMPMAX*1048576)throw new Error(f.name+' lebih dari '+LAMPMAX+' MB. Kecilkan dulu ukurannya.');
    const u=new Uint8Array(await f.arrayBuffer());let pg=0;try{const p=await L.PDFDocument.load(u,{ignoreEncryption:true});if(p.isEncrypted)throw new Error('sandi');pg=p.getPageCount()}catch(e){throw new Error(e.message==='sandi'?f.name+' dikunci sandi. Simpan ulang tanpa sandi.':f.name+' bukan PDF yang bisa dibaca.')}
-   let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const data='data:application/pdf;base64,'+btoa(s),id=await lampPut(v,k,f.name,data);
+   const id=await lampPut(v,k,f.name,u,p=>{S.lampPct=p+'% terkirim';const e=document.querySelector('[data-lamppct]');if(e)e.textContent=S.lampPct});S.lampPct='';
    const l=v.lamp=v.lamp||{},x={id,n:f.name,pg};if(k.startsWith('ev:')){l.ev=l.ev||{};(l.ev[k.slice(3)]=l.ev[k.slice(3)]||[]).push(x)}else (l[k]=l[k]||[]).push(x);save();n++}
-  msg=n+' file terunggah'}catch(e){msg=(e&&e.message)||'File gagal diunggah.'}S.lampBusy='';S._keep=true;render();toast(msg)}
-const lampPut=async(v,k,n,data)=>data;
-const lampGet=async ref=>ref;
+  msg=n+' file terunggah'}catch(e){msg=(e&&e.message)||'File gagal diunggah.'}S.lampBusy=S.lampPct='';S._keep=true;render();toast(msg)}
+const b64enc=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const b64dec=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const lampPut=async(v,k,n,u,pct)=>'data:application/pdf;base64,'+b64enc(u);
+const lampGet=async ref=>b64dec(ref.split(',')[1]);
 function engData(v){FFV=v;const R=s=>s==='ok'?'PASS':s==='bad'?'FAIL':s==='na'?'NA':'',UP=s=>String(s||'').toUpperCase();
  const co=j=>/reedfox/i.test(j||'')?'PT REEDFOX ULTIMATE INDONESIA':UP(v.client),cli=(v.sign&&v.sign.cli)||{},nV=v.of||1;
  const plan=Array.isArray(v.plan)&&v.plan.length===nV?v.plan:defPlan(nV),ymd=x=>{const m=/^(\d{1,2})\/(\d{4})$/.exec(String(x||'').trim());return m?m[2]+'-'+m[1].padStart(2,'0'):''};
@@ -1297,9 +1299,9 @@ function engData(v){FFV=v;const R=s=>s==='ok'?'PASS':s==='bad'?'FAIL':s==='na'?'
     fGroups:docSecs(a).filter(s=>s.kind==='F'&&!['P','Q','R','T','W'].includes(s.sec)).map(s=>({sec:s.sec,t:enG(s.t),items:s.items.map(i=>{const r=res['F:'+i.k]||{},un=h=>String(h||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');return {k:i.k,n:un(fullT(i,a,'F')),v:un(vtxt(a,'F',i,r)).replace(/(\d)\.(\d)/g,'$1,$2'),r:R(r.s),rm:r.sh&&r.shOf===r.rm?r.sh:(r.rm||'')}})})),
     logbook:lb,vspec:{},visual:vis,func:fn,det,cyl,weighing:{rows},pressure:{test:pt,puff:[]},notes:{visual:[],func:[],logbook:a.notes?[a.notes]:[]},extraFindings:xf,photos:ph,photoMissing:[]}}),
   attachments:lampAtt(v)}}
-function engLoader(v){const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+function engLoader(v){const b64=b64dec;
  return async ref=>{if(!ref)return null;ref=String(ref);if(ref.startsWith('asset:')){const x=window.PM_ASSETS[ref.slice(6)];return x?b64(x):null}
-  if(/^(f:|data:application\/pdf)/.test(ref)){const x=await lampGet(ref);return x?b64(x.split(',')[1]):null}
+  if(/^(f:|data:application\/pdf)/.test(ref))return lampGet(ref);
   const src=ref==='logo'?v.logo:await phSrc(ref);if(!src||!/^(data:|blob:|https?:)/.test(src))return null;
   const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});if(!im)return null;
   const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');if(ref!=='logo'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);

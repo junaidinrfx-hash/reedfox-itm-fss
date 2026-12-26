@@ -27,13 +27,33 @@ const PH=(()=>{let dbp=null;const mem=new Map();
   async function setRef(ref,data){mem.set(ref,data);await tx('readwrite',s=>s.put(data,ref))}
   async function get(ref){if(mem.has(ref))return mem.get(ref);const v=await tx('readonly',s=>s.get(ref));if(v)mem.set(ref,v);return v||null}
   async function del(ref){mem.delete(ref);try{await tx('readwrite',s=>s.delete(ref))}catch(e){}}
+  // lampiran besar: tidak ditahan di memori
+  const setBlob=(ref,b)=>tx('readwrite',s=>s.put(b,ref)),getRaw=ref=>tx('readonly',s=>s.get(ref));
   let busy=false;
   async function hydrate(){const imgs=[...document.querySelectorAll('img')].filter(i=>/^[ld]:/.test(i.getAttribute('src')||''));if(!imgs.length)return;
     const miss=[];for(const i of imgs){const ref=i.getAttribute('src');const d=await get(ref);if(d)i.src=d;else if(ref.startsWith('d:'))miss.push(ref);else i.removeAttribute('src')}
     if(!miss.length||busy||!AUTH.token()||!navigator.onLine)return;busy=true;
     try{const ids=[...new Set(miss)].map(r=>r.slice(2));for(let k=0;k<ids.length;k+=20){const got=await api('photoGet',[AUTH.token(),ids.slice(k,k+20)]);for(const[id,data]of Object.entries(got||{}))if(data)await setRef('d:'+id,data)}
       document.querySelectorAll('img').forEach(i=>{const r=i.getAttribute('src')||'';if(r.startsWith('d:')&&mem.has(r))i.src=mem.get(r)})}catch(e){}finally{busy=false}}
-  return {put,get,del,setRef,hydrate};
+  return {put,get,del,setRef,setBlob,getRaw,hydrate};
+})();
+
+/* ---------- lampiran PDF Report: file besar dikirim & diambil per bagian, salinannya di perangkat (IndexedDB) ---------- */
+const LAMP=(()=>{const KECIL=8*1024*1024;
+  // bagian yang gagal karena sinyal diulang, bukan seluruh file
+  const ulang=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=3||e.auth)throw e;await new Promise(r=>setTimeout(r,1000*(i+1)))}};
+  const simpan=async(ref,u)=>{try{await PH.setBlob(ref,new Blob([u],{type:'application/pdf'}))}catch(e){}};
+  async function put(v,k,n,u,pct){if(!navigator.onLine)throw new Error('Unggah lampiran perlu koneksi internet.');if(v._rev==null)await SYNC.flush();
+    let id;if(u.length<=KECIL)id=(await api('fileAdd',[AUTH.token(),v.id,{kind:k,name:n},'data:application/pdf;base64,'+b64enc(u)])).id;
+    else{const s=await api('fileStart',[AUTH.token(),v.id,{kind:k,name:n,size:u.length}]);let at=0,macet=0;pct(0);
+      while(at<u.length){const r=await ulang(()=>api('filePart',[AUTH.token(),s.qid,at,b64enc(u.subarray(at,at+s.part))]));if(!r.done&&r.next<=at&&++macet>3)throw new Error('File gagal diunggah. Coba lagi.');at=r.done?u.length:r.next;pct(Math.round(at/u.length*100))}
+      id=(await ulang(()=>api('fileEnd',[AUTH.token(),s.qid]))).id}
+    const ref='f:'+id;await simpan(ref,u);return ref}
+  async function get(ref){const x=await PH.getRaw(ref);if(x instanceof Blob)return new Uint8Array(await x.arrayBuffer());if(typeof x==='string')return b64dec(x.split(',')[1]);if(!ref.startsWith('f:'))return b64dec(ref.split(',')[1]);
+    const ambil=from=>ulang(()=>api('fileGet',[AUTH.token(),ref.slice(2),from])),r=await ambil(0);let u;
+    if(r.data)u=b64dec(r.data.split(',')[1]);else{u=new Uint8Array(r.total);let b=b64dec(r.b64),at=0;for(;;){u.set(b,at);at+=b.length;if(at>=r.total)break;if(!b.length)throw new Error('Lampiran belum lengkap diterima. Coba lagi.');b=b64dec((await ambil(at)).b64)}}
+    await simpan(ref,u);return u}
+  return {put,get};
 })();
 
 /* ---------- salinan foto asli ke HP teknisi ----------
