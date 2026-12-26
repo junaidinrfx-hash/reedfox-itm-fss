@@ -131,7 +131,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
       for(const doc of r.docs||[]){if(d[doc.id])continue;const i=DB.visits.findIndex(x=>x.id===doc.id);if(i>=0){if((DB.visits[i]._rev||0)>=(doc._rev||0))continue;DB.visits[i]=doc}else DB.visits.unshift(doc);ch=true}
       const ids=new Set(r.ids||[]);const before=DB.visits.length;DB.visits=DB.visits.filter(v=>ids.has(v.id)||v._rev==null||d[v.id]);if(DB.visits.length!==before)ch=true;
       if(r.people&&r.people.length){DB.people=r.people}
-      ls.set(SINCE_KEY,r.at);if(ch){rawSave();if(['home','ahome','jadwal','akun','review'].includes(S.view)&&!S.sheet){S._keep=true;render()}}lastErr=''}
+      ls.set(SINCE_KEY,r.at);if(ch){rawSave();if(['home','ahome','alist','jadwal','akun','review'].includes(S.view)&&!S.sheet){S._keep=true;render()}}lastErr=''}
     catch(e){lastErr=e.message;if(e.auth){toast(e.message);S.role=null;go('login')}}
     paint()}
   function paint(){document.querySelectorAll('[data-sync]').forEach(e=>{const l=label();e.textContent=l.t;e.classList.toggle('on',l.on)})}

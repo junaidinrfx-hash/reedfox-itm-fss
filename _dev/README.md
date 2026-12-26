@@ -38,8 +38,11 @@ node _dev/build/mock.js /tmp/itm-uji 8099 &
 node _dev/build/e2e.js        # butuh paket playwright; CHROME=<path> bila perlu
 node _dev/build/e2e-ruangan.js # uji Tambah Ruangan (mock.js diulang dulu)
 node _dev/build/e2e-isian.js  # uji alur pengisian teknisi: ketukan, fokus, Kembali/Lanjut, area sentuh (mock.js kosong)
+node _dev/build/e2e-menu.js   # uji menu samping: tiap menu membuka halamannya sendiri (mock.js kosong)
 node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu supaya datanya kosong)
 node _dev/build/e2e-baterai.js  # uji baterai panel (mock.js kosong)
+node _dev/build/e2e-hydrotest.js # uji stamping tabung: hydrotest lewat = Fail + keterangan otomatis (mock.js kosong)
+node _dev/build/e2e-eventhistory.js # uji item Panel Event History: hanya panel Addressable (mock.js kosong)
 node _dev/build/e2e-equipment.js # uji Admin mengisi Equipment List, teknisi mencocokkan (mock.js kosong)
 node _dev/build/e2e-khusus.js  # uji visit khusus Admin yang disembunyikan dari teknisi (mock.js kosong)
 node _dev/build/e2e-visit.js    # uji pilihan Visit sekarang di Proyek baru (mock.js kosong; butuh pdftotext)
