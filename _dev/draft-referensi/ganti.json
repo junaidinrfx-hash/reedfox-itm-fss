@@ -1,8 +1,18 @@
 [
  {
   "file": "_dev/build/prototipe.html",
+  "lama": "function htYears(g){return /co2|inergen|argon|nitrogen|ig-?\\d|\\big\\b/i.test(g||\"\")?10:5}\n",
+  "baru": "function htYears(){return 5} /* Permenaker 37/2016 Lampiran Tabel 2: paling lama 5 tahun, semua agent */\n"
+ },
+ {
+  "file": "_dev/build/prototipe.html",
   "lama": "    cylUse:cylCount(a)?0:cylUse(a).reduce((n,u)=>n+u.n,0),tab:ffTabs(a,v),foto:ffFoto(a),\n",
   "baru": "    sn:htSN(a),cylUse:cylCount(a)?0:cylUse(a).reduce((n,u)=>n+u.n,0),tab:ffTabs(a,v),foto:ffFoto(a),\n"
+ },
+ {
+  "file": "_dev/build/report-engine.src.js",
+  "lama": "inert:[10,10,10,5],co2:[10,10,10,5],halocarbon:[5]}",
+  "baru": "inert:[5],co2:[5],halocarbon:[5]}"
  },
  {
   "file": "_dev/build/report-engine.src.js",
