@@ -1,4 +1,4 @@
-// Uji berat label per tabung (V:E10): jumlah isian = jumlah tabung agent; inert gas & CO2 satu isian. Dipakai Cylinder Weighing, Form Checklist, dan Report. Data contoh.
+// Uji berat & foto label per tabung (V:E10): jumlah isian dan foto = jumlah tabung agent; inert gas & CO2 satu isian. Dipakai Cylinder Weighing, Form Checklist, dan Report. Data contoh.
 // Pakai seperti e2e.js (server tiruan mock.js di port 8099). SHOT=<folder> untuk tangkapan layar.
 const {chromium}=require('playwright');const assert=require('assert');const U='http://localhost:8099/';
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const errs=[];
@@ -40,9 +40,32 @@ await atur({n:1});await buka();assert.equal(await T.inputValue('#it-E10 [data-lw
 // data lama (satu angka per ruangan): tetap berlaku untuk semua tabung, baru terpisah saat diubah
 await atur({agent:'FM-200',n:2,lw:{e:'20',i:'23',t:'45'}});await buka();assert.equal(await kurang(),false);assert.match(await T.locator('#it-E10').innerText(),/dari isian sebelumnya/);assert.deepEqual((await cek()).map(x=>x[0]),[45,45]);assert.equal((await tabel()).e10,'23 kg');
 await isi(1,'30','40','73');assert.deepEqual((await cek()).map(x=>x[0]),[45,73]);assert(!/dari isian sebelumnya/.test(await T.locator('#it-E10').innerText()));
+// foto label per tabung: tiap tabung wajib, inert gas & CO2 dan satu tabung tetap satu foto
+const r10=()=>T.evaluate(()=>JSON.parse(JSON.stringify(__itm.DB.visits[0].areas[0].res['V:E10']||{}))),pm=()=>T.evaluate(()=>{const a=__itm.DB.visits[0].areas[0];return itemMissing(a,'V',{k:'E10'}).pm||0}),st=r=>T.evaluate(r=>{__itm.DB.visits[0].areas[0].res['V:E10']=r},r);
+const gbr=(w,c)=>T.evaluate(([w,c])=>{const k=document.createElement('canvas');k.width=k.height=w;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,w,w);return k.toDataURL('image/jpeg').split(',')[1]},[w,c]),ambil=async(sel,c)=>{const n=JSON.stringify(await r10());await T.locator(sel).setInputFiles({name:'label.jpg',mimeType:'image/jpeg',buffer:Buffer.from(await gbr(300,c),'base64')});await T.waitForFunction(n=>JSON.stringify(__itm.DB.visits[0].areas[0].res['V:E10'])!==n,n);await T.waitForTimeout(200)};
+const cam=()=>T.locator('#it-E10 input[data-ph]').count(),tph=()=>T.locator('#it-E10 .tph').count();
+for(const [agent,n,mau] of [['Novec-1230',1,1],['Novec-1230',3,3],['FM-200',2,2],['CO2',3,1],['IG-541',3,1]]){await atur({agent,n,lw:{e:'20',i:'23',t:'45'}});await st({s:'ok'});await buka();assert.deepEqual([await cam(),await pm()],[mau,mau],'foto '+agent+' '+n)}
+await atur({agent:'Novec-1230',n:3,sn:['RF-001','RF-002','RF-003']});await st({s:'ok'});await buka();
+await ambil('#it-E10 [data-slot=L2][data-ph]','#b33');assert.equal(await pm(),2);assert.deepEqual(Object.keys((await r10()).phs),['L2']);await ambil('#it-E10 [data-slot=L1][data-ph]','#3b3');await ambil('#it-E10 [data-slot=L3][data-ph]','#33b');assert.equal(await pm(),0);assert.deepEqual([await cam(),await tph()],[0,3]);
+{const r=await r10();assert.deepEqual(r.ph,[r.phs.L1[0],r.phs.L2[0],r.phs.L3[0]]);assert.equal(new Set(r.ph).size,3)}await shot(T,'foto-isi','#it-E10');
+// Fail tetap minta foto tiap tabung; N/A tidak
+await T.evaluate(()=>{const r=__itm.DB.visits[0].areas[0].res['V:E10'];r.s='bad';r.rm='Label pudar.'});assert.equal(await pm(),0);{const f=await T.evaluate(()=>findings(__itm.DB.visits[0]).find(x=>x.k==='E10').ph.length);assert.equal(f,3)}await st({s:'bad',rm:'Label pudar.'});await buka();assert.deepEqual([await cam(),await pm()],[3,3]);await st({s:'na',rm:'Tidak ada label.'});await buka();assert.deepEqual([await cam(),await pm()],[0,0]);
+// hapus dan foto ulang hanya mengenai tabung itu
+await st({s:'ok',phs:{L1:['demo'],L2:['demo'],L3:['demo']},ph:['demo','demo','demo']});await buka();await T.locator('#it-E10 [data-a=viewph][data-slot=L2]').click();assert.match(await T.locator('.sheet').innerText(),/Label Tabung 2/);await T.click('[data-a=phdel]');assert.deepEqual([Object.keys((await r10()).phs),await pm(),(await r10()).ph.length],[['L1','L3'],1,2]);
+// satu foto dari isian lama menjadi foto Tabung 1; foto tabung lain tidak menghapusnya
+await st({s:'ok',ph:['demo']});await buka();assert.deepEqual([await tph(),await cam(),await pm()],[1,2,2]);await ambil('#it-E10 [data-slot=L2][data-ph]','#b33');assert.deepEqual([(await r10()).phs.L1,(await r10()).ph.length,await pm()],[['demo'],2,1]);
+// tabung dikurangi jadi satu: foto Tabung 1 yang dipakai
+await atur({n:1});await buka();assert.deepEqual([await tph(),await cam(),await pm()],[1,0,0]);await T.locator('#it-E10 .tph').click();await T.click('[data-a=phdel]');assert.equal(await pm(),1);await buka();await ambil('#it-E10 input[data-ph]','#3b3');assert.equal(await pm(),0);assert.deepEqual(Object.keys((await r10()).phs).sort(),['L1','L2']);
+// visit lama yang sudah dikirim dengan satu foto tidak berubah
+await atur({n:3});await st({s:'ok',ph:['demo']});await T.evaluate(()=>{__itm.DB.visits[0].status='submitted'});assert.equal(await pm(),0);await buka();assert.deepEqual([await tph(),await cam()],[1,0]);await T.evaluate(()=>{__itm.DB.visits[0].status='progress'});
+// lampiran foto di PDF: tiap foto sekali, bernama tabung dan S/N; judul item tetap
+await st({s:'ok',phs:{L1:['d:x1'],L2:['d:x2'],L3:['d:x3']},ph:['d:x1','d:x2','d:x3']});{const o=await T.evaluate(()=>{const v=__itm.DB.visits[0],a=v.areas[0],V=ffFoto(a).find(g=>g.t==='VISUAL INSPECTION').items.map(x=>x.cap),R=JSON.stringify(engData(v)).match(/"caption":"Label Tabung[^"]*"/g);return {V,R,A:allPhotos(v).filter(x=>/Label Tabung/.test(x[1])).map(x=>x[1])}});const L=['Label Tabung 1, S/N RF-001','Label Tabung 2, S/N RF-002','Label Tabung 3, S/N RF-003'];assert.deepEqual(o,{V:L,R:L.map(x=>'"caption":"'+x+'"'),A:L});assert.equal((await tabel()).e10,'23 kg')}
+await T.evaluate(()=>{delete __itm.DB.visits[0].areas[0].res['V:E10']});await atur({agent:'FM-200',n:2,lw:{e:'20',i:'23',t:'45',u:'kg',l:[{e:'20',i:'23',t:'45'},{e:'30',i:'40',t:'73'}]}});
 // tersimpan ke server, sama di Admin, dan ikut ke visit berikutnya
 await T.evaluate(()=>{__itm.SYNC.mark(__itm.DB.visits[0].id);__itm.SYNC.flush()});await until(s=>s.areas[0].lw&&s.areas[0].lw.l&&s.areas[0].lw.l[1].t==='73','server');await A.waitForFunction(()=>((__itm.DB.visits[0].areas[0].lw||{}).l||[]).length===2,null,{timeout:40000});
 assert.equal(await A.evaluate(()=>{const v=__itm.DB.visits[0],n=JSON.parse(JSON.stringify(v));n.id='baru';n.areas=[{id:'z1',name:v.areas[0].name,agent:'FM-200',res:{},weigh:[],extra:[]}];carryAreas(n);return n.areas[0].lw.l[1].t}),'73');
+// tab Foto di Admin: tiap foto tampil sekali
+await A.evaluate(()=>{const v=__itm.DB.visits[0],r=v.areas[0].res;r['V:A1']={s:'ok',phs:{A1:['d:p1'],A2:['d:p2']},ph:['d:p1','d:p2']};r['V:E10']={s:'ok',phs:{L1:['d:x1'],L2:['d:x2']},ph:['d:x1','d:x2']};go('review',{vid:v.id,tab:'photo'})});assert.deepEqual(await A.evaluate(()=>{const p=__itm.S.phl.map(x=>x.p);return [p.length,new Set(p).size,__itm.S.phl.filter(x=>/label kapasitas agent · Tabung [12]$/.test(x.t)).length]}),[4,4,2]);
 // tidak meluber di HP kecil
 await T.setViewportSize({width:360,height:740});await buka();assert(await T.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#it-E10 *')].every(e=>e.getBoundingClientRect().right<=innerWidth)));
 assert.deepEqual(errs,[]);console.log('Berat label per tabung: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

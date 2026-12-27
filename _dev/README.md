@@ -43,7 +43,7 @@ node _dev/build/e2e-tabung.js # uji Daftar Tabung (jalankan ulang mock.js dulu s
 node _dev/build/e2e-baterai.js  # uji baterai panel (mock.js kosong)
 node _dev/build/e2e-hydrotest.js # uji stamping tabung: hydrotest lewat = Fail + keterangan otomatis (mock.js kosong)
 node _dev/build/e2e-eventhistory.js # uji item Panel Event History: hanya panel Addressable (mock.js kosong)
-node _dev/build/e2e-beratlabel.js # uji berat label per tabung: isian, Weighing, Form, Report (mock.js kosong)
+node _dev/build/e2e-beratlabel.js # uji berat & foto label per tabung: isian, Weighing, Form, Report (mock.js kosong)
 node _dev/build/e2e-equipment.js # uji Admin mengisi Equipment List, teknisi mencocokkan (mock.js kosong)
 node _dev/build/e2e-khusus.js  # uji visit khusus Admin yang disembunyikan dari teknisi (mock.js kosong)
 node _dev/build/e2e-visit.js    # uji pilihan Visit sekarang di Proyek baru (mock.js kosong; butuh pdftotext)
