@@ -23,8 +23,16 @@ q=(await raw()).bast.sheet;assert.equal(q.length,8);assert.deepEqual(q[7].slice(
 await A.fill('[data-vf=bastTgl]','2026-12-29');await buat('bast-ulang.pdf');q=(await raw()).bast.sheet;assert.equal(q.length,8);assert.equal(q[7][1],'2026-12-29');
 await A.fill('[data-vf=bastNo]','');await buat('bast-ulang.pdf');q=(await raw()).bast.sheet;assert.equal(q.length,8);assert.equal(await A.inputValue('[data-vf=bastNo]'),'26362');
 for(const[n,t,h]of[['25207,26208,26361','2026-12-30','26362'],['26361,25207','2027-01-04','27362'],['27362,26361','2026-12-31','26363'],['26999','2026-12-31','261000']])assert.equal(await (await fetch(U+`__nomor?n=${n}&t=${t}`)).text(),h);
-// BAST bertanda tangan: langsung ke folder bulannya, tautannya di sheet; unggah ulang tidak menimpa; arsip mati = tetap tersimpan + peringatan
-const up=async n=>{const i=await A.locator('[data-bastars]').count();await A.locator('[data-lamp=bast]').setInputFiles({name:n,mimeType:'application/pdf',buffer:fs.readFileSync(path.join(D,'bast-ulang.pdf'))});await A.waitForFunction(i=>document.querySelectorAll('[data-bastars]').length===i+1,i);return A.locator('[data-bastars]').last().innerText()},F='Surat Keluar/2026/12. Desember/Berita Acara Serah Terima',N='26362 Berita Acara Serah Terima - PT CONTOH KLIEN';
+// BAST langsung masuk arsip saat dibuat; dibuat ulang = diganti, tidak dobel; draf nomor lama ikut dibuang
+const F='Surat Keluar/2026/12. Desember/Berita Acara Serah Terima',N='26362 Berita Acara Serah Terima - PT CONTOH KLIEN',selesai=()=>A.waitForFunction(()=>!__itm.S.bastBusy);await selesai();
+assert.deepEqual((await raw()).bast.arsip[F],[N+'.pdf']);assert.equal(await A.locator('[data-bastdraf]').innerText(),'Tersimpan: '+F+'/'+N+'.pdf');q=await raw();assert.equal(q.bast.sheet[7][kol0(q,'Link to merged Doc')],N);
+// baris dihapus dari sheet: nomor dilepas, visit mendapat nomor baru dan barisnya tercatat lagi
+await fetch(U+'__hapusbaris');await buat('bast-ulang.pdf');await selesai();q=await raw();assert.equal(q.bast.sheet.length,8);assert.equal(q.bast.sheet[7][0],26362);assert.deepEqual(q.bast.arsip[F],[N+'.pdf']);
+if(process.env.SHOT)await A.locator('[data-bastcard]').screenshot({path:D+'/kartu-tersimpan.png'});
+// arsip mati: PDF tetap terunduh, ada peringatan
+await fetch(U+'__arsip=0');await buat('bast-ulang.pdf');await selesai();assert.match(await A.locator('[data-bastdraf]').innerText(),/Belum masuk folder arsip/);await fetch(U+'__arsip=1');await buat('bast-ulang.pdf');await selesai();
+// BAST bertanda tangan: menggantikan draf di folder bulannya, tautannya di sheet; unggah ulang tidak menimpa; arsip mati = tetap tersimpan + peringatan
+const up=async n=>{const i=await A.locator('[data-bastars]').count();await A.locator('[data-lamp=bast]').setInputFiles({name:n,mimeType:'application/pdf',buffer:fs.readFileSync(path.join(D,'bast-ulang.pdf'))});await A.waitForFunction(i=>document.querySelectorAll('[data-bastars]').length===i+1,i);return A.locator('[data-bastars]').last().innerText()};
 assert.equal(await up('ttd.pdf'),'Arsip: '+F+'/'+N+'.pdf');assert.match(await up('ttd2.pdf'),/KLIEN \(2\)\.pdf$/);q=await raw();assert.deepEqual(q.bast.arsip[F],[N+'.pdf',N+' (2).pdf']);assert.equal(q.bast.sheet[7][kol0(q,'Link to merged Doc')],N+' (2)');
 if(process.env.SHOT)await A.locator('[data-lampcard]').screenshot({path:D+'/arsip-bast.png'});
 await fetch(U+'__arsip=0');assert.match(await up('ttd3.pdf'),/Belum masuk folder arsip/);await fetch(U+'__arsip=1');for(let i=0;i<3;i++)await A.locator('[data-lamprow=bast] [data-a=lampdel]').first().click();await A.fill('[data-vf=bastNo]','26999');

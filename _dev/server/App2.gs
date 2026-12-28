@@ -1,12 +1,13 @@
 /**
  * ReedFOX ITM FSS — penghubung untuk aplikasi web baru (dibuka di luar Apps Script).
  * File ini TAMBAHAN: tidak mengubah fungsi lama di Kode.gs.
- * Data aplikasi baru disimpan di folder "ReedFOX ITM FSS" di dalam folder data utama:
- *   index.json                 daftar visit (id → file data, folder, rev)
- *   people.json                daftar nama tim
- *   <Klien - Site>/<tgl> Visit n/data.json  + foto-foto visit
+ * Data aplikasi baru disimpan di folder "ReedFOX ITM FSS" (dicari lewat ID di Script Property A2_ROOT, jadi boleh dipindah):
+ *   Sistem (jangan diubah)/    index.json (daftar visit: id → file data, folder, rev) dan people.json (nama tim)
+ *   Rekap Visit ITM            Google Sheet ringkasan semua visit
+ *   <Klien - Site>/<tgl> Visit n/data.json
+ *   <Klien - Site>/<tgl> Visit n/<Ruangan>/<1 Visual Inspection, 2 Functional Test, …>/foto
  */
-var A2 = { folder: 'ReedFOX ITM FSS', index: 'index.json', people: 'people.json' };
+var A2 = { folder: 'ReedFOX ITM FSS', sistem: 'Sistem (jangan diubah)', index: 'index.json', people: 'people.json', rekap: 'Rekap Visit ITM' };
 
 /** Halaman aplikasi: .../exec?app=itm (dipanggil dari doGet di Kode.gs). Tampilan ada di file ITM.html. */
 function a2Page_() {
@@ -52,6 +53,7 @@ var A2_API = {
   fileStart: function (token, visitId, meta) { return a2FileStart_(token, visitId, meta); },
   filePart: function (token, qid, offset, b64) { return uploadChunk(token, qid, offset, b64); },
   fileEnd: function (token, qid) { var id = uploadFinish(token, qid, {}).id; a2BastLink_(id); return { id: id }; },
+  bastSimpan: function (token, visitId, meta, dataUrl) { return a2BastSimpan_(token, visitId, meta, dataUrl); },
   bastNo: function (token, visitId, d) { return a2BastNo_(token, visitId, d); },
   remove: function (token, id) { return a2Remove_(token, id); },
   people: function (token, list) { return a2People_(token, list); },
@@ -61,7 +63,22 @@ var A2_API = {
 function a2Root_() {
   var P = PropertiesService.getScriptProperties(), id = P.getProperty('A2_ROOT');
   var f = openFolder_(id);
-  if (!f) { f = sub_(root_(), A2.folder); P.setProperty('A2_ROOT', f.getId()); }
+  if (!f) {
+    if (id) throw new Error('Folder data belum bisa dibuka di Google Drive. Coba lagi.');
+    var it = DriveApp.getFoldersByName(A2.folder);
+    f = it.hasNext() ? it.next() : DriveApp.createFolder(A2.folder);
+    P.setProperty('A2_ROOT', f.getId());
+  }
+  return f;
+}
+/** index.json / people.json: dibuka lewat ID supaya tidak pernah terganti file kosong saat Drive lambat; pertama kali dipindah ke folder Sistem. */
+function a2Sys_(name, init) {
+  var P = PropertiesService.getScriptProperties(), key = 'A2_FILE_' + name, id = P.getProperty(key), f = openFile_(id);
+  if (f) return f;
+  if (id) throw new Error('Data aplikasi belum bisa dibuka di Google Drive. Coba lagi.');
+  var root = a2Root_(), dir = sub_(root, A2.sistem), it = root.getFilesByName(name);
+  if (it.hasNext()) { f = it.next(); f.moveTo(dir); } else f = a2File_(dir, name, init);
+  P.setProperty(key, f.getId());
   return f;
 }
 function a2File_(folder, name, init) {
@@ -69,8 +86,8 @@ function a2File_(folder, name, init) {
   if (it.hasNext()) return it.next();
   return folder.createFile(name, init, 'application/json');
 }
-function a2ReadIndex_() { return JSON.parse(a2File_(a2Root_(), A2.index, '{}').getBlob().getDataAsString('UTF-8') || '{}'); }
-function a2WriteIndex_(ix) { a2File_(a2Root_(), A2.index, '{}').setContent(JSON.stringify(ix)); }
+function a2ReadIndex_() { return JSON.parse(a2Sys_(A2.index, '{}').getBlob().getDataAsString('UTF-8') || '{}'); }
+function a2WriteIndex_(ix) { a2Sys_(A2.index, '{}').setContent(JSON.stringify(ix)); }
 
 function a2Pull_(token, since) {
   var role = auth_(token);
@@ -82,7 +99,7 @@ function a2Pull_(token, since) {
     if (e.del || !(Number(e.upd) > since)) return;
     try { docs.push(JSON.parse(DriveApp.getFileById(e.file).getBlob().getDataAsString('UTF-8'))); } catch (x) { }
   });
-  var people = JSON.parse(a2File_(a2Root_(), A2.people, '[]').getBlob().getDataAsString('UTF-8') || '[]');
+  var people = JSON.parse(a2Sys_(A2.people, '[]').getBlob().getDataAsString('UTF-8') || '[]');
   return { role: role, at: now, docs: docs, ids: ids.filter(function (id) { return !ix[id].del; }), people: people };
 }
 
@@ -138,7 +155,7 @@ function a2Push_(token, doc, baseRev) {
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
     // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
-    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastN', 'bastJ', 'bastAl'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
+    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastN', 'bastJ', 'bastAl', 'bastArs'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;
@@ -151,8 +168,18 @@ function a2Push_(token, doc, baseRev) {
 }
 
 var A2_HEAD = ['ID', 'Klien', 'Site', 'Visit', 'Tanggal Mulai', 'Tanggal Selesai', 'Status', 'Lead Technician', 'Area', 'Diperbarui', 'Oleh', 'Rev', 'Folder'];
+/** Google Sheet "Rekap Visit ITM" di folder ReedFOX ITM FSS; baris lama disalin sekali dari database sistem lama. */
+function a2Rekap_() {
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('A2_REKAP');
+  if (id) return SpreadsheetApp.openById(id);
+  var ss = SpreadsheetApp.create(A2.rekap), old = openSheet_(P.getProperty('DB_ID')), src = old && old.getSheetByName('ITM Visit');
+  DriveApp.getFileById(ss.getId()).moveTo(a2Root_());
+  if (src) { var kosong = ss.getSheets()[0]; src.copyTo(ss).setName('ITM Visit'); ss.deleteSheet(kosong); }
+  P.setProperty('A2_REKAP', ss.getId());
+  return ss;
+}
 function a2SheetRow_(doc, e) {
-  var ss = SpreadsheetApp.openById(ensure_().getProperty('DB_ID')), sh = ss.getSheetByName('ITM Visit');
+  var ss = a2Rekap_(), sh = ss.getSheetByName('ITM Visit');
   if (!sh) { sh = ss.insertSheet('ITM Visit'); sh.getRange(1, 1, 1, A2_HEAD.length).setValues([A2_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
   var st = { progress: 'In Progress', submitted: 'Submitted', issued: 'Report Issued' }[doc.status] || (doc.status || '');
   if (e.del) st = 'Dihapus';
@@ -165,14 +192,23 @@ function a2SheetRow_(doc, e) {
   if (row) sh.getRange(row, 1, 1, line.length).setValues([line]); else sh.appendRow(line);
 }
 
+/** Subfolder foto menurut kode butir di awal nama foto: "V:A3 …", "F:Q1 …", "Tabung 1 …". */
+function a2FotoGrup_(cap) {
+  cap = String(cap || '');
+  if (/^V[: ]/.test(cap)) return '1 Visual Inspection';
+  if (/^F[: ]Q/.test(cap)) return '4 Pressure & Puff Test';
+  if (/^(Tabung |F[: ]W)/.test(cap)) return '3 Cylinder Weighing';
+  if (/^F[: ]/.test(cap)) return '2 Functional Test';
+  return '5 Foto Tambahan';
+}
 function a2Photo_(token, visitId, meta, dataUrl) {
   auth_(token);
   meta = meta || {};
   var ix = a2ReadIndex_(), e = ix[visitId];
   if (!e || e.del) throw new Error('Visit belum tersimpan di server.');
   var vf = DriveApp.getFolderById(e.folder);
-  var folder = meta.area ? sub_(vf, safeName_(meta.area)) : vf;
-  var name = safeName_((meta.area ? meta.area + ' - ' : '') + (meta.caption || 'Foto') + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss'));
+  var folder = meta.area ? sub_(sub_(vf, safeName_(meta.area)), a2FotoGrup_(meta.caption)) : vf;
+  var name = safeName_(String(meta.caption || 'Foto').slice(0, 110) + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss'));
   var f = folder.createFile(blobFromDataUrl_(dataUrl, name + '.jpg'));
   return { id: f.getId() };
 }
@@ -198,7 +234,7 @@ function a2FileAdd_(token, visitId, meta, dataUrl) {
 function a2FileTo_(visitId, meta) {
   var dir = a2FileDir_(visitId);
   if ((meta || {}).kind === 'bast') {
-    try { return a2BastDir_(meta); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
+    try { return a2BastDir_(meta, visitId); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
   }
   return { dir: dir, name: a2FileName_(meta), arsip: '' };
 }
@@ -265,7 +301,7 @@ function a2BastAddr_(s) {
   return [out[0] || '', out[1] || '', out[2] || ''];
 }
 /** d: { no, tgl 'yyyy-MM-dd', client, addr, job }. Nomor yang diketik Admin dipakai apa adanya; bila kosong, nomor terakhir diteruskan dan dicatat.
- *  Satu visit hanya mendapat satu nomor; mengunduh ulang memperbarui baris yang sama. */
+ *  Satu visit hanya mendapat satu nomor; mengunduh ulang memperbarui baris yang sama. Baris yang dihapus dari sheet = nomornya dilepas, visit mendapat nomor baru. */
 function a2BastNo_(token, visitId, d) {
   auth_(token, 'admin');
   d = d || {};
@@ -280,8 +316,10 @@ function a2BastNo_(token, visitId, d) {
     nums.forEach(function (x, i) { if (x !== '') akhir = i + 2; if (e.bast && String(x) === String(e.bast)) row = i + 2; });
     if (e.bast) {
       // baris yang sudah diubah orang di sheet tidak disentuh lagi
-      if (!row || !S.st || sh.getRange(row, S.st).getValue() !== A2_BAST.tanda) return { no: String(e.bast) };
-    } else {
+      if (!row) e.bast = '';
+      else if (!S.st || sh.getRange(row, S.st).getValue() !== A2_BAST.tanda) return { no: String(e.bast) };
+    }
+    if (!e.bast) {
       e.bast = String(a2BastNext_(nums, d.tgl));
       sh.insertRowAfter(akhir);
       row = akhir + 1;
@@ -303,14 +341,36 @@ function a2BastNo_(token, visitId, d) {
     return { no: String(e.bast) };
   } finally { l.releaseLock(); }
 }
-/** meta: { name, nama, tgl }. Folder: Surat Keluar / 2026 / 12. Desember / Berita Acara Serah Terima. File lama tidak ditimpa. */
-function a2BastDir_(meta) {
+/** meta: { name, nama, tgl }. Folder: Surat Keluar / 2026 / 12. Desember / Berita Acara Serah Terima. File lama tidak ditimpa,
+ *  kecuali BAST tanpa tanda tangan buatan aplikasi untuk visit ini (e.bastF), yang diganti versi terbarunya. */
+function a2BastDir_(meta, visitId) {
   var id = PropertiesService.getScriptProperties().getProperty('BAST_ARSIP'), t = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(meta.tgl || ''));
   if (!id || !t) throw new Error('folder arsip belum diatur');
   var bln = Number(t[2]) + '. ' + A2_BLN[Number(t[2]) - 1], dir = sub_(sub_(sub_(DriveApp.getFolderById(id), t[1]), bln), A2_BAST.jenis);
+  var l = lock_();
+  try {
+    var ix = a2ReadIndex_(), e = ix[visitId];
+    if (e && e.bastF) {
+      try { DriveApp.getFileById(e.bastF).setTrashed(true); } catch (x) { console.warn('Draf BAST: ' + (x && x.message)); }
+      delete e.bastF;
+      a2WriteIndex_(ix);
+    }
+  } finally { l.releaseLock(); }
   var dasar = String(meta.nama || meta.name || 'BAST').replace(/\.pdf$/i, '').replace(/[\\\/:*?"<>|]+/g, ' ').trim().slice(0, 180), name = dasar + '.pdf';
   for (var i = 2; dir.getFilesByName(name).hasNext(); i++) name = dasar + ' (' + i + ').pdf';
   return { dir: dir, name: name, arsip: [t[1], bln, A2_BAST.jenis].join('/') + '/' + name };
+}
+/** BAST yang baru dibuat aplikasi (belum ditandatangani) langsung masuk arsip. Setelah versi bertanda tangan diunggah, file ini diganti. */
+function a2BastSimpan_(token, visitId, meta, dataUrl) {
+  auth_(token, 'admin');
+  if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('BAST harus PDF.');
+  var t = a2BastDir_(meta, visitId), id = t.dir.createFile(blobFromDataUrl_(dataUrl, t.name)).getId(), l = lock_();
+  try {
+    var ix = a2ReadIndex_();
+    if (ix[visitId]) { ix[visitId].bastF = id; a2WriteIndex_(ix); }
+  } finally { l.releaseLock(); }
+  a2BastLink_(id);
+  return { arsip: t.arsip };
 }
 /** Tautan file bertanda tangan dicatat di baris nomornya. Baris yang sudah punya file (Autocrat) dibiarkan. */
 function a2BastLink_(fileId) {
@@ -343,7 +403,7 @@ function a2Remove_(token, id) {
 
 function a2People_(token, list) {
   var role = auth_(token);
-  var f = a2File_(a2Root_(), A2.people, '[]');
+  var f = a2Sys_(A2.people, '[]');
   if (list && role === 'admin') f.setContent(JSON.stringify(list.map(String).slice(0, 200)));
   return JSON.parse(f.getBlob().getDataAsString('UTF-8') || '[]');
 }
