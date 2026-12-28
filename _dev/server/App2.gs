@@ -52,6 +52,7 @@ var A2_API = {
   fileStart: function (token, visitId, meta) { return a2FileStart_(token, visitId, meta); },
   filePart: function (token, qid, offset, b64) { return uploadChunk(token, qid, offset, b64); },
   fileEnd: function (token, qid) { var id = uploadFinish(token, qid, {}).id; a2BastLink_(id); return { id: id }; },
+  bastSimpan: function (token, visitId, meta, dataUrl) { return a2BastSimpan_(token, visitId, meta, dataUrl); },
   bastNo: function (token, visitId, d) { return a2BastNo_(token, visitId, d); },
   remove: function (token, id) { return a2Remove_(token, id); },
   people: function (token, list) { return a2People_(token, list); },
@@ -138,7 +139,7 @@ function a2Push_(token, doc, baseRev) {
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
     // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
-    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastN', 'bastJ', 'bastAl'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
+    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastN', 'bastJ', 'bastAl', 'bastArs'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;
@@ -198,7 +199,7 @@ function a2FileAdd_(token, visitId, meta, dataUrl) {
 function a2FileTo_(visitId, meta) {
   var dir = a2FileDir_(visitId);
   if ((meta || {}).kind === 'bast') {
-    try { return a2BastDir_(meta); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
+    try { return a2BastDir_(meta, visitId); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
   }
   return { dir: dir, name: a2FileName_(meta), arsip: '' };
 }
@@ -265,7 +266,7 @@ function a2BastAddr_(s) {
   return [out[0] || '', out[1] || '', out[2] || ''];
 }
 /** d: { no, tgl 'yyyy-MM-dd', client, addr, job }. Nomor yang diketik Admin dipakai apa adanya; bila kosong, nomor terakhir diteruskan dan dicatat.
- *  Satu visit hanya mendapat satu nomor; mengunduh ulang memperbarui baris yang sama. */
+ *  Satu visit hanya mendapat satu nomor; mengunduh ulang memperbarui baris yang sama. Baris yang dihapus dari sheet = nomornya dilepas, visit mendapat nomor baru. */
 function a2BastNo_(token, visitId, d) {
   auth_(token, 'admin');
   d = d || {};
@@ -280,8 +281,10 @@ function a2BastNo_(token, visitId, d) {
     nums.forEach(function (x, i) { if (x !== '') akhir = i + 2; if (e.bast && String(x) === String(e.bast)) row = i + 2; });
     if (e.bast) {
       // baris yang sudah diubah orang di sheet tidak disentuh lagi
-      if (!row || !S.st || sh.getRange(row, S.st).getValue() !== A2_BAST.tanda) return { no: String(e.bast) };
-    } else {
+      if (!row) e.bast = '';
+      else if (!S.st || sh.getRange(row, S.st).getValue() !== A2_BAST.tanda) return { no: String(e.bast) };
+    }
+    if (!e.bast) {
       e.bast = String(a2BastNext_(nums, d.tgl));
       sh.insertRowAfter(akhir);
       row = akhir + 1;
@@ -303,14 +306,36 @@ function a2BastNo_(token, visitId, d) {
     return { no: String(e.bast) };
   } finally { l.releaseLock(); }
 }
-/** meta: { name, nama, tgl }. Folder: Surat Keluar / 2026 / 12. Desember / Berita Acara Serah Terima. File lama tidak ditimpa. */
-function a2BastDir_(meta) {
+/** meta: { name, nama, tgl }. Folder: Surat Keluar / 2026 / 12. Desember / Berita Acara Serah Terima. File lama tidak ditimpa,
+ *  kecuali BAST tanpa tanda tangan buatan aplikasi untuk visit ini (e.bastF), yang diganti versi terbarunya. */
+function a2BastDir_(meta, visitId) {
   var id = PropertiesService.getScriptProperties().getProperty('BAST_ARSIP'), t = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(meta.tgl || ''));
   if (!id || !t) throw new Error('folder arsip belum diatur');
   var bln = Number(t[2]) + '. ' + A2_BLN[Number(t[2]) - 1], dir = sub_(sub_(sub_(DriveApp.getFolderById(id), t[1]), bln), A2_BAST.jenis);
+  var l = lock_();
+  try {
+    var ix = a2ReadIndex_(), e = ix[visitId];
+    if (e && e.bastF) {
+      try { DriveApp.getFileById(e.bastF).setTrashed(true); } catch (x) { console.warn('Draf BAST: ' + (x && x.message)); }
+      delete e.bastF;
+      a2WriteIndex_(ix);
+    }
+  } finally { l.releaseLock(); }
   var dasar = String(meta.nama || meta.name || 'BAST').replace(/\.pdf$/i, '').replace(/[\\\/:*?"<>|]+/g, ' ').trim().slice(0, 180), name = dasar + '.pdf';
   for (var i = 2; dir.getFilesByName(name).hasNext(); i++) name = dasar + ' (' + i + ').pdf';
   return { dir: dir, name: name, arsip: [t[1], bln, A2_BAST.jenis].join('/') + '/' + name };
+}
+/** BAST yang baru dibuat aplikasi (belum ditandatangani) langsung masuk arsip. Setelah versi bertanda tangan diunggah, file ini diganti. */
+function a2BastSimpan_(token, visitId, meta, dataUrl) {
+  auth_(token, 'admin');
+  if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('BAST harus PDF.');
+  var t = a2BastDir_(meta, visitId), id = t.dir.createFile(blobFromDataUrl_(dataUrl, t.name)).getId(), l = lock_();
+  try {
+    var ix = a2ReadIndex_();
+    if (ix[visitId]) { ix[visitId].bastF = id; a2WriteIndex_(ix); }
+  } finally { l.releaseLock(); }
+  a2BastLink_(id);
+  return { arsip: t.arsip };
 }
 /** Tautan file bertanda tangan dicatat di baris nomornya. Baris yang sudah punya file (Autocrat) dibiarkan. */
 function a2BastLink_(fileId) {

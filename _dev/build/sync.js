@@ -59,6 +59,7 @@ const LAMP=(()=>{const KECIL=8*1024*1024;
 // nomor BAST: kosong = server meneruskan nomor terakhir di sheet Nomor Surat Keluar dan mencatat barisnya
 const BASTNO=async v=>{if(!navigator.onLine)throw new Error('Nomor BAST otomatis perlu koneksi internet.');if(v._rev==null)await SYNC.flush();
   return (await api('bastNo',[AUTH.token(),v.id,{no:bastNum(v),tgl:bastTglS(v),client:v.client,addr:bastAlm(v),job:bastJob(v)}])).no};
+const BASTSIMPAN=async(v,u)=>(await api('bastSimpan',[AUTH.token(),v.id,{name:bastFile(v),nama:bastFile(v),tgl:bastTglS(v)},'data:application/pdf;base64,'+b64enc(u)])).arsip;
 
 /* ---------- salinan foto asli ke HP teknisi ----------
    Android: langsung diunduh (masuk folder Download, tampil di galeri).
