@@ -51,7 +51,8 @@ var A2_API = {
   // file besar: dikirim per bagian (sesi upload Google Drive, lihat uploadChunk / uploadFinish di Kode.gs)
   fileStart: function (token, visitId, meta) { return a2FileStart_(token, visitId, meta); },
   filePart: function (token, qid, offset, b64) { return uploadChunk(token, qid, offset, b64); },
-  fileEnd: function (token, qid) { return { id: uploadFinish(token, qid, {}).id }; },
+  fileEnd: function (token, qid) { var id = uploadFinish(token, qid, {}).id; a2BastLink_(id); return { id: id }; },
+  bastNo: function (token, visitId, d) { return a2BastNo_(token, visitId, d); },
   remove: function (token, id) { return a2Remove_(token, id); },
   people: function (token, list) { return a2People_(token, list); },
   ai: function (token, items) { return a2Ai_(token, items); }
@@ -137,7 +138,7 @@ function a2Push_(token, doc, baseRev) {
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
     // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
-    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
+    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastN', 'bastJ', 'bastAl'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;
@@ -189,24 +190,35 @@ function a2FileName_(meta) {
 function a2FileAdd_(token, visitId, meta, dataUrl) {
   auth_(token, 'admin');
   if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('Lampiran harus PDF.');
-  return { id: a2FileDir_(visitId).createFile(blobFromDataUrl_(dataUrl, a2FileName_(meta))).getId() };
+  var t = a2FileTo_(visitId, meta), id = t.dir.createFile(blobFromDataUrl_(dataUrl, t.name)).getId();
+  if (t.arsip) a2BastLink_(id);
+  return { id: id, arsip: t.arsip };
+}
+/** Tujuan simpan: BAST ke folder arsip surat keluar, lampiran lain (atau bila arsip tidak terjangkau) ke folder visit. */
+function a2FileTo_(visitId, meta) {
+  var dir = a2FileDir_(visitId);
+  if ((meta || {}).kind === 'bast') {
+    try { return a2BastDir_(meta); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
+  }
+  return { dir: dir, name: a2FileName_(meta), arsip: '' };
 }
 /** Buka sesi upload untuk file besar. meta: { name, size } */
 function a2FileStart_(token, visitId, meta) {
   auth_(token, 'admin');
-  var size = Math.floor(Number((meta || {}).size) || 0), mime = 'application/pdf', name = a2FileName_(meta);
+  var size = Math.floor(Number((meta || {}).size) || 0), mime = 'application/pdf';
   if (!(size > 0)) throw new Error('Ukuran file tidak terbaca.');
   if (size > A2_FILE_MAX) throw new Error('File lebih dari ' + Math.round(A2_FILE_MAX / 1048576) + ' MB.');
+  var t = a2FileTo_(visitId, meta), name = t.name;
   var r = fetch_(UPLOAD_URL, {
     method: 'post', contentType: 'application/json; charset=UTF-8',
-    payload: JSON.stringify({ name: name, parents: [a2FileDir_(visitId).getId()], mimeType: mime }),
+    payload: JSON.stringify({ name: name, parents: [t.dir.getId()], mimeType: mime }),
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) }
   });
   var loc = header_(r, 'Location');
   if (r.getResponseCode() !== 200 || !loc) throw new Error('Google Drive belum menerima file (' + r.getResponseCode() + '). Coba lagi.');
   var qid = 'U' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   CacheService.getScriptCache().put('UP_' + qid, JSON.stringify({ u: loc, total: size, mime: mime, name: name, kind: 'itm', owner: visitId }), 21600);
-  return { qid: qid, part: A2_FILE_PART };
+  return { qid: qid, part: A2_FILE_PART, arsip: t.arsip };
 }
 /** File kecil dikirim utuh { data }; file besar per bagian { b64, total }, aplikasi meminta lagi mulai byte `from`. */
 function a2FileGet_(token, id, from) {
@@ -221,6 +233,98 @@ function a2FileGet_(token, id, from) {
   });
   if (r.getResponseCode() !== 206) throw new Error('Lampiran belum bisa dibaca dari Google Drive (' + r.getResponseCode() + '). Coba lagi.');
   return { b64: Utilities.base64Encode(r.getContent()), total: total };
+}
+
+/* ---------- Nomor & arsip BAST ----------
+   Script Properties: BAST_SHEET = ID spreadsheet nomor surat keluar, BAST_ARSIP = ID folder "Surat Keluar".
+   Kolom dicari dari judulnya, jadi susunan kolom boleh berubah. */
+var A2_BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+var A2_BAST = { tab: 'Form Nomor Surat Keluar', judul: 'BERITA ACARA SERAH TERIMA', jenis: 'Berita Acara Serah Terima', tanda: 'Dibuat di aplikasi FirePro' };
+function a2BastSheet_() {
+  var id = PropertiesService.getScriptProperties().getProperty('BAST_SHEET'), sh = id && SpreadsheetApp.openById(id).getSheetByName(A2_BAST.tab);
+  if (!sh) throw new Error('Sheet nomor surat belum tersambung. Isi Nomor BAST dulu.');
+  var h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (x) { return String(x).trim(); });
+  var col = function (n) { return h.indexOf(n) + 1; };
+  ['Nomor Surat', 'Tanggal Penerbitan Surat', 'Judul Surat', 'Ditujukan Kepada'].forEach(function (n) { if (!col(n)) throw new Error('Kolom "' + n + '" tidak ada di sheet nomor surat.'); });
+  return { sh: sh, col: col, st: col('Document Merge Status - ' + A2_BAST.jenis) };
+}
+/** Nomor = 2 angka tahun + urutan. Urutan tidak kembali ke 001 saat ganti tahun (25207 lalu 26208). */
+function a2BastNext_(nums, tgl) {
+  var urut = 0;
+  nums.forEach(function (n) { if (/^\d{5,}$/.test(String(n))) urut = Math.max(urut, Number(String(n).slice(2))); });
+  if (!urut) throw new Error('Nomor surat terakhir tidak terbaca di sheet.');
+  return Number(String(tgl).slice(2, 4) + ('00' + (urut + 1)).slice(-Math.max(3, String(urut + 1).length)));
+}
+/** Alamat dibagi ke 3 kolom, dipotong di tanda koma. */
+function a2BastAddr_(s) {
+  var out = [''], p = String(s || '').replace(/\s+/g, ' ').replace(/[.,\s]+$/, '').split(/,\s*/), max = Math.max(30, Math.ceil(p.join(', ').length / 3));
+  p.forEach(function (x) {
+    var i = out.length - 1;
+    if (out[i] && out[i].length + x.length + 2 > max && out.length < 3) out.push(x); else out[i] += (out[i] ? ', ' : '') + x;
+  });
+  return [out[0] || '', out[1] || '', out[2] || ''];
+}
+/** d: { no, tgl 'yyyy-MM-dd', client, addr, job }. Nomor yang diketik Admin dipakai apa adanya; bila kosong, nomor terakhir diteruskan dan dicatat.
+ *  Satu visit hanya mendapat satu nomor; mengunduh ulang memperbarui baris yang sama. */
+function a2BastNo_(token, visitId, d) {
+  auth_(token, 'admin');
+  d = d || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.tgl || ''))) throw new Error('Tanggal BAST tidak terbaca.');
+  var l = lock_();
+  try {
+    var ix = a2ReadIndex_(), e = ix[visitId], ketik = String(d.no || '').trim();
+    if (!e || e.del) throw new Error('Visit belum tersimpan di server.');
+    if (ketik && ketik !== String(e.bast || '')) return { no: ketik };
+    var S = a2BastSheet_(), sh = S.sh, n = sh.getLastRow() - 1, row = 0, akhir = 1;
+    var nums = n > 0 ? sh.getRange(2, S.col('Nomor Surat'), n, 1).getValues().map(function (r) { return r[0]; }) : [];
+    nums.forEach(function (x, i) { if (x !== '') akhir = i + 2; if (e.bast && String(x) === String(e.bast)) row = i + 2; });
+    if (e.bast) {
+      // baris yang sudah diubah orang di sheet tidak disentuh lagi
+      if (!row || !S.st || sh.getRange(row, S.st).getValue() !== A2_BAST.tanda) return { no: String(e.bast) };
+    } else {
+      e.bast = String(a2BastNext_(nums, d.tgl));
+      sh.insertRowAfter(akhir);
+      row = akhir + 1;
+      sh.getRange(akhir, 1, 1, sh.getLastColumn()).copyTo(sh.getRange(row, 1), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      // dikunci ke visit sebelum kolom lain diisi: bila terputus, unduh berikutnya melengkapi baris ini
+      sh.getRange(row, S.col('Nomor Surat')).setValue(Number(e.bast));
+      if (S.st) sh.getRange(row, S.st).setValue(A2_BAST.tanda);
+      a2WriteIndex_(ix);
+    }
+    var al = a2BastAddr_(d.addr), tgl = '=' + sh.getRange(row, S.col('Tanggal Penerbitan Surat')).getA1Notation(), isi = {
+      'Nomor Surat': Number(e.bast), 'Tanggal Penerbitan Surat': d.tgl, 'Judul Surat': A2_BAST.judul, 'Ditujukan Kepada': String(d.client || '').toUpperCase(),
+      'Alamat (Baris 1)': al[0], 'Alamat (Baris 2)': al[1], 'Alamat (Baris 3)': al[2], 'Divisi Penerbitan Surat': 'Operational',
+      'Penandatangan Surat': 'JUNAIDIN', 'Jabatan': 'General Manager', 'Nama BAST Pekerjaan': String(d.job || ''),
+      'ID Judul Surat': 'BAST', 'ID Dept. Penerbit': 'OPS', 'MM': tgl, 'YYYY': tgl
+    };
+    isi['Document Merge Status - ' + A2_BAST.jenis] = A2_BAST.tanda;
+    for (var k in isi) if (S.col(k)) sh.getRange(row, S.col(k)).setValue(isi[k]);
+    SpreadsheetApp.flush();
+    return { no: String(e.bast) };
+  } finally { l.releaseLock(); }
+}
+/** meta: { name, nama, tgl }. Folder: Surat Keluar / 2026 / 12. Desember / Berita Acara Serah Terima. File lama tidak ditimpa. */
+function a2BastDir_(meta) {
+  var id = PropertiesService.getScriptProperties().getProperty('BAST_ARSIP'), t = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(meta.tgl || ''));
+  if (!id || !t) throw new Error('folder arsip belum diatur');
+  var bln = Number(t[2]) + '. ' + A2_BLN[Number(t[2]) - 1], dir = sub_(sub_(sub_(DriveApp.getFolderById(id), t[1]), bln), A2_BAST.jenis);
+  var dasar = String(meta.nama || meta.name || 'BAST').replace(/\.pdf$/i, '').replace(/[\\\/:*?"<>|]+/g, ' ').trim().slice(0, 180), name = dasar + '.pdf';
+  for (var i = 2; dir.getFilesByName(name).hasNext(); i++) name = dasar + ' (' + i + ').pdf';
+  return { dir: dir, name: name, arsip: [t[1], bln, A2_BAST.jenis].join('/') + '/' + name };
+}
+/** Tautan file bertanda tangan dicatat di baris nomornya. Baris yang sudah punya file (Autocrat) dibiarkan. */
+function a2BastLink_(fileId) {
+  try {
+    var f = DriveApp.getFileById(fileId), name = f.getName().replace(/\.pdf$/i, ''), m = /^(\d{5,}) Berita Acara Serah Terima - /.exec(name);
+    if (!m) return;
+    var S = a2BastSheet_(), sh = S.sh, v = sh.getRange(1, S.col('Nomor Surat'), sh.getLastRow(), 1).getValues(), row = 0;
+    v.forEach(function (r, i) { if (String(r[0]) === m[1]) row = i + 1; });
+    if (!row || !S.st || sh.getRange(row, S.st).getValue() !== A2_BAST.tanda) return;
+    [['Merged Doc ID - ', fileId], ['Merged Doc URL - ', f.getUrl()], ['Link to merged Doc - ', name]].forEach(function (x) {
+      var c = S.col(x[0] + A2_BAST.jenis);
+      if (c) sh.getRange(row, c).setValue(x[1]);
+    });
+  } catch (x) { console.warn('Tautan BAST: ' + (x && x.message)); }
 }
 
 function a2Remove_(token, id) {

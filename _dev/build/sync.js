@@ -43,9 +43,10 @@ const LAMP=(()=>{const KECIL=8*1024*1024;
   // bagian yang gagal karena sinyal diulang, bukan seluruh file
   const ulang=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=3||e.auth)throw e;await new Promise(r=>setTimeout(r,1000*(i+1)))}};
   const simpan=async(ref,u)=>{try{await PH.setBlob(ref,new Blob([u],{type:'application/pdf'}))}catch(e){}};
-  async function put(v,k,n,u,pct){if(!navigator.onLine)throw new Error('Unggah lampiran perlu koneksi internet.');if(v._rev==null)await SYNC.flush();
-    let id;if(u.length<=KECIL)id=(await api('fileAdd',[AUTH.token(),v.id,{kind:k,name:n},'data:application/pdf;base64,'+b64enc(u)])).id;
-    else{const s=await api('fileStart',[AUTH.token(),v.id,{kind:k,name:n,size:u.length}]);let at=0,macet=0;pct(0);
+  async function put(v,k,n,u,pct,info={}){if(!navigator.onLine)throw new Error('Unggah lampiran perlu koneksi internet.');if(v._rev==null)await SYNC.flush();
+    const m={kind:k,name:n};if(k==='bast'){m.tgl=bastTglS(v);if(bastNum(v))m.nama=bastFile(v)}
+    let id;if(u.length<=KECIL){const r=await api('fileAdd',[AUTH.token(),v.id,m,'data:application/pdf;base64,'+b64enc(u)]);id=r.id;info.ars=r.arsip}
+    else{const s=await api('fileStart',[AUTH.token(),v.id,{...m,size:u.length}]);info.ars=s.arsip;let at=0,macet=0;pct(0);
       while(at<u.length){const r=await ulang(()=>api('filePart',[AUTH.token(),s.qid,at,b64enc(u.subarray(at,at+s.part))]));if(!r.done&&r.next<=at&&++macet>3)throw new Error('File gagal diunggah. Coba lagi.');at=r.done?u.length:r.next;pct(Math.round(at/u.length*100))}
       id=(await ulang(()=>api('fileEnd',[AUTH.token(),s.qid]))).id}
     const ref='f:'+id;await simpan(ref,u);return ref}
@@ -55,6 +56,9 @@ const LAMP=(()=>{const KECIL=8*1024*1024;
     await simpan(ref,u);return u}
   return {put,get};
 })();
+// nomor BAST: kosong = server meneruskan nomor terakhir di sheet Nomor Surat Keluar dan mencatat barisnya
+const BASTNO=async v=>{if(!navigator.onLine)throw new Error('Nomor BAST otomatis perlu koneksi internet.');if(v._rev==null)await SYNC.flush();
+  return (await api('bastNo',[AUTH.token(),v.id,{no:bastNum(v),tgl:bastTglS(v),client:v.client,addr:bastAlm(v),job:bastJob(v)}])).no};
 
 /* ---------- salinan foto asli ke HP teknisi ----------
    Android: langsung diunduh (masuk folder Download, tampil di galeri).
