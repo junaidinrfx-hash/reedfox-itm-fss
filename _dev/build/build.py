@@ -38,6 +38,7 @@ R("res(c.toDataURL('image/jpeg',.7))", "res(PH.put(c.toDataURL('image/jpeg',.8))
 R("const m=480,k=Math.min(1,m/Math.max(im.width,im.height))", "const m=1024,k=Math.min(1,m/Math.max(im.width,im.height))")
 # 4b. lampiran Report (PDF) disimpan ke server lewat fileAdd / fileGet, salinannya di perangkat
 R("const lampPut=async(v,k,n,u,pct)=>'data:application/pdf;base64,'+b64enc(u);", "const lampPut=LAMP.put;")
+R("const bastReg=async v=>bastNum(v);", "const bastReg=BASTNO;")
 R("const lampGet=async ref=>b64dec(ref.split(',')[1]);", "const lampGet=LAMP.get;")
 # 5. simpan → antre kirim ke server
 R("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori browser penuh, foto terakhir tidak tersimpan.')}};",
