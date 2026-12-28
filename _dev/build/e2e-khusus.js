@@ -32,7 +32,7 @@ await buka();await A.click('[data-a=vhid][data-v=""]');d=await until(s=>!s.hid,'
 // Admin bisa mengisi, menyelesaikan, membuka lagi, dan menerbitkan
 await A.click('[data-a=opena]');await A.waitForFunction(()=>__itm.S.view==='area');await buka();tanya=[];
 await A.click('[data-a=hiddone]');assert.match(tanya[0],/belum lengkap/);d=await until(s=>s.status==='submitted','selesai');assert.equal(d.finish,'2026-12-27');
-await A.click('[data-a=return]');await until(s=>s.status==='progress','buka lagi');await A.click('[data-a=hiddone]');await until(s=>s.status==='submitted','selesai 2');await A.click('[data-a=issue]');d=await until(s=>s.status==='issued','terbit');assert.equal(d.hid,1);
+await A.click('[data-a=return]');await until(s=>s.status==='progress','buka lagi');await A.click('[data-a=hiddone]');await until(s=>s.status==='submitted','selesai 2');await A.evaluate(()=>{const v=__itm.DB.visits[0];v.lamp={...(v.lamp||{}),bast:[{id:'f:UJI',n:'BAST.pdf',pg:1}]};__itm.SYNC.mark(v.id)});/* BAST wajib sebelum terbit */await A.click('[data-a=issue]');d=await until(s=>s.status==='issued','terbit');assert.equal(d.hid,1);
 await T.evaluate(()=>__itm.SYNC.pull());await T.waitForFunction(()=>__itm.DB.visits.some(v=>v.status==='issued'));assert.deepEqual(await lihat(),[false,false,false]);
 await A.evaluate(()=>{const x=document.createElement('button');x.dataset.a='go';x.dataset.v='ahome';document.querySelector('#app').appendChild(x);x.click()});assert.match(await isi(A),/Gedung Khusus/);
 assert.deepEqual(errs,[]);console.log('Visit khusus Admin: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

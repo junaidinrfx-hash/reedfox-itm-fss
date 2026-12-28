@@ -1,12 +1,13 @@
 # Status Pengembangan ReedFOX ITM FSS
 
-Terakhir diperbarui: 27 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
+Terakhir diperbarui: 28 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
 
 ## Repo & branch
 
 - Repo: https://github.com/junaidinrfx-hash/reedfox-itm-fss (publik)
 - **Branch kerja saat ini: `claude/project-thread-l24fob`** (dibuat dari `claude/project-thread-4ihyur` untuk pekerjaan PDF Form Checklist; belum di-merge ke mana pun)
 - **Branch perbaikan UI/UX & desain baru: `claude/project-thread-3dvnga`** (dari l24fob 72d8c28; PR #39, #40, dan #41 sudah di-merge ke `main` 27 Des 2026, live; perubahan baru perlu PR baru)
+- **Branch BAST wajib: `claude/project-thread-gm7te5`** (dari `main` af6217b, 28 Des 2026; BELUM live, belum di-merge)
 - Branch dasar: `claude/project-thread-4ihyur` (PR #1)
 - PR #2 (https://github.com/junaidinrfx-hash/reedfox-itm-fss/pull/2): `claude/project-thread-l24fob` → `main`, dibuat 21 Des 2026, **sudah di-merge pemilik ke `main` 21 Des 2026** (merge commit 46d6dc0, berisi semua perubahan sampai 864bb48). Branch l24fob disinkronkan dengan `main` setelah merge; perubahan berikutnya perlu PR baru. PR #3 (lanjutan: Recommendations & TTD clean, Data Sistem, Extinguishing Agent) **sudah di-merge pemilik ke `main` 22 Des 2026**.
 - PR #1 "Satukan sumber kode terbaru ke repo (_dev)": **masih terbuka**, belum di-merge ke `main`.
@@ -46,6 +47,7 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 
 ## Kendala
 
+- 28 Des 2026 (`claude/project-thread-gm7te5`, BELUM live; saat live: ITM.html + `report-engine.js` lewat `main`, App2.gs tidak berubah): **BAST wajib** (permintaan pemilik). Tombol Terbitkan tanpa BAST ditolak dan membuka kartu Lampiran Report di baris BAST ("Belum diunggah"). Tombol "Unduh asli" untuk file BAST, juga setelah terbit. Penjagaan hanya di aplikasi, belum di server. Laporan yang sudah terbit tidak berubah, tetapi bila dibatalkan terbitnya, BAST diminta saat terbit lagi. Mesin Report (`flattenWidgets`): TTD digital dan isian formulir di PDF unggahan dijadikan isi halaman, karena sebelumnya gambar TTD hilang bila Report dibuka di Chrome. Cek: e2e-terbit (diperluas: file asli sama byte demi byte, dari perangkat lain juga), e2e-lampiran dengan PDF bertanda tangan digital buatan sendiri (`BAST=<file>`; TTD tampil di 2 mesin PDF), e2e-khusus OK, e2e ERR []. Belum dicoba: BAST asli dari Xignature, server asli, ponsel. File yang dikunci sandi masih ditolak.
 - 22 Des 2026 (`claude/project-thread-l24fob`): nama item Detector Response Time Test jadi "Detector 001", "Detector 002", dst. (permintaan pemilik), di aplikasi dan PDF. Item Functional Test "Detektor 1 aktif (LED merah)" tidak diubah. Pemeriksaan: render PDF demo.
 - 22 Des 2026 (`claude/project-thread-l24fob`): kotak TTD dinilai pemilik terlalu lebar; versi A (kotak 250px sejajar tepi) dinilai aneh. Lalu dinilai kegedean. Sekarang versi C (DISETUJUI pemilik 22 Des: "Pake yg C aja"; dicatat di Pedoman): TTD tanpa kotak/bingkai dan tanpa pil oranye, 2 kolom 280px dibagi rata (space-around), ruang tanda tangan 64px (dulu 83), nama perusahaan boleh 2 baris (tidak dipotong "…"). ov/one aman. ov/one aman.
 - 22 Des 2026 (`claude/project-thread-l24fob`): baris Data Sistem di PDF (permintaan pemilik): ikon garis oranye (#F9A51A, gaya ikon cover) di tiap kolom: tabung (agent), bagan (configuration), 2 tabung (supply), panel (control panel); Extinguishing Agent ditulis lengkap "FM-200 (HFC-227ea)" dst. Revisi pemilik: garis pemisah titik antar kolom dihapus; judul kolom lebih besar dari isian (judul 9,4px tebal, isian 9px); kolom selebar isi dan dibagi rata (max-content + space-between), ikon 17px; diuji semua agent (termasuk IG-541) + pilihan terpanjang: muat 1 baris tanpa terpotong; hz/ov/one aman.
