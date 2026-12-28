@@ -19,7 +19,7 @@ Aplikasi web (PWA) untuk pekerjaan Inspection, Testing & Maintenance (ITM) siste
 | Build | `_dev/build/build.py` (Python 3) mem-patch prototipe: hapus data demo, sisipkan `sync.js`, login server, foto ke IndexedDB, service worker |
 | Offline | Data di `localStorage` (kunci `reedfox-itm-v1`), foto di IndexedDB, service worker cache |
 | Server | Google Apps Script: `_dev/server/Kode.gs` (aplikasi lama + login/auth/foto) dan `_dev/server/App2.gs` (API ITM: `login`, `whoami`, `pull`, `push`, `photo`, `photoGet`, `remove`, `people`, `ai`) |
-| Penyimpanan | Google Drive folder "ReedFOX PM Report System/ReedFOX ITM FSS": `index.json`, `people.json`, `<Klien - Site>/<tgl> Visit n/data.json` + foto; ringkasan di sheet "ITM Visit" |
+| Penyimpanan | Google Drive folder "ReedFOX Ops/ReedFOX ITM FSS" (dipindah 29 Des 2026 atas permintaan pemilik, tidak lagi di "ReedFOX PM Report System"): `Sistem (jangan diubah)/index.json` & `people.json`, `<Klien - Site>/<tgl> Visit n/data.json`, foto di `<Ruangan>/<1 Visual Inspection, 2 Functional Test, 3 Cylinder Weighing, 4 Pressure & Puff Test, 5 Foto Tambahan>`; ringkasan di Google Sheet "Rekap Visit ITM" |
 | AI | Gemini (kunci `GEMINI_API_KEY` di Script Properties), daftar model cadangan di `A2_AI_MODELS` |
 | Uji | `_dev/build/mock.js` (server tiruan) + `_dev/build/e2e.js` (Playwright) |
 

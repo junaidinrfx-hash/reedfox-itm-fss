@@ -124,7 +124,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
     const r=await api('push',[tok,clean(v),v._rev]);v._rev=r.conflict?r.rev-1:r.rev;v._upd=r.upd;if(r.conflict)ls.set(SINCE_KEY,0);
   }
   function stripLocal(v){const c=JSON.parse(JSON.stringify(clean(v)));walk(c,x=>x.startsWith('l:')?'':x);return c}
-  function capOf(a,ref){for(const[k,r]of Object.entries(a.res||{})){if(JSON.stringify(r).includes(ref))return k}const w=(a.weigh||[]).findIndex(x=>JSON.stringify(x).includes(ref));if(w>=0)return 'Tabung '+(w+1)+((a.weigh[w].sn)?' '+a.weigh[w].sn:'');return 'Foto Tambahan'}
+  function capOf(a,ref){for(const[k,r]of Object.entries(a.res||{})){if(JSON.stringify(r).includes(ref))return k+' '+butirNama(k)}const w=(a.weigh||[]).findIndex(x=>JSON.stringify(x).includes(ref));if(w>=0)return 'Tabung '+(w+1)+((a.weigh[w].sn)?' '+a.weigh[w].sn:'');return 'Foto Tambahan'}
   async function flush(){if(running||!navigator.onLine||!AUTH.token())return paint();running=true;
     try{const d=dirty();for(const id of Object.keys(d)){const v=DB.visits.find(x=>x.id===id);if(!v){const n=dirty();delete n[id];ls.set(DIRTY_KEY,n);continue}
         const c0=d[id];await pushVisit(v);rawSave();const n=dirty();if(n[id]===c0)delete n[id];ls.set(DIRTY_KEY,n)}lastErr=''}

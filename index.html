@@ -1091,7 +1091,7 @@ const SYNC=(()=>{let timer=null,iv=null,running=false,lastErr='';
     const r=await api('push',[tok,clean(v),v._rev]);v._rev=r.conflict?r.rev-1:r.rev;v._upd=r.upd;if(r.conflict)ls.set(SINCE_KEY,0);
   }
   function stripLocal(v){const c=JSON.parse(JSON.stringify(clean(v)));walk(c,x=>x.startsWith('l:')?'':x);return c}
-  function capOf(a,ref){for(const[k,r]of Object.entries(a.res||{})){if(JSON.stringify(r).includes(ref))return k}const w=(a.weigh||[]).findIndex(x=>JSON.stringify(x).includes(ref));if(w>=0)return 'Tabung '+(w+1)+((a.weigh[w].sn)?' '+a.weigh[w].sn:'');return 'Foto Tambahan'}
+  function capOf(a,ref){for(const[k,r]of Object.entries(a.res||{})){if(JSON.stringify(r).includes(ref))return k+' '+butirNama(k)}const w=(a.weigh||[]).findIndex(x=>JSON.stringify(x).includes(ref));if(w>=0)return 'Tabung '+(w+1)+((a.weigh[w].sn)?' '+a.weigh[w].sn:'');return 'Foto Tambahan'}
   async function flush(){if(running||!navigator.onLine||!AUTH.token())return paint();running=true;
     try{const d=dirty();for(const id of Object.keys(d)){const v=DB.visits.find(x=>x.id===id);if(!v){const n=dirty();delete n[id];ls.set(DIRTY_KEY,n);continue}
         const c0=d[id];await pushVisit(v);rawSave();const n=dirty();if(n[id]===c0)delete n[id];ls.set(DIRTY_KEY,n)}lastErr=''}
@@ -1143,6 +1143,8 @@ const SHORT={"F:Q6": "Pasang Test Gauge & alat uji", "F:M2": "Panel masuk mode M
 VSEC.find(x=>x.sec==='E').items.push({k:'E10',t:'Periksa label kapasitas agent',m:null});
 {const NV={A:[['A7','Cek tanggal produksi dan masa pakai baterai'],['A9','Pastikan baterai tidak retak, menggembung, atau bocor']],C:[['C4','Periksa ECH / Manual Actuator & Safety Pin']],E:[['E11','Periksa Flexible Discharge Hose & Pilot Line'],['E12','Periksa pipa distribusi & support']],F:[['F3','Periksa integritas ruangan (bukaan, celah, penetrasi kabel)']]};Object.entries(NV).forEach(([sc,l])=>{const x=VSEC.find(y=>y.sec===sc);l.forEach(([k,t])=>x.items.push({k,t,m:null}))})}
 const NEWV=['A7','A9','C4','E11','E12','F3'];const newOk=a=>{const v=DB.visits.find(x=>x.areas.includes(a));return !v||v.status==='progress'||NEWV.some(k=>a.res['V:'+k])};
+/* nama butir untuk nama file foto di Drive */
+function butirNama(k){const[kd,c]=k.split(':');for(const s of kd==='V'?VSEC:FSEC){const i=s.items.find(x=>x.k===c);if(i)return i.t}return ''}
 const VBY={};VSEC.forEach(sc=>sc.items.forEach(it=>VBY[it.k]={sc,it}));
 const VGRP=[['G1','Cleaning All Equipment',[['A1','Fire Extinguisher Control Panel'],['B1','Fire Detector'],['C1','Manual Release & Abort Station'],['D1','Notification Appliances'],['E1','Cylinder & Accessories']]],
 ['G2','Physical Check',[['A5', 'Periksa fungsi tombol panel'], ['A6', 'LED panel normal (hanya Power ON)'], ['A7', 'Cek tanggal produksi dan masa pakai baterai'], ['A9', 'Pastikan baterai tidak retak, menggembung, atau bocor'], ['B2', 'Periksa kondisi fisik detektor'], ['B3', 'Periksa LED indikator detektor'], ['B4', 'Periksa terminasi kabel detektor'], ['C2', 'Periksa Manual Release Station & Abort Station'], ['C3', 'Periksa kunci & cover pengaman'], ['C4', 'Periksa ECH / Manual Actuator & Safety Pin'], ['D2', 'Periksa kondisi perangkat notifikasi'], ['E2', 'Periksa kondisi fisik tabung'], ['E10', 'Periksa label kapasitas agent'], ['E11', 'Periksa Flexible Discharge Hose & Pilot Line'], ['E12', 'Periksa pipa distribusi & support'], ['F3', 'Periksa integritas ruangan (bukaan, celah, penetrasi kabel)']]],
