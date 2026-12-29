@@ -19,7 +19,7 @@ const shot=async(p,n,sel)=>{if(process.env.SHOT){await p.waitForTimeout(300);awa
 for(const [agent,n,mau] of [['Novec-1230',1,1],['Novec-1230',3,3],['FM-200',4,4],['CO2',4,1],['IG-541',6,1],['IG-100',2,1],['IG-55',2,1],['IG-01',2,1]]){await atur({agent,n,p:1,lw:undefined});await buka();assert.equal(await baris(),mau,agent+' '+n)}
 // tiga tabung dengan label berbeda: semua wajib diisi, tersimpan masing-masing
 await atur({agent:'Novec-1230',n:3,lw:undefined,sn:['RF-001','RF-002','RF-003']});await T.evaluate(()=>{__itm.DB.visits[0].areas[0].res['V:E10']={s:'ok'}});await buka();
-assert.match(await T.locator('#it-E10').innerText(),/Tabung 1[\s\S]*SN RF-001[\s\S]*Tabung 2[\s\S]*SN RF-002[\s\S]*Tabung 3[\s\S]*SN RF-003/);
+assert.match(await T.locator('#it-E10').innerText(),/Tabung 1[\s\S]*Tabung 2[\s\S]*Tabung 3/);assert.deepEqual(await T.locator('#it-E10 [data-csn]').evaluateAll(l=>l.map(e=>e.value)),['RF-001','RF-002','RF-003']);
 await shot(T,'berat-kosong','#it-E10');await isi(0,'20','23','45');assert.equal(await kurang(),true);await isi(1,'30,5','40','73');await isi(2,'20','23','45');assert.equal(await kurang(),false);
 assert.deepEqual((await lw()).l,[{e:'20',i:'23',t:'45'},{e:'30.5',i:'40',t:'73'},{e:'20',i:'23',t:'45'}]);await shot(T,'berat-isi','#it-E10');
 // Cylinder Weighing: tiap tabung dibandingkan dengan labelnya sendiri (batas 5% berat agent)
