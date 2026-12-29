@@ -52,7 +52,7 @@ var A2_API = {
   // file besar: dikirim per bagian (sesi upload Google Drive, lihat uploadChunk / uploadFinish di Kode.gs)
   fileStart: function (token, visitId, meta) { return a2FileStart_(token, visitId, meta); },
   filePart: function (token, qid, offset, b64) { return uploadChunk(token, qid, offset, b64); },
-  fileEnd: function (token, qid) { var id = uploadFinish(token, qid, {}).id; a2BastLink_(id); return { id: id }; },
+  fileEnd: function (token, qid) { var id = uploadFinish(token, qid, {}).id; a2BastLink_(id); a2FinalSatu_(id); return { id: id }; },
   bastSimpan: function (token, visitId, meta, dataUrl) { return a2BastSimpan_(token, visitId, meta, dataUrl); },
   bastNo: function (token, visitId, d) { return a2BastNo_(token, visitId, d); },
   remove: function (token, id) { return a2Remove_(token, id); },
@@ -228,21 +228,33 @@ function a2FileAdd_(token, visitId, meta, dataUrl) {
   if (!/^data:application\/pdf;base64,/.test(String(dataUrl || ''))) throw new Error('Lampiran harus PDF.');
   var t = a2FileTo_(visitId, meta), id = t.dir.createFile(blobFromDataUrl_(dataUrl, t.name)).getId();
   if (t.arsip) a2BastLink_(id);
+  a2FinalSatu_(id);
   return { id: id, arsip: t.arsip };
 }
 /** Tujuan simpan: BAST ke folder arsip surat keluar, lampiran lain (atau bila arsip tidak terjangkau) ke folder visit. */
 function a2FileTo_(visitId, meta) {
   // Report final yang sudah ditandatangani: di folder visit klien, terpisah dari lampiran
   if ((meta || {}).kind === 'ttd') {
-    var d = a2FileDir_(visitId, 'Final Report'), dasar = safeName_(String(meta.name || 'Report').replace(/\.pdf$/i, '')), nama = dasar + '.pdf';
-    for (var i = 2; d.getFilesByName(nama).hasNext(); i++) nama = dasar + ' (' + i + ').pdf';
-    return { dir: d, name: nama, arsip: '' };
+    return { dir: a2FileDir_(visitId, 'Final Report'), name: safeName_(String(meta.name || 'Report').replace(/\.pdf$/i, '')) + '.pdf', arsip: '' };
   }
   var dir = a2FileDir_(visitId);
   if ((meta || {}).kind === 'bast') {
     try { return a2BastDir_(meta, visitId); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
   }
+  // dipakai di semua visit: disimpan sekali di folder klien, tidak ikut terhapus bila satu visit dihapus
+  if (['mop', 'cal', 'sld'].indexOf((meta || {}).kind) >= 0) {
+    var induk = DriveApp.getFolderById(a2ReadIndex_()[visitId].folder).getParents();
+    if (induk.hasNext()) dir = sub_(induk.next(), 'Dokumen Proyek');
+  }
   return { dir: dir, name: a2FileName_(meta), arsip: '' };
+}
+/** Final Report cukup satu per visit: setelah file baru masuk utuh, file lama bernama sama dipindah ke Sampah Drive. */
+function a2FinalSatu_(id) {
+  try {
+    var f = DriveApp.getFileById(id), p = f.getParents(), d = p.hasNext() ? p.next() : null;
+    if (!d || d.getName() !== 'Final Report') return;
+    for (var it = d.getFilesByName(f.getName()); it.hasNext();) { var x = it.next(); if (x.getId() !== id) x.setTrashed(true); }
+  } catch (e) { console.warn('Final Report lama: ' + (e && e.message)); }
 }
 /** Buka sesi upload untuk file besar. meta: { name, size } */
 function a2FileStart_(token, visitId, meta) {
