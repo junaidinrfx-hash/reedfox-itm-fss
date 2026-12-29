@@ -13,14 +13,16 @@ await A.evaluate(()=>{const x=document.createElement('button');x.dataset.a='revi
 if(!await A.locator('[data-lampcard]').count())await A.click('[data-a=tab][data-v=sum]');await A.waitForSelector('[data-lampcard]');
 const vid=await A.evaluate(()=>{const v=__itm.DB.visits[0];v.status='submitted';__itm.SYNC.mark(v.id);__itm.SYNC.flush();return v.id}),buka=async p=>{await p.evaluate(()=>{const x=document.createElement('button');x.dataset.a='review';x.dataset.id=__itm.DB.visits[0].id;x.dataset.v=x.dataset.id;document.querySelector('#app').appendChild(x);x.click()})};
 await buka(A);let d=await until(s=>s.status==='submitted','submitted');
-// tanpa BAST: tidak bisa terbit, diarahkan ke kartu Lampiran Report
-await A.click('[data-a=tab][data-v=find]');await A.click('[data-a=issue]');await A.waitForFunction(()=>/Unggah BAST dulu/.test((document.querySelector('.toast')||{}).innerText||''));assert.equal(tanya.length,0,'tanpa konfirmasi');await A.waitForSelector('[data-nobast]');await new Promise(r=>setTimeout(r,1000));assert.equal((await doc()).status,'submitted');
+// belum lengkap: tombol Finalkan terkunci, alasannya tertulis, tautan BAST menuju kartu Lampiran Report
+await A.click('[data-a=tab][data-v=find]');const kunci=()=>A.locator('[data-a=issue]').isDisabled(),ket=()=>A.locator('[data-finket]').innerText();assert(await kunci());assert.match(await ket(),/bagian isian belum lengkap, BAST belum diunggah/);
+await A.evaluate(()=>{const v=__itm.DB.visits[0];for(const a of v.areas){a.eqOk=true;for(const s of __itm.secsOf(a))for(const i of s.items){const k=s.kind+':'+i.k;if(!(a.res[k]||{}).s)a.res[k]={s:'na',rm:'Uji'}}}__itm.S.vid=v.id;__itm.SYNC.mark(v.id);__itm.render();window.__kurang=__itm.missing(v).map(x=>[x.t,x.d])});assert.deepEqual(await A.evaluate(()=>__kurang),[]);assert(await kunci());assert.match(await ket(),/^Belum bisa difinalkan: BAST belum diunggah\. Unggah BAST$/);await A.click('[data-a=kebast]');assert.equal(tanya.length,0,'tanpa konfirmasi');await A.waitForSelector('[data-nobast]');await new Promise(r=>setTimeout(r,1000));assert.equal((await doc()).status,'submitted');
 if(process.env.SHOT){await A.waitForTimeout(3500);await A.screenshot({path:process.env.SHOT+'/tanpa-bast.png'})}
 // BAST diunggah: file asli tersimpan dan terunduh lagi byte demi byte sama (BAST=<file> untuk PDF bertanda tangan digital)
 const bast=process.env.BAST?fs.readFileSync(process.env.BAST):await (await (await b.newContext()).newPage()).pdf({format:'A4'});
 await A.locator('[data-lamp=bast]').setInputFiles({name:'BAST Uji.pdf',mimeType:'application/pdf',buffer:bast});await until(s=>s.lamp&&(s.lamp.bast||[]).length===1,'BAST tersimpan');await A.waitForSelector('[data-a=lampdl]');assert.equal(await A.locator('[data-nobast]').count(),0);
 const unduh=async p=>{const[w]=await Promise.all([p.waitForEvent('download'),p.click('[data-a=lampdl]')]);assert.equal(w.suggestedFilename(),'BAST Uji.pdf');return fs.readFileSync(await w.path())};assert(bast.equals(await unduh(A)),'file asli utuh');
 if(process.env.SHOT){await A.waitForTimeout(3500);await A.screenshot({path:process.env.SHOT+'/ada-bast.png'})}
+assert(!await kunci(),'terbuka setelah BAST ada');
 // ditolak di konfirmasi: tidak terbit
 setuju=false;await A.click('[data-a=issue]');assert.match(tanya.pop(),/^Finalkan Report Gedung Uji Visit 1\?/);await new Promise(r=>setTimeout(r,1500));assert.equal((await doc()).status,'submitted');assert(!(await doc()).repDate);
 // disetujui: terbit, tanggal otomatis, terkunci untuk teknisi
