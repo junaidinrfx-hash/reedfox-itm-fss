@@ -52,7 +52,7 @@ var A2_API = {
   // file besar: dikirim per bagian (sesi upload Google Drive, lihat uploadChunk / uploadFinish di Kode.gs)
   fileStart: function (token, visitId, meta) { return a2FileStart_(token, visitId, meta); },
   filePart: function (token, qid, offset, b64) { return uploadChunk(token, qid, offset, b64); },
-  fileEnd: function (token, qid) { var id = uploadFinish(token, qid, {}).id; a2BastLink_(id); a2FinalSatu_(id); return { id: id }; },
+  fileEnd: function (token, qid) { return a2FileEnd_(token, qid); },
   bastSimpan: function (token, visitId, meta, dataUrl) { return a2BastSimpan_(token, visitId, meta, dataUrl); },
   bastNo: function (token, visitId, d) { return a2BastNo_(token, visitId, d); },
   remove: function (token, id) { return a2Remove_(token, id); },
@@ -135,6 +135,12 @@ function a2KeepEq_(ca, a) {
   if (!isi) a.weigh = ca.weigh || [];
 }
 
+/** Nama folder visit: "Visit 2 - Desember 2026" (bulan tanggal mulai). */
+function a2VisitNama_(doc) {
+  var m = /^(\d{4})-(\d{2})/.exec(String(doc.start || ''));
+  return 'Visit ' + (doc.no || 1) + (m ? ' - ' + A2_BLN[Number(m[2]) - 1] + ' ' + m[1] : '');
+}
+
 function a2Push_(token, doc, baseRev) {
   var role = auth_(token);
   if (!doc || !doc.id) throw new Error('Data visit kosong.');
@@ -145,7 +151,7 @@ function a2Push_(token, doc, baseRev) {
     if (!e) {
       if (role !== 'admin') throw new Error('Visit ini belum dibuat Admin di server.');
       var pf = sub_(root, safeName_((doc.client || 'Klien') + ' - ' + (doc.site || 'Site')));
-      var vf = pf.createFolder(safeName_((doc.start || '') + ' Visit ' + (doc.no || 1)));
+      var vf = pf.createFolder(a2VisitNama_(doc));
       e = ix[doc.id] = { folder: vf.getId(), file: vf.createFile('data.json', '{}', 'application/json').getId(), rev: 0 };
     }
     // Teknisi tidak boleh mengubah visit yang sudah dikunci Admin (terbit)
@@ -206,7 +212,7 @@ function a2Photo_(token, visitId, meta, dataUrl) {
   meta = meta || {};
   var ix = a2ReadIndex_(), e = ix[visitId];
   if (!e || e.del) throw new Error('Visit belum tersimpan di server.');
-  var vf = DriveApp.getFolderById(e.folder);
+  var vf = sub_(DriveApp.getFolderById(e.folder), 'Foto');
   var folder = meta.area ? sub_(sub_(vf, safeName_(meta.area)), a2FotoGrup_(meta.caption)) : vf;
   var name = safeName_(String(meta.caption || 'Foto').slice(0, 110) + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss'));
   var f = folder.createFile(blobFromDataUrl_(dataUrl, name + '.jpg'));
@@ -221,7 +227,14 @@ function a2FileDir_(visitId, nama) {
   return sub_(DriveApp.getFolderById(e.folder), nama || 'Lampiran Report');
 }
 function a2FileName_(meta) {
-  return safeName_(String((meta || {}).name || 'Lampiran').replace(/\.pdf$/i, '') + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss')) + '.pdf';
+  return safeName_(String((meta || {}).name || 'Lampiran').replace(/\.pdf$/i, '')) + '.pdf';
+}
+/** Nama yang belum dipakai di folder: "X.pdf", lalu "X (2).pdf". Dua nama di A2_AUTO khusus buatan aplikasi. */
+var A2_AUTO = ['Field Inspection Form.pdf', 'Attendance List.pdf'];
+function a2NamaBebas_(dir, name) {
+  var dasar = name.replace(/\.pdf$/, ''), out = name;
+  for (var i = 2; A2_AUTO.indexOf(out) >= 0 || dir.getFilesByName(out).hasNext(); i++) out = dasar + ' (' + i + ').pdf';
+  return out;
 }
 function a2FileAdd_(token, visitId, meta, dataUrl) {
   auth_(token, 'admin');
@@ -229,15 +242,21 @@ function a2FileAdd_(token, visitId, meta, dataUrl) {
   var t = a2FileTo_(visitId, meta), id = t.dir.createFile(blobFromDataUrl_(dataUrl, t.name)).getId();
   if (t.arsip) a2BastLink_(id);
   a2FinalSatu_(id);
+  if (t.arsip) a2BastSalin_(visitId, id);
   return { id: id, arsip: t.arsip };
 }
 /** Tujuan simpan: BAST ke folder arsip surat keluar, lampiran lain (atau bila arsip tidak terjangkau) ke folder visit. */
 function a2FileTo_(visitId, meta) {
   // Report final yang sudah ditandatangani: di folder visit klien, terpisah dari lampiran
   if ((meta || {}).kind === 'ttd') {
-    return { dir: a2FileDir_(visitId, 'Final Report'), name: safeName_(String(meta.name || 'Report').replace(/\.pdf$/i, '')) + '.pdf', arsip: '' };
+    return { dir: a2FileDir_(visitId, 'Final Report'), name: a2FileName_(meta), arsip: '' };
   }
   var dir = a2FileDir_(visitId);
+  // Field Inspection Form & Attendance List yang disimpan otomatis dari Report terbit
+  if ((meta || {}).kind === 'auto') {
+    if (A2_AUTO.indexOf(a2FileName_(meta)) < 0) throw new Error('Nama lampiran tidak dikenal.');
+    return { dir: dir, name: a2FileName_(meta), arsip: '' };
+  }
   if ((meta || {}).kind === 'bast') {
     try { return a2BastDir_(meta, visitId); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
   }
@@ -246,15 +265,33 @@ function a2FileTo_(visitId, meta) {
     var induk = DriveApp.getFolderById(a2ReadIndex_()[visitId].folder).getParents();
     if (induk.hasNext()) dir = sub_(induk.next(), 'Dokumen Proyek');
   }
-  return { dir: dir, name: a2FileName_(meta), arsip: '' };
+  return { dir: dir, name: a2NamaBebas_(dir, a2FileName_(meta)), arsip: '' };
 }
-/** Final Report cukup satu per visit: setelah file baru masuk utuh, file lama bernama sama dipindah ke Sampah Drive. */
+/** Final Report dan lampiran otomatis cukup satu per visit: setelah file baru masuk utuh, file lama bernama sama dipindah ke Sampah Drive. */
 function a2FinalSatu_(id) {
   try {
     var f = DriveApp.getFileById(id), p = f.getParents(), d = p.hasNext() ? p.next() : null;
-    if (!d || d.getName() !== 'Final Report') return;
+    if (!d || !(d.getName() === 'Final Report' || (d.getName() === 'Lampiran Report' && A2_AUTO.indexOf(f.getName()) >= 0))) return;
     for (var it = d.getFilesByName(f.getName()); it.hasNext();) { var x = it.next(); if (x.getId() !== id) x.setTrashed(true); }
   } catch (e) { console.warn('Final Report lama: ' + (e && e.message)); }
+}
+/** Salinan BAST bertanda tangan di Lampiran Report; arsip resminya tetap di Surat Keluar. Salinan lama diganti. */
+function a2BastSalin_(visitId, id) {
+  try {
+    var f = DriveApp.getFileById(id), dir = a2FileDir_(visitId), baru = dir.createFile(f.getBlob().setName(f.getName())).getId(), l = lock_(), lama = '';
+    try {
+      var ix = a2ReadIndex_(), e = ix[visitId];
+      if (e) { lama = e.bastC || ''; e.bastC = baru; a2WriteIndex_(ix); }
+    } finally { l.releaseLock(); }
+    if (lama) DriveApp.getFileById(lama).setTrashed(true);
+  } catch (x) { console.warn('Salinan BAST: ' + (x && x.message)); }
+}
+function a2FileEnd_(token, qid) {
+  var up = upGet_(qid), id = uploadFinish(token, qid, {}).id;
+  a2BastLink_(id);
+  a2FinalSatu_(id);
+  if (up.arsip) a2BastSalin_(up.owner, id);
+  return { id: id };
 }
 /** Buka sesi upload untuk file besar. meta: { name, size } */
 function a2FileStart_(token, visitId, meta) {
@@ -271,7 +308,7 @@ function a2FileStart_(token, visitId, meta) {
   var loc = header_(r, 'Location');
   if (r.getResponseCode() !== 200 || !loc) throw new Error('Google Drive belum menerima file (' + r.getResponseCode() + '). Coba lagi.');
   var qid = 'U' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
-  CacheService.getScriptCache().put('UP_' + qid, JSON.stringify({ u: loc, total: size, mime: mime, name: name, kind: 'itm', owner: visitId }), 21600);
+  CacheService.getScriptCache().put('UP_' + qid, JSON.stringify({ u: loc, total: size, mime: mime, name: name, kind: 'itm', owner: visitId, arsip: t.arsip }), 21600);
   return { qid: qid, part: A2_FILE_PART, arsip: t.arsip };
 }
 /** File kecil dikirim utuh { data }; file besar per bagian { b64, total }, aplikasi meminta lagi mulai byte `from`. */
