@@ -939,7 +939,7 @@ main .pgs{background:none;padding:0;border-radius:0}
 .pg.ff:not(.cov) .fft2 td.kt>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg.ff:not(.cov) .fft2 td.kt.bad,.pg.ff:not(.cov) .fft2 td.bad{color:#E07B1A}
 .pg.ff:not(.cov) .fft2 tr.off td{color:#B9BFD2}
-.pg.ff:not(.cov) .ffnote,.pg.ff:not(.cov) .ffsig>div{border:.6px solid #D3D9E3;border-radius:8px;background:rgba(255,255,255,.55)}
+.pg.ff:not(.cov) .ffnote,.pg.ff:not(.cov) .rcard,.pg.ff:not(.cov) .ffsig>div{border:.6px solid #D3D9E3;border-radius:8px;background:rgba(255,255,255,.55)}
 .pgs.rp{width:100%;max-width:980px;padding:0;background:none}.rpdf{width:100%;height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:480px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #DDE2EA}.rpdf iframe{width:100%;height:100%;border:0;display:block}.rpst{display:flex;align-items:center;justify-content:center;gap:10px;height:100%;padding:24px;text-align:center;color:#5B6386;font-size:13px}.rpst svg{color:#E07B1A;flex:none}.rpst .spin{width:16px;height:16px;border-radius:50%;border:2px solid #D3D9E3;border-top-color:#1C2E5A;animation:rpspin .8s linear infinite}@keyframes rpspin{to{transform:rotate(360deg)}}
 #sidet,#side{display:none!important}
 #wrap{padding:0!important}#app,#app.wide{width:100%!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important}
@@ -1722,7 +1722,7 @@ const att=v.att.length?v.att:teamOf(v).filter(x=>x.n).map(x=>({n:x.n,j:x.j+' · 
 const sah=`<section class="pg">${dkop('DAFTAR HADIR &amp; PENGESAHAN',esc(v.site)+' · Visit '+v.no)}<table class="dt"><thead><tr><th style="width:24px">No</th><th>Nama</th><th>Jabatan</th><th style="width:120px">Tanda Tangan</th></tr></thead><tbody>${att.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.n)}</td><td>${esc(p.j)}</td><td>${p.img?`<img src="${p.img}" style="height:28px">`:(p.sig?'✓':'')}</td></tr>`).join('')}</tbody></table>${dsign(v)}<div class="dsig" style="grid-template-columns:1fr 1fr;margin-top:0"><div><span>Disusun oleh</span><div class="sb"></div><b>Atyka Apriliani</b><small>Project Administrator · PT ReedFOX Ultimate Indonesia</small></div></div></section>`;
 return (cover+sum+areas+find+foto+sah).replace(/<section class="pg/g,`<section class="pg${dr?' ddraft':''}`)}
 // ---- Report PM: PDF dari mesin laporan PM ReedFOX (report-engine.js, mesin yang sama dengan laporan lama) — data visit app ini dipetakan ke format mesin
-const REP={},ENG_SRC=(/googleusercontent|script\.google/.test(location.hostname)?'https://www.firepro.digital/':'')+'report-engine.js?v=d7741e90d1';
+const REP={},ENG_SRC=(/googleusercontent|script\.google/.test(location.hostname)?'https://www.firepro.digital/':'')+'report-engine.js?v=ff6ed7b1bf';
 function engLoad(){if(window.PMReport)return Promise.resolve();return engLoad.p||(engLoad.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src=ENG_SRC;s.onload=()=>window.PMReport?res():rej(new Error('Mesin laporan gagal dimuat.'));s.onerror=()=>{engLoad.p=null;s.remove();rej(new Error('Mesin laporan gagal dimuat. Cek koneksi internet.'))};document.head.appendChild(s)}))}
 const strHash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+':'+s.length};
 // foto: referensi perangkat/server (l:/d:) → data URL; yang belum ada di perangkat diambil dari server
@@ -1897,7 +1897,7 @@ async function formOps(v){const box=document.createElement('div');box.className=
     if(cl&&!rd){const n=(a,b)=>Math.abs(a-b)<1.2,q={tl:n(x,cl.x)&&n(y,cl.y)?cl.r:0,tr:n(x+w,cl.x+cl.w)&&n(y,cl.y)?cl.r:0,br:n(x+w,cl.x+cl.w)&&n(y+h,cl.y+cl.h)?cl.r:0,bl:n(x,cl.x)&&n(y+h,cl.y+cl.h)?cl.r:0};if(q.tl||q.tr||q.br||q.bl)cr=q}
     const latar=(c,x,y,w,h,cr)=>{fill(x,y,w,h,c.backgroundColor,rd,cr,op);const sh=/^(rgba?\([^)]*\)) 0px 0px 0px (\d+)px inset/.exec(c.boxShadow);if(sh&&+sh[2]>h/2)fill(x,y,w,h,sh[1],rd,cr,op)};
     const n0=O.length;if(T==='thead'&&cl){const q=getComputedStyle(e.rows[0]),t=Math.abs(y-cl.y)<1.2?cl.r:0;latar(q,x,y,w,h,{tl:t,tr:t,br:0,bl:0})} // kepala tabel bertingkat = satu blok
-    if(e!==sec){if(T!=='tr'||!cl||e.parentNode.tagName!=='THEAD')latar(c,x,y,w,h,cr);sisi(c,x,y,w,h,op)}
+    if(e!==sec){if(T!=='tr'||!cl||e.parentNode.tagName!=='THEAD')latar(c,x,y,w,h,cr);{const tp=c.borderTopWidth==='1px'&&/211, 217, 227/.test(c.borderTopColor)&&c.borderLeftWidth==='1px'?.6:1;sisi(c,x,y,w,h,op,tp,tp)}}
     const me=/hidden|clip/.test(c.overflowX)&&rd?{x,y,w,h,r:rd}:cl;
     if(e!==sec)semu(e,'::before',c,x,y,w,h,op);
     for(const n of e.childNodes){if(n.nodeType===1)jalan(n,op,me);else if(n.nodeType===3&&n.textContent.trim()){
