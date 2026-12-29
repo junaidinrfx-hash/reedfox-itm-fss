@@ -157,7 +157,7 @@ function a2Push_(token, doc, baseRev) {
     // Teknisi tidak boleh mengubah visit yang sudah dikunci Admin (terbit)
     var cur = null;
     try { cur = JSON.parse(DriveApp.getFileById(e.file).getBlob().getDataAsString('UTF-8') || 'null'); } catch (x) { cur = null; }
-    if (role !== 'admin' && cur && cur.status === 'issued') throw new Error('Laporan visit ini sudah terbit, tidak bisa diubah.');
+    if (role !== 'admin' && cur && cur.status === 'issued') throw new Error('Laporan visit ini sudah final, tidak bisa diubah.');
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
     // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
@@ -187,7 +187,7 @@ function a2Rekap_() {
 function a2SheetRow_(doc, e) {
   var ss = a2Rekap_(), sh = ss.getSheetByName('ITM Visit');
   if (!sh) { sh = ss.insertSheet('ITM Visit'); sh.getRange(1, 1, 1, A2_HEAD.length).setValues([A2_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  var st = { progress: 'In Progress', submitted: 'Submitted', issued: 'Report Issued' }[doc.status] || (doc.status || '');
+  var st = { progress: 'In Progress', submitted: 'Submitted', queue: 'CFSE Sign Queue', issued: 'Report Issued' }[doc.status === 'issued' && !((doc.lamp || {}).ttd || []).length ? 'queue' : doc.status] || (doc.status || '');
   if (e.del) st = 'Dihapus';
   var line = [doc.id, doc.client || '', doc.site || '', 'Visit ' + (doc.no || 1) + ' dari ' + (doc.of || 1), doc.start || '', doc.finish || '', st, doc.lead || '',
     (doc.areas || []).map(function (a) { return a.name; }).join(', '), Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), doc._by || '', String(doc._rev || ''), 'https://drive.google.com/drive/folders/' + e.folder]
