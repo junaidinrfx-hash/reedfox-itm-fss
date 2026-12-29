@@ -1594,11 +1594,11 @@ function ffTabs(a,v){const S=docSecs(a),V=S.filter(s=>s.kind==='V'),X=k=>S.find(
   weigh:v.weighing&&a.weigh.length?[Object.assign({judul:'TEST PROCEDURE'},ffTab(FFTH('TEST ITEM'),ffWProc(a))),Object.assign({judul:'TEST RESULTS'},ffTab(cylMulti(a)?FFWHM:FFWH,ffWeighRows(a)))]:null,press:Q?[Object.assign({judul:'TEST PROCEDURE'},ffTab(FFTH('TEST ITEM'),ffRows(a,Q,'Q',{noGrp:1})))]:null,hasil:Q?ffHasil(a):null}}
 // Foto per bagian Form Checklist untuk lampiran Report: nomor sama dengan tabelnya, foto yang sama cukup sekali
 function ffFoto(a){const out=[],seen=new Set(),un=h=>{const t=document.createElement('i');t.innerHTML=h;return t.textContent},ur={P:0,V:1,F:2,W:3,Q:4,R:5,X:6},J=['INITIAL CONDITION','VISUAL INSPECTION','FUNCTIONAL TEST','CYLINDER WEIGHING','PRESSURE & PUFF TEST','SYSTEM RESTORATION','ADDITIONAL PHOTOS'],G=J.map(t=>({t,items:[]}));
- const add=(g,c,cap,p,bad)=>{if(!p||p!=='demo'&&seen.has(p))return;seen.add(p);G[g].items.push({c,cap,bad:!!bad,file:p==='demo'?null:p})};
+ const add=(g,c,cap,p,bad,val)=>{if(!p||p!=='demo'&&seen.has(p))return;seen.add(p);G[g].items.push({c,cap,val:val||'',bad:!!bad,file:p==='demo'?null:p})};
  docSecs(a).forEach(s=>{const solo=s.kind==='F'&&['P','Q','R','W'].includes(s.sec),g=s.kind==='V'?1:solo?ur[s.sec]:2;s.items.forEach((i,n)=>{const key=s.kind+':'+i.k,r=(a.res||{})[key];if(!r)return;const c=solo?String(n+1):s.sec+(n+1),sl=slotsOf(a,key),bad=r.s==='bad';
   if(key==='V:E10'){phL(a,key,r).forEach(([x,p])=>add(g,c,lbCap(a,x,un(fullT(i,a,s.kind))),p,bad));return}
-  if(sl&&r.phs)sl.forEach(x=>{const nm=(EQN[x]||[x,x])[1];(r.phs[x]||[]).forEach(p=>add(g,c,s.kind==='V'?'Bersihkan '+nm:nm+' aktif',p,0))});(r.ph||[]).forEach(p=>add(g,c,un(fullT(i,a,s.kind)),p,bad))})});
- (a.weigh||[]).forEach(w=>(w.ph||[]).forEach((p,j)=>add(3,j?'6':'5',(j?'Berat total':'Timbangan 0 kg')+(w.sn?', S/N '+w.sn:''),p)));(a.extra||[]).forEach((p,j)=>add(6,String(j+1),'Dokumentasi tambahan',p));
+  if(sl&&r.phs)sl.forEach(x=>{const nm=(EQN[x]||[x,x])[1];(r.phs[x]||[]).forEach(p=>add(g,c,s.kind==='V'?'Bersihkan '+nm:nm+' aktif',p,0))});(r.ph||[]).forEach(p=>add(g,c,un(fullT(i,a,s.kind)),p,bad,r.s==='na'?'':un(vtxt(a,s.kind,i,r))))})});
+ (a.weigh||[]).forEach((w,n)=>(w.ph||[]).forEach((p,j)=>add(3,j?'6':'5',(j?'Berat total':'Timbangan 0 kg')+(w.sn?', S/N '+w.sn:''),p,j&&w.now&&wchk(a,w,n).bad,j&&w.now?f1(pn(w.now))+' kg':'')));(a.extra||[]).forEach((p,j)=>add(6,String(j+1),'Dokumentasi tambahan',p));
  return G.filter(x=>x.items.length)}
 /* Lampiran Report yang diunggah Admin (PDF). v.lamp={spk,mop,cal,sld,form,bast:[{id,n,pg}],ev:{idArea:[...]}}; v.formSrc 'pdf' = Field Inspection Form memakai unggahan */
 const isBRI=v=>/\bBRI\b|bank rakyat indonesia/i.test(v.client||''),lampOf=(v,k)=>{const l=v.lamp||{};return k.startsWith('ev:')?((l.ev||{})[k.slice(3)]||[]):(l[k]||[])};
