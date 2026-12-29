@@ -111,6 +111,8 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
   - Interval hydrotest semua agent = 5 tahun (keputusan pemilik 26 Des 2026, sesuai Permenaker 37/2016 Lampiran Tabel 2; CO2 & inert dulu 10 tahun).
   - Hydrotest sudah lewat jatuh tempo pada tanggal visit = item "Periksa stamping tabung" (E3) otomatis FAIL, keterangan terisi otomatis "Sudah melewati jadwal Hydrotest" (boleh diubah), masuk Findings; Pass dan N/A ditolak selama tanggalnya lewat (permintaan pemilik 27 Des 2026). Belum lewat = teknisi memilih sendiri, tidak otomatis Pass.
   - Nomor halaman hanya sampai Section 05; halaman Appendix tanpa nomor (kecuali bawaan PDF unggahan), nomornya tetap ada di Table of Contents.
+  - Ringkasan Report menghitung semua item Visual Inspection termasuk E3 stamping tabung (disetujui 29 Des 2026).
+  - Report otomatis dikecilkan di bawah 7,4 MB supaya bisa diunggah ke Xignature; hanya foto & scan di PDF, foto asli di Drive tetap utuh (disetujui 29 Des 2026).
   - Kepala area di Report hanya berisi "AREA n OF n", nama ruangan, dan Data Sistem; tanpa keterangan temuan, tabung, dan panel di kanan (permintaan pemilik 29 Des 2026).
   - Garis tepi semua tabel dan kartu Report seragam 0,45pt (#D3D9E3); header tabel tanpa garis tepi abu (permintaan pemilik 29 Des 2026).
   - Photo Documentation (disetujui pemilik 29 Des 2026): tinggi semua foto sama di semua halaman (5,79 cm, maksimal 3 baris per halaman); keterangan selalu 1 baris dan segaris dengan nomornya, memakai kalimat singkat `PCAP`; hasil ukur tebal di baris yang sama; foto butir Fail bertanda "FAIL" oranye.
@@ -129,6 +131,3 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
 - **[BELUM DIKETAHUI]** File Apps Script yang tidak ada di repo: `Index.html` dan "Mesin Laporan PM.js" aplikasi lama.
 - **[BELUM DIKETAHUI]** Apakah GitHub Pages atau `.../exec?app=itm` yang menjadi alamat utama untuk pengguna.
 - **[BELUM DIKETAHUI]** Rencana fitur berikutnya dan prioritasnya.
-
-- Ringkasan Report menghitung semua item Visual Inspection termasuk E3 stamping tabung (disetujui 29 Des 2026).
-- Report otomatis dikecilkan di bawah 7,4 MB supaya bisa diunggah ke Xignature; hanya foto & scan di PDF, foto asli di Drive tetap utuh (disetujui 29 Des 2026).
