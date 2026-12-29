@@ -6,7 +6,7 @@ const pin=async(p,x)=>{for(const d of x)await p.click(`[data-a=pin][data-v="${d}
 // 1 admin buat proyek
 const A=await mk(1366,800);await A.p.goto(U);await pin(A.p,'1111');console.log('wrong pin toast:',await A.p.locator('.toast').innerText().catch(()=>'-'));
 await pin(A.p,'8888');console.log('admin view',await A.p.evaluate(()=>__itm.S.view));
-await A.p.click('[data-a=newproj]');await A.p.fill('[data-np=client]','PT Uji Coba');await A.p.fill('[data-np=site]','Gedung Uji');await A.p.click('[data-a=npnext]');await A.p.fill('[data-tm="np:0:n"]','Lead Uji');await A.p.click('[data-a=npnext]');
+await A.p.click('[data-a=newproj]');await A.p.fill('[data-np=client]','PT Uji Coba');await A.p.fill('[data-np=site]','Gedung Uji');await A.p.evaluate(()=>Object.assign(__itm.S.np,{prov:'31',kab:'Kota Administrasi Jakarta Selatan',jl:'Jl. Uji No. 1',kel:'Karet Kuningan',kec:'Setiabudi',kp:'12940'}));await A.p.click('[data-a=npnext]');await A.p.fill('[data-tm="np:0:n"]','Lead Uji');await A.p.click('[data-a=npnext]');
 await A.p.fill('[data-npa="0:n"]','Ruang Server');await A.p.click('[data-a=npnext]');await A.p.waitForTimeout(2500);
 let s=await st();console.log('server visits after admin create:',Object.keys(s.docs).length, Object.values(s.docs).map(d=>d.site+' rev'+d._rev));
 // 2 teknisi

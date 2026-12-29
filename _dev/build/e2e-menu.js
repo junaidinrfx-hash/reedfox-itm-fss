@@ -11,17 +11,18 @@ const A=await mk(1440,900);await A.goto(U);await pin(A,'8888');
 const MENU=[['Pending Review','Pending Review'],['On Site','On Site'],['Jadwal','Jadwal'],['CFSE Sign Queue','CFSE Sign Queue'],['Report Issued','Report Issued']];
 const menu=async(l,p=A)=>{await p.locator('.snav>button',{hasText:l}).click()};
 // buka menu, pastikan pindah ke halamannya, menu yang benar menyala, jumlah di kepala layar dan di menu sesuai
+let nd=0; // visit mendatang dari rencana kontrak
 const cek=async(l,n,badge=n)=>{await menu(l);assert.equal(await A.locator('header.h b').innerText(),l);assert.equal(await A.locator('.snav>button.on').innerText().then(t=>t.split('\n')[0].trim()),l);
- assert.equal((await A.locator('header.h .chip').innerText()).trim(),l==='Jadwal'?'0 mendatang':n+' visit',l);assert.equal(await A.locator('main [data-a=review]').count(),n,l+' baris');
+ assert.equal((await A.locator('header.h .chip').innerText()).trim(),l==='Jadwal'?nd+' mendatang':n+' visit',l);assert.equal(await A.locator('main [data-a=review]').count(),n,l+' baris');
  assert.equal(await A.locator('.snav>button.on i').count()?+(await A.locator('.snav>button.on i').innerText()):0,badge,l+' angka menu');if(!n)assert(await A.locator('main .emp').count(),l+' kosong diberi keterangan')};
 // belum ada visit: tetap membuka halaman dengan keterangan kosong
 for(const [l] of MENU)await cek(l,0);
 await A.click('header.h [data-a=go]');assert.equal(await A.evaluate(()=>__itm.S.view),'ahome');
-await menu('Proyek Baru');await A.fill('[data-np=client]','PT Uji Coba');await A.fill('[data-np=site]','Gedung Uji');await A.click('[data-a=npnext]');await A.fill('[data-np=start]','2026-12-17');await A.fill('[data-tm="np:0:n"]','Lead Uji');await A.click('[data-a=npnext]');await A.fill('[data-npa="0:n"]','Ruang Server');await A.click('[data-a=npnext]');await until(()=>1,'visit');
+await menu('Proyek Baru');await A.fill('[data-np=client]','PT Uji Coba');await A.fill('[data-np=site]','Gedung Uji');await A.evaluate(()=>Object.assign(__itm.S.np,{prov:'31',kab:'Kota Administrasi Jakarta Selatan',jl:'Jl. Uji No. 1',kel:'Karet Kuningan',kec:'Setiabudi',kp:'12940'}));await A.click('[data-a=npnext]');await A.fill('[data-np=start]','2026-12-17');await A.fill('[data-tm="np:0:n"]','Lead Uji');await A.click('[data-a=npnext]');await A.fill('[data-npa="0:n"]','Ruang Server');await A.click('[data-a=npnext]');await until(()=>1,'visit');
 const status=async s=>{await A.evaluate(s=>{const v=__itm.DB.visits[0];v.status=s==='queue'?'issued':s;v.lamp=s==='issued'?{ttd:[{id:'f:UJI',n:'R.pdf',pg:1}]}:{};__itm.SYNC.mark(v.id);__itm.SYNC.flush()},s);await until(d=>d.status===(s==='queue'?'issued':s)&&!!(d.lamp||{}).ttd===(s==='issued'),s);await menu('Beranda')};
 // visit pindah halaman mengikuti statusnya, dan selalu ada di Jadwal
-for(const [st,l] of [['progress','On Site'],['submitted','Pending Review'],['queue','CFSE Sign Queue'],['issued','Report Issued']]){await status(st);
- for(const [m] of MENU)await cek(m,m===l||m==='Jadwal'?1:0,m===l?1:0);
+nd=3;for(const [st,l] of [['progress','On Site'],['submitted','Pending Review'],['queue','CFSE Sign Queue'],['issued','Report Issued']]){await status(st);
+ for(const [m] of MENU)await cek(m,m===l||m==='Jadwal'?1:0,m==='Jadwal'?nd:m===l?1:0);
  // baris membuka review, Kembali pulang ke daftar asal, dari Beranda pulang ke Beranda
  await menu(l);await shot(A,'menu-'+st);await A.click('main [data-a=review]');assert.equal(await A.evaluate(()=>__itm.S.view),'review');assert.match(await A.locator('header.h b').innerText(),/^Gedung Uji/);assert.equal((await A.locator('.snav>button.on').innerText()).split('\n')[0].trim(),l);
  await A.click('header.h [data-a=go]');assert.equal(await A.locator('header.h b').innerText(),l);
