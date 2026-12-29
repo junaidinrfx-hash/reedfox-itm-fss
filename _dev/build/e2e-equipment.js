@@ -19,7 +19,7 @@ const tab=()=>A.click('[data-a=tab][data-v=eq]');await tab();
 assert.equal(await A.locator('main table').count(),0);assert.match(await teks(A),/Equipment belum diisi/);
 const isi=()=>A.locator('[data-a=eqadm]').first();await isi().click();
 assert.equal(await A.locator('[data-a=eqc]').count(),0);assert(await A.locator('[data-a=eqsave]').isDisabled());
-await plus(A,'A1',1);await plus(A,'A3',4);await plus(A,'B1',1);await plus(A,'B9',2);await A.fill('[data-csn="a:0"]','TBG-01');
+await plus(A,'A1',1);await plus(A,'A3',4);await plus(A,'B1',1);await plus(A,'B9',2);for(const x of [/Detection & Control Systems/i,/Notification Devices/i,/Extinguishing & Auxiliary Components/i,/2 types/])assert.match(await teks(A),x);assert(!/deteksi & kontrol|sistem pemadam/i.test(await teks(A)));await shot(A,'eq');await A.fill('[data-csn="a:0"]','TBG-01');
 // belum disimpan: tidak ikut terkirim, dan ada tandanya
 await A.click('header [data-a=go]');assert.match(await teks(A),/belum disimpan/);await A.waitForTimeout(2200);d=await doc();assert.equal(d.areas[0].eq,null);assert(!d.areas[0].eqd);
 await isi().click();assert.equal(await A.locator('.eqr:has([data-k=A3]) .qs span').innerText(),'4');await shot(A,'eq-admin-isi');await A.click('[data-a=eqsave]');
