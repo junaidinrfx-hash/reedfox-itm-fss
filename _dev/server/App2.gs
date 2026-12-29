@@ -155,7 +155,7 @@ function a2Push_(token, doc, baseRev) {
     var conflict = !!(cur && cur._rev && baseRev != null && Number(baseRev) !== Number(cur._rev));
     if (conflict) a2KeepNewer_(cur, doc);
     // isian khusus Admin: data dari HP teknisi (bisa versi lama) tidak boleh menimpanya
-    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastN', 'bastJ', 'bastAl', 'bastArs'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
+    if (role !== 'admin' && cur) ['lamp', 'formSrc', 'esign', 'repDate', 'aprN', 'aprJ', 'hid', 'bastNo', 'bastTgl', 'bastPub', 'bastN', 'bastJ', 'bastAl', 'bastArs'].forEach(function (f) { if (cur[f] !== undefined) doc[f] = cur[f]; else delete doc[f]; });
     doc._rev = (Number(e.rev) || 0) + 1;
     doc._upd = Date.now();
     doc._by = role;
