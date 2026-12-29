@@ -234,7 +234,7 @@ function a2FileAdd_(token, visitId, meta, dataUrl) {
 function a2FileTo_(visitId, meta) {
   // Report final yang sudah ditandatangani: di folder visit klien, terpisah dari lampiran
   if ((meta || {}).kind === 'ttd') {
-    var d = a2FileDir_(visitId, 'Report Bertanda Tangan'), dasar = safeName_(String(meta.name || 'Report').replace(/\.pdf$/i, '')), nama = dasar + '.pdf';
+    var d = a2FileDir_(visitId, 'Final Report'), dasar = safeName_(String(meta.name || 'Report').replace(/\.pdf$/i, '')), nama = dasar + '.pdf';
     for (var i = 2; d.getFilesByName(nama).hasNext(); i++) nama = dasar + ' (' + i + ').pdf';
     return { dir: d, name: nama, arsip: '' };
   }
