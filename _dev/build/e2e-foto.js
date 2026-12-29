@@ -7,7 +7,7 @@ const mk=async(w,h,ua)=>{const c=await b.newContext({viewport:{width:w,height:h}
 const pin=async(p,x)=>{for(const d of x)await p.click(`[data-a=pin][data-v="${d}"]`);await p.waitForFunction(()=>__itm.S.role)};
 const isi=p=>p.locator('#app').innerText();const shot=async(p,n)=>{if(process.env.SHOT){await p.waitForTimeout(500);await p.screenshot({path:process.env.SHOT+'/'+n+'.png'})}};
 const A=await mk(1190,1000);await A.goto(U);await pin(A,'8888');
-const proyek=async(c,s)=>{await A.click('[data-a=newproj]');await A.fill('[data-np=client]',c);await A.fill('[data-np=site]',s);await A.click('[data-a=npnext]');await A.fill('[data-tm="np:0:n"]','Lead Uji');await A.click('[data-a=npnext]');await A.fill('[data-npa="0:n"]','Ruang Server');await A.click('[data-a=npnext]')};
+const proyek=async(c,s)=>{await A.click('[data-a=newproj]');await A.fill('[data-np=client]',c);await A.fill('[data-np=site]',s);await A.evaluate(()=>Object.assign(__itm.S.np,{prov:'31',kab:'Kota Administrasi Jakarta Selatan',jl:'Jl. Uji No. 1',kel:'Karet Kuningan',kec:'Setiabudi',kp:'12940'}));await A.click('[data-a=npnext]');await A.fill('[data-tm="np:0:n"]','Lead Uji');await A.click('[data-a=npnext]');await A.fill('[data-npa="0:n"]','Ruang Server');await A.click('[data-a=npnext]')};
 await proyek('PT Foto','Gedung Foto');for(let i=0;i<40&&!Object.keys(JSON.parse(await (await fetch(U+'__state')).text()).docs).length;i++)await A.waitForTimeout(250);
 const jpg=Buffer.from(await A.evaluate(()=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const g=c.getContext('2d');g.fillStyle='#5B6386';g.fillRect(0,0,1600,1200);return c.toDataURL('image/jpeg',.9).split(',')[1]}),'base64');
 const f=n=>({name:n,mimeType:'image/jpeg',buffer:jpg});

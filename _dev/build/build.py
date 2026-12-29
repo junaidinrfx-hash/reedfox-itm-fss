@@ -27,7 +27,6 @@ def RX(pat, rep, n=1):
 R("const KEY='pmr-proto-bri-v4';", "const KEY='reedfox-itm-v1';")
 # 2. tanpa data demo
 RX(r"return \{visits:\[k3,prev\],people:\[", "return {visits:[],people:[")
-RX(r"(function schedAll\(\)\{return \[\.\.\.DB\.visits\.map\([^\n]*?\)\),)\n\{site:'Menara.*?st:'sched'\}\]", r"\1]")
 # 3. login lewat server
 RX(r"if\(S\.pin\.length===4\)\{if\(S\.pin==='0000'\).*?toast\('PIN salah\. Demo: 0000 atau 8888'\)\}", "if(S.pin.length===4){return AUTH.login(S.pin)}")
 R("pinok(){if(S.pin.length<4)return toast('Masukkan 4 digit PIN');}", "pinok(){if(S.pin.length<4)return toast('Masukkan 4 digit PIN');AUTH.login(S.pin)}")
@@ -44,7 +43,6 @@ R("const lampGet=async ref=>b64dec(ref.split(',')[1]);", "const lampGet=LAMP.get
 # 5. simpan → antre kirim ke server
 R("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori browser penuh, foto terakhir tidak tersimpan.')}};",
   "const rawSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori perangkat penuh, data terakhir tidak tersimpan.')}};const save=()=>{rawSave();SYNC.touch()};")
-RX(r"(DB\.visits\.unshift\(\{id,client:p\.client.*?\)\}\);)\n(teamSync\(DB\.visits\[0\]\);attSync\(DB\.visits\[0\]\);const nc=carryAreas\(DB\.visits\[0\]\);)save\(\);", r"\1\n\2SYNC.mark(id);save();")
 # 6. setelah render: tampilkan foto dari perangkat/server + status sinkron
 R("app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();", "app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();PH.hydrate().then(()=>fitDocs());SYNC.paint();")
 # 7. tanpa panel demo & foto demo
@@ -89,5 +87,7 @@ e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();cac
 for n in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.png']:
     if OUT != ROOT:  # ikon disimpan di akar repo
         shutil.copy(os.path.join(ROOT, n), os.path.join(OUT, n))
+if OUT != ROOT:
+    shutil.copytree(os.path.join(ROOT, 'wilayah'), os.path.join(OUT, 'wilayah'), dirs_exist_ok=True)
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')
 print('OK', OUT, len(s), ver)

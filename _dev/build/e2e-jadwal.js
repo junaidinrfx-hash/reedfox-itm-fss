@@ -1,0 +1,44 @@
+// Uji jadwal visit mendatang: bulan otomatis dari visit terakhir, geser bulan, Mulai Visit, tampil di teknisi.
+// Pakai seperti e2e.js (server tiruan mock.js di port 8099). SHOT=<folder> untuk tangkapan layar.
+const {chromium}=require('playwright');const assert=require('assert');const U='http://localhost:8099/';
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const errs=[];
+const docs=async()=>Object.values(JSON.parse(await (await fetch(U+'__state')).text()).docs);
+const until=async(f,m)=>{for(let i=0;i<60;i++){const s=await docs();if(f(s))return s;await new Promise(r=>setTimeout(r,250))}throw new Error('timeout: '+m)};
+const mk=async(w,h)=>{const p=await (await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2})).newPage();p.setDefaultTimeout(8000);await p.clock.install({time:new Date('2026-12-30T09:00:00+07:00')});p.on('pageerror',e=>errs.push(e.message));return p};
+const pin=async(p,x)=>{for(const d of x)await p.click(`[data-a=pin][data-v="${d}"]`);await p.waitForFunction(()=>__itm.S.role)};
+const shot=async(p,n)=>{if(process.env.SHOT){await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.evaluate(()=>document.querySelectorAll('.toast').forEach(e=>e.remove()));await p.waitForTimeout(400);await p.screenshot({path:process.env.SHOT+'/'+n+'.png'})}};
+const klik=(p,a,v)=>p.evaluate(([a,v])=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v;document.querySelector('#app').appendChild(x);x.click()},[a,v]);
+const A=await mk(1280,900),T=await mk(390,844);A.on('dialog',d=>d.accept());await A.goto(U);await pin(A,'8888');
+const proyek=async(c,s,o)=>{await A.click('[data-a=newproj]');await A.fill('[data-np=client]',c);await A.fill('[data-np=site]',s);await A.evaluate(()=>Object.assign(__itm.S.np,{prov:'31',kab:'Kota Administrasi Jakarta Selatan',jl:'Jl. Uji No. 1',kel:'Karet Kuningan',kec:'Setiabudi',kp:'12940'}));await A.click('[data-a=npnext]');await A.fill('[data-tm="np:0:n"]','Lead Uji');if(o.per)await A.selectOption('[data-np=per]',o.per);if(o.yr)await A.selectOption('[data-np=yr]',o.yr);if(o.last)await A.selectOption('[data-np=last]',o.last);if(o.prevd)await A.fill('[data-np=prevd]',o.prevd);if(o.start)await A.fill('[data-np=start]',o.start);if(o.cek)await o.cek();await A.click('[data-a=npnext]');await A.fill('[data-npa="0:n"]','Ruang Server');await A.click('[data-a=npnext]')};
+const baris=async()=>A.locator('.jadr').evaluateAll(L=>L.map(e=>[e.querySelector('.an').textContent,e.querySelectorAll('.am')[1].textContent,(e.querySelector('select')||{selectedOptions:[{textContent:'-'}]}).selectedOptions[0].textContent,e.querySelector('.chip').textContent,!!e.querySelector('[data-a=mulv]')]));
+// kontrak lama: Visit 2 dikerjakan di luar aplikasi
+await proyek('PT Klien Satu','Gedung Satu',{last:'2',prevd:'2026-11-10',cek:async()=>{assert.deepEqual(await A.locator('[data-ymr]').allInnerTexts(),['Sudah dikerjakan','Sudah dikerjakan','Februari 2027','Mei 2027']);await shot(A,'jad-proyek')}});
+let d=(await until(s=>s.length===1,'proyek'))[0];assert.equal(d.status,'sched');assert.equal(d.no,3);assert.equal(d.start,'');assert.deepEqual(d.prev,{no:2,d:'2026-11-10'});
+assert.deepEqual(await baris(),[['Gedung Satu','Visit 3 dari 4','Februari 2027','Scheduled',true],['Gedung Satu','Visit 4 dari 4','Mei 2027','Scheduled',false]]);
+// kontrak baru mulai hari ini: langsung In Progress, sisanya otomatis; akhir bulan & lewat tahun
+await proyek('PT Klien Dua','Gedung Dua',{start:'2026-12-30'});await until(s=>s.some(x=>x.client==='PT Klien Dua'&&x.status==='progress'),'baru');
+// kontrak baru mulai nanti, dan yang bulannya sudah lewat
+await proyek('PT Klien Tiga','Gedung Tiga',{per:'2',yr:'2',start:'2027-03-31'});await proyek('PT Klien Empat','Gedung Empat',{per:'2',last:'1',prevd:'2026-05-31'});
+assert.deepEqual(await baris(),[['Gedung Empat','Visit 2 dari 2','November 2026','Terlambat',true],['Gedung Satu','Visit 3 dari 4','Februari 2027','Scheduled',true],['Gedung Tiga','Visit 1 dari 4','Maret 2027','Scheduled',true],['Gedung Dua','Visit 2 dari 4','Maret 2027','Scheduled',false],['Gedung Satu','Visit 4 dari 4','Mei 2027','Scheduled',false],['Gedung Dua','Visit 3 dari 4','Juni 2027','Scheduled',false],['Gedung Tiga','Visit 2 dari 4','September 2027','Scheduled',false],['Gedung Dua','Visit 4 dari 4','September 2027','Scheduled',false],['Gedung Tiga','Visit 3 dari 4','Maret 2028','Scheduled',false],['Gedung Tiga','Visit 4 dari 4','September 2028','Scheduled',false]]);
+// geser bulan: hanya visit itu, tersimpan di server
+const sel=(s,n)=>A.locator('.jadr',{hasText:s}).filter({hasText:'Visit '+n+' dari'});
+await sel('Gedung Satu',4).locator('select').selectOption('2027-06');d=(await until(s=>s.some(x=>(x.jad||{})[4]),'geser')).find(x=>x.client==='PT Klien Satu');assert.deepEqual(d.jad,{4:'2027-06'});assert.equal((await baris()).find(x=>x[0]==='Gedung Satu')[2],'Februari 2027');
+await A.locator('main').evaluate(e=>e.scrollTop=0);await shot(A,'jad-admin');
+// Lihat Data: visit terjadwal terbuka di Review, belum bisa difinalkan
+await sel('Gedung Satu',3).locator('[data-a=review]').click();assert.match(await A.locator('#app').innerText(),/Visit belum dimulai/);assert.equal(await A.locator('[data-a=issue]').count(),0);await A.click('footer [data-a=mulv]');
+// teknisi: melihat jadwal, tidak bisa membuka atau mengubah
+await T.goto(U);await pin(T,'0000');await T.waitForFunction(()=>__itm.DB.visits.length===4);assert.match(await T.locator('#app').innerText(),/Jadwal Berikutnya/);await klik(T,'nav','jadwal');await T.waitForTimeout(200);let t=await T.locator('#app').innerText();assert.match(t,/Mendatang/);assert.match(t,/Gedung Satu/);assert.match(t,/Terlambat/);assert.equal(await T.locator('[data-jm],[data-a=mulv]').count(),0);assert(await T.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot(T,'jad-teknisi');
+// HP teknisi dengan data lama tidak menghapus geseran Admin
+await T.evaluate(async()=>{const v=__itm.DB.visits.find(x=>x.jad);delete v.jad;delete v.prev;__itm.SYNC.mark(v.id);await __itm.SYNC.flush()});d=(await docs()).find(x=>x.client==='PT Klien Satu');assert.deepEqual(d.jad,{4:'2027-06'});assert.equal(d.prev.no,2);await A.evaluate(()=>__itm.SYNC.pull());
+// Mulai Visit terjadwal
+await A.locator('[data-muld]').waitFor();assert.equal(await A.inputValue('[data-muld]'),'2026-12-30');await A.fill('[data-muld]','2027-02-03');await shot(A,'jad-mulai');await A.click('[data-a=mulok]');d=(await until(s=>s.some(x=>x.client==='PT Klien Satu'&&x.status==='progress'),'mulai')).find(x=>x.client==='PT Klien Satu');assert.equal(d.start,'2027-02-03');assert.equal((await docs()).length,4);
+// selesai Visit 3, lalu Mulai Visit 4 dari visit sebelumnya: data tabung ikut, kegiatan sesuai rencana
+await A.evaluate(()=>{const v=__itm.DB.visits.find(x=>x.client==='PT Klien Satu');v.areas[0].eq={A1:1,B1:2};v.areas[0].eqOk=true;v.areas[0].br={A1:{m:'Merek',pn:'PN'}};v.status='submitted';v.finish='2027-02-04';__itm.SYNC.mark(v.id);__itm.SYNC.flush()});await until(s=>s.some(x=>x.status==='submitted'),'submit');
+await klik(A,'snlist','sched');await A.waitForTimeout(200);assert.deepEqual((await baris()).filter(x=>x[0]==='Gedung Satu'),[['Gedung Satu','Visit 4 dari 4','Juni 2027','Scheduled',true]]);
+await sel('Gedung Satu',4).locator('[data-a=mulv]').click();await A.click('[data-a=mulok]');d=(await until(s=>s.length===5,'visit 4')).find(x=>x.client==='PT Klien Satu'&&x.no===4);assert.equal(d.status,'progress');assert.equal(d.of,4);assert.equal(d.start,'2026-12-30');assert.equal(d.puff,true);assert.equal(d.lead,'Lead Uji');assert.deepEqual(d.areas.map(a=>[a.name,a.eq.B1,a.br.A1.pn]),[['Ruang Server',2,'PN']]);assert.equal(d.jad,undefined);
+await klik(A,'snlist','sched');await A.waitForTimeout(200);
+// visit disembunyikan: jadwal lanjutannya ikut hilang di teknisi, tetap ada di Admin
+await A.evaluate(()=>{const v=__itm.DB.visits.find(x=>x.client==='PT Klien Dua');v.hid=1;__itm.SYNC.mark(v.id);__itm.SYNC.flush()});await until(s=>s.some(x=>x.hid),'hid');await T.evaluate(()=>__itm.SYNC.pull());await klik(T,'nav','jadwal');await T.waitForTimeout(200);assert.doesNotMatch(await T.locator('#app').innerText(),/Gedung Dua/);assert((await baris()).some(x=>x[0]==='Gedung Dua'));
+await klik(A,'go','ahome');await A.waitForTimeout(200);assert.match(await A.locator('#app').innerText(),/Jadwal Mendatang/);await shot(A,'jad-beranda');
+await A.setViewportSize({width:390,height:844});await klik(A,'snlist','sched');await A.waitForTimeout(300);assert(await A.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot(A,'jad-admin-hp');
+assert.deepEqual(errs,[]);console.log('Jadwal mendatang: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
