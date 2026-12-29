@@ -129,3 +129,6 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
 - **[BELUM DIKETAHUI]** File Apps Script yang tidak ada di repo: `Index.html` dan "Mesin Laporan PM.js" aplikasi lama.
 - **[BELUM DIKETAHUI]** Apakah GitHub Pages atau `.../exec?app=itm` yang menjadi alamat utama untuk pengguna.
 - **[BELUM DIKETAHUI]** Rencana fitur berikutnya dan prioritasnya.
+
+- Ringkasan Report menghitung semua item Visual Inspection termasuk E3 stamping tabung (disetujui 29 Des 2026).
+- Report otomatis dikecilkan di bawah 7,4 MB supaya bisa diunggah ke Xignature; hanya foto & scan di PDF, foto asli di Drive tetap utuh (disetujui 29 Des 2026).
