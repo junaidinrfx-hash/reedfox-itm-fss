@@ -113,6 +113,7 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
   - Nomor halaman hanya sampai Section 05; halaman Appendix tanpa nomor (kecuali bawaan PDF unggahan), nomornya tetap ada di Table of Contents.
   - Ringkasan Report menghitung semua item Visual Inspection termasuk E3 stamping tabung (disetujui 29 Des 2026).
   - Report otomatis dikecilkan di bawah 7,4 MB supaya bisa diunggah ke Xignature; hanya foto & scan di PDF, foto asli di Drive tetap utuh (disetujui 29 Des 2026).
+  - Watermark aplikasi di foto (tanggal, lokasi, ruangan) tetap untuk semua visit, kecuali visit yang ditandai `noWm` atas permintaan pemilik (30 Des 2026, satu visit yang fotonya sudah bercap Timemark).
   - Kepala area di Report hanya berisi "AREA n OF n", nama ruangan, dan Data Sistem; tanpa keterangan temuan, tabung, dan panel di kanan (permintaan pemilik 29 Des 2026).
   - Garis tepi semua tabel dan kartu Report seragam 0,45pt (#D3D9E3); header tabel tanpa garis tepi abu (permintaan pemilik 29 Des 2026).
   - Photo Documentation (disetujui pemilik 29 Des 2026): tinggi semua foto sama di semua halaman (5,79 cm, maksimal 3 baris per halaman); keterangan selalu 1 baris dan segaris dengan nomornya, memakai kalimat singkat `PCAP`; hasil ukur tebal di baris yang sama; foto butir Fail bertanda "FAIL" oranye.
