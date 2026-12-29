@@ -215,10 +215,10 @@ function a2Photo_(token, visitId, meta, dataUrl) {
 
 /** Lampiran Report (PDF) yang diunggah Admin, disimpan di subfolder "Lampiran Report" pada folder visit. */
 var A2_FILE_PART = 8 * 1024 * 1024, A2_FILE_MAX = 100 * 1024 * 1024;
-function a2FileDir_(visitId) {
+function a2FileDir_(visitId, nama) {
   var e = a2ReadIndex_()[visitId];
   if (!e || e.del) throw new Error('Visit belum tersimpan di server.');
-  return sub_(DriveApp.getFolderById(e.folder), 'Lampiran Report');
+  return sub_(DriveApp.getFolderById(e.folder), nama || 'Lampiran Report');
 }
 function a2FileName_(meta) {
   return safeName_(String((meta || {}).name || 'Lampiran').replace(/\.pdf$/i, '') + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMdd-HHmmss')) + '.pdf';
@@ -232,6 +232,12 @@ function a2FileAdd_(token, visitId, meta, dataUrl) {
 }
 /** Tujuan simpan: BAST ke folder arsip surat keluar, lampiran lain (atau bila arsip tidak terjangkau) ke folder visit. */
 function a2FileTo_(visitId, meta) {
+  // Report final yang sudah ditandatangani: di folder visit klien, terpisah dari lampiran
+  if ((meta || {}).kind === 'ttd') {
+    var d = a2FileDir_(visitId, 'Report Bertanda Tangan'), dasar = safeName_(String(meta.name || 'Report').replace(/\.pdf$/i, '')), nama = dasar + '.pdf';
+    for (var i = 2; d.getFilesByName(nama).hasNext(); i++) nama = dasar + ' (' + i + ').pdf';
+    return { dir: d, name: nama, arsip: '' };
+  }
   var dir = a2FileDir_(visitId);
   if ((meta || {}).kind === 'bast') {
     try { return a2BastDir_(meta, visitId); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
