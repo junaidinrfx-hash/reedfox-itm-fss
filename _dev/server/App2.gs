@@ -242,7 +242,7 @@ function a2FileTo_(visitId, meta) {
     try { return a2BastDir_(meta, visitId); } catch (x) { console.warn('Arsip BAST: ' + (x && x.message)); }
   }
   // dipakai di semua visit: disimpan sekali di folder klien, tidak ikut terhapus bila satu visit dihapus
-  if (['mop', 'cal', 'sld'].indexOf((meta || {}).kind) >= 0) {
+  if (['spk', 'mop', 'cal', 'sld'].indexOf((meta || {}).kind) >= 0) {
     var induk = DriveApp.getFolderById(a2ReadIndex_()[visitId].folder).getParents();
     if (induk.hasNext()) dir = sub_(induk.next(), 'Dokumen Proyek');
   }

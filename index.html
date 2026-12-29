@@ -1223,8 +1223,8 @@ function cylTo(a,c,all){const v=visitOf(a);if(c.to==='all'||(v&&v.areas.length>1
 function cylFrom(a){const v=visitOf(a);return (v?v.areas:[]).filter(b=>b!==a&&cylMulti(b)).map(b=>({b,l:cylList(b).map((x,n)=>({...x,n})).filter(({c})=>c.to==='all'||(c.to||[]).includes(a.id))})).filter(x=>x.l.length)}
 // visit baru: data aset (equipment, data sistem, tabung) disalin dari visit terakhir klien & lokasi yang sama, dicocokkan dari nama ruangan
 const nrm=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase();
-// lampiran yang sama di setiap visit (MOP, sertifikat kalibrasi, Single Line Diagram): visit baru menunjuk file yang sama, tanpa salinan di Drive
-const LTETAP=['mop','cal','sld'];
+// lampiran yang sama di setiap visit (SPK, MOP, sertifikat kalibrasi, Single Line Diagram): visit baru menunjuk file yang sama, tanpa salinan di Drive
+const LTETAP=['spk','mop','cal','sld'];
 function carryAreas(nv,only){const cp=x=>x==null?x:JSON.parse(JSON.stringify(x)),old=DB.visits.filter(x=>x!==nv&&nrm(x.client)===nrm(nv.client)&&nrm(x.site)===nrm(nv.site)).sort((x,y)=>String(y.start).localeCompare(String(x.start)));let n=0;
 if(!only)LTETAP.forEach(k=>{const v=old.find(x=>lampOf(x,k).length);if(v)(nv.lamp=nv.lamp||{})[k]=lampOf(v,k).map(x=>({...x,dr:x.dr||v.no}))});
 (only||nv.areas).map(a=>{for(const v of old){const o=v.areas.find(x=>nrm(x.name)===nrm(a.name)&&x.eq&&x.eqOk);if(o)return {a,o,v}}return null}).filter(Boolean).forEach(({a,o,v})=>{n++;
