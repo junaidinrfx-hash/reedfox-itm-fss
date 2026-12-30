@@ -166,8 +166,8 @@ function a2Push_(token, doc, baseRev) {
     doc._upd = Date.now();
     doc._by = role;
     DriveApp.getFileById(e.file).setContent(JSON.stringify(doc));
-    // visit terjadwal yang baru dimulai: nama folder dapat bulan mulainya
-    if (cur && cur.status === 'sched' && doc.status !== 'sched') try { DriveApp.getFolderById(e.folder).setName(a2VisitNama_(doc)); } catch (x) { }
+    // visit terjadwal yang baru dimulai, atau PM lama yang tanggalnya diubah: nama folder ikut bulannya
+    if (cur && ((cur.status === 'sched' && doc.status !== 'sched') || (doc.lama && cur.start !== doc.start))) try { DriveApp.getFolderById(e.folder).setName(a2VisitNama_(doc)); } catch (x) { }
     e.rev = doc._rev; e.upd = doc._upd;
     a2WriteIndex_(ix);
     try { a2SheetRow_(doc, e); } catch (x) { }
@@ -189,7 +189,7 @@ function a2Rekap_() {
 function a2SheetRow_(doc, e) {
   var ss = a2Rekap_(), sh = ss.getSheetByName('ITM Visit');
   if (!sh) { sh = ss.insertSheet('ITM Visit'); sh.getRange(1, 1, 1, A2_HEAD.length).setValues([A2_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  var st = { sched: 'Scheduled', progress: 'In Progress', submitted: 'Submitted', queue: 'CFSE Sign Queue', issued: 'Report Issued' }[doc.status === 'issued' && !((doc.lamp || {}).ttd || []).length ? 'queue' : doc.status] || (doc.status || '');
+  var st = { sched: 'Scheduled', progress: 'In Progress', submitted: 'Submitted', queue: 'CFSE Sign Queue', issued: 'Report Issued', lama: 'Selesai, Report belum diunggah' }[doc.status === 'issued' && !((doc.lamp || {}).ttd || []).length ? (doc.lama ? 'lama' : 'queue') : doc.status] || (doc.status || '');
   if (e.del) st = 'Dihapus';
   var line = [doc.id, doc.client || '', doc.site || '', 'Visit ' + (doc.no || 1) + ' dari ' + (doc.of || 1), doc.start || '', doc.finish || '', st, doc.lead || '',
     (doc.areas || []).map(function (a) { return a.name; }).join(', '), Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), doc._by || '', String(doc._rev || ''), 'https://drive.google.com/drive/folders/' + e.folder]
