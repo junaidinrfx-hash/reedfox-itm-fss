@@ -1,6 +1,6 @@
 # Status Pengembangan ReedFOX ITM FSS
 
-Terakhir diperbarui: 29 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
+Terakhir diperbarui: 30 Des 2026. Aturan dan struktur tetap ada di `Pedoman_Aplikasi.md`.
 
 ## Repo & branch
 
@@ -65,6 +65,13 @@ Keterangan: **Berfungsi** = lulus uji otomatis e2e dengan server tiruan. **Belum
 - Uji e2e belum mencakup AI, tanda tangan, submit, terbit laporan.
 
 ## Perubahan terakhir
+
+- **30 Des 2026, tabung pilot N2 dicek tekanannya, tidak ditimbang** (disetujui pemilik 19:29 WIB; branch `claude/project-thread-gm7te5`, **BELUM live**, menunggu "Bungkus"; untuk bagian ini cukup ITM.html, tetapi perubahan "PM di luar aplikasi" di bawah juga perlu App2.gs):
+  - Daftar Tabung: tiap pilot dipilih "Isi pilot" N2 atau CO2 (`a.cyls.p[i].g`), terbawa ke visit berikutnya. Di visit berjalan yang pilotnya belum dipilih, Final Check memintanya; selama belum dipilih pilot masih ditimbang seperti sebelumnya.
+  - Pilot N2 dilewati di Cylinder Weighing (`wgh(a)`), data lamanya tidak dihapus. Gantinya item Measurement "Periksa Pressure Gauge Pilot Cylinder" (`V:E14`, angka bar `r.pb.P1..` + foto per pilot, wajib). Pilot CO2 tetap ditimbang.
+  - Stamping (V:E3) ikut mencatat tahun produksi, hydrotest, dan foto pilot (slot `P1..`), **tidak wajib** (pilihan Claude: stamping tabung kecil sering tidak terbaca). Bila diisi dan sudah lewat 5 tahun, otomatis Fail seperti tabung agent.
+  - Form Checklist & Report: baris E14, TYPE "Pilot N2"/"Pilot CO2", keterangan foto "Pressure Gauge Pilot". Jumlah tabung di ringkasan Report tetap tabung agent saja. Visit lama yang sudah dikirim tidak berubah.
+  - Uji: `_dev/build/e2e-pilot.js` baru; semua e2e lolos. Belum dicoba di HP atau data asli.
 - 30 Des 2026 19:10 WIB (`claude/project-thread-gm7te5`, **BELUM live**, menunggu izin pemilik; saat live WAJIB App2.gs + ITM.html + `main`): Proyek Baru lebih mudah dan PM lama ikut tercatat (disetujui pemilik 19:03 WIB).
   - Isian "Visit terakhir yang sudah dikerjakan" diganti "Visit yang mau diisi sekarang" + tanggalnya. Tanggal belum tiba: masuk Jadwal dulu.
   - PM di luar aplikasi: data visit sendiri dengan `v.lama=1` (status issued, tanpa ruangan), cukup tanggal + PDF Report + PDF BAST. Dicatat di Proyek Baru atau di kartu PM Sebelumnya (Review > Ringkasan) untuk proyek yang sudah ada. Tampil di Jadwal > Selesai, dan di Report Issued setelah Report diunggah. BAST lama disimpan di folder visit, tidak masuk arsip Surat Keluar dan tidak memakai nomor baru. Catatan yang salah bisa dihapus (folder ke Sampah Drive).
