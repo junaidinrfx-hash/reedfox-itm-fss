@@ -10,7 +10,7 @@ const shot=async(p,n)=>{if(process.env.SHOT){await p.evaluate(()=>document.activ
 const plus=async(p,k,n)=>{for(let i=0;i<n;i++)await p.click(`[data-a=eqi][data-k=${k}]`)};
 const teks=p=>p.locator('main').last().innerText();
 const A=await mk(1190,900),T=await mk(390,844);await A.goto(U);await pin(A,'8888');
-await A.click('[data-a=newproj]');await A.fill('[data-np=client]','PT Contoh');await A.fill('[data-np=site]','Gedung Uji');await A.evaluate(()=>Object.assign(__itm.S.np,{prov:'31',kab:'Kota Administrasi Jakarta Selatan',jl:'Jl. Uji No. 1',kel:'Karet Kuningan',kec:'Setiabudi',kp:'12940'}));await A.selectOption('[data-np=no]',{index:0}).catch(()=>{});await A.click('[data-a=npnext]');await A.fill('[data-tm="np:0:n"]','Lead Uji');await A.click('[data-a=npnext]');
+await A.click('[data-a=newproj]');await A.fill('[data-np=client]','PT CONTOH');await A.fill('[data-np=site]','Gedung Uji');await A.evaluate(()=>Object.assign(__itm.S.np,{prov:'31',kab:'Kota Administrasi Jakarta Selatan',jl:'Jl. Uji No. 1',kel:'Karet Kuningan',kec:'Setiabudi',kp:'12940'}));await A.selectOption('[data-np=no]',{index:0}).catch(()=>{});await A.click('[data-a=npnext]');await A.fill('[data-tm="np:0:n"]','Lead Uji');await A.click('[data-a=npnext]');
 await A.fill('[data-npa="0:n"]','Ruang Server');await A.click('[data-a=npadd]').catch(()=>{});if(await A.locator('[data-npa="1:n"]').count())await A.fill('[data-npa="1:n"]','Ruang Utilitas');await A.click('[data-a=npnext]');
 let d=await until(s=>s.areas.length>0,'proyek');const dua=d.areas.length>1;
 // tab Equipment: ruangan kosong punya tombol isi, tanpa tabel kosong
