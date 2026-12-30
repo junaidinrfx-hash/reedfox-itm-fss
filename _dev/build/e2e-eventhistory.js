@@ -25,7 +25,7 @@ for(const x of ['Conventional','Conventional Systems']){await jenis(x);await buk
 // foto lamanya juga tidak tampil di tab Foto Admin
 await T.evaluate(()=>{const v=__itm.DB.visits[0];v.status='submitted';__itm.SYNC.mark(v.id);__itm.SYNC.flush()});await until(s=>s.status==='submitted','submitted');await A.waitForFunction(()=>__itm.DB.visits[0].status==='submitted',null,{timeout:40000});
 await act(A,'review',{id:await A.evaluate(()=>__itm.DB.visits[0].id)});await A.click('[data-a=tab][data-v=photo]');const lab=()=>A.evaluate(()=>__itm.S.phl.map(x=>x.t).join());assert(!/R3|Event History/.test(await lab()),await lab());
-// jenis dikoreksi jadi Addressable: isian lama kembali; laporan yang sudah terbit tidak berubah
+// jenis dikoreksi jadi Addressable: isian lama kembali; Conventional tetap tanpa item ini setelah Report difinalkan
 const aj=x=>A.evaluate(x=>{Object.assign(__itm.DB.visits[0],x.v||{});__itm.DB.visits[0].areas[0].sys.pnl=x.p;go('review',{tab:'photo'})},x);
-await aj({p:'Addressable Systems'});assert.match(await lab(),/Unduh Panel Event History/);await aj({p:'Conventional Systems',v:{status:'issued'}});assert.equal(await form(A),true,'terbit tetap');
+await aj({p:'Addressable Systems'});assert.match(await lab(),/Unduh Panel Event History/);await aj({p:'Conventional Systems',v:{status:'issued'}});assert.equal(await form(A),false,'terbit');assert(!/Event History/.test(await lab()));
 assert.deepEqual(errs,[]);console.log('Panel Event History: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
