@@ -29,6 +29,10 @@ await T.evaluate(async()=>{const v=__itm.DB.visits.find(x=>x.hid);delete v.hid;_
 await A.evaluate(()=>__itm.SYNC.pull());
 // tampilkan lagi: teknisi wajib mencocokkan equipment
 await buka();await A.click('[data-a=vhid][data-v=""]');d=await until(s=>!s.hid,'tampil');assert.equal(d.areas[0].eqOk,false);await A.click('[data-a=vhid][data-v="1"]');await until(s=>s.hid&&s.areas[0].eqOk,'sembunyi lagi');
+// Daftar Hadir Klien: Admin menambah, mengubah, menghapus peserta; urutan tim ReedFOX yang berubah tidak menukar isian; teknisi tidak terdampak
+await A.click('[data-a=akadd]');await A.keyboard.type('budi contoh');await A.fill('[data-ak="0:j"]','building manager');await A.click('[data-a=akadd]');await A.fill('[data-ak="1:n"]','Sari Contoh');await A.click('[data-a=akadd]');await A.fill('[data-ak="2:n"]','Salah Isi');await A.locator('[data-a=akdel]').nth(2).click();
+await A.click('[data-a=tmadd]');await A.locator('[data-tm$=":n"]').last().fill('Teknisi Tambahan');await A.fill('[data-ak="1:j"]','Engineering');await shot(A,'hadir-klien');if(process.env.SHOT)await A.locator('[data-attkl]').screenshot({path:process.env.SHOT+'/hadir-kartu.png'});
+d=await until(s=>(s.att||[]).some(a=>a.j==='Engineering'),'hadir klien');assert.deepEqual(d.att.filter(a=>!/ReedFOX$/.test(a.j)).map(a=>[a.n,a.j]),[['Budi Contoh','Building Manager'],['Sari Contoh','Engineering']]);assert(d.att.some(a=>a.n==='Teknisi Tambahan'&&/ReedFOX$/.test(a.j)));
 // Admin bisa mengisi, menyelesaikan, membuka lagi, dan menerbitkan
 await A.click('[data-a=opena]');await A.waitForFunction(()=>__itm.S.view==='area');await buka();tanya=[];
 await A.click('[data-a=hiddone]');assert.match(tanya[0],/belum lengkap/);d=await until(s=>s.status==='submitted','selesai');assert.equal(d.finish,'2026-12-27');
