@@ -15,13 +15,13 @@ const shot=async(n,sel)=>{if(process.env.SHOT){await T.waitForTimeout(3200);awai
 await ar(`(a,v)=>{v.weighing=true;Object.assign(a,{eq:{A1:1,B1:3},eqOk:true,agent:'IG-541',cyls:{a:[{sn:'A001'},{sn:'A002'},{sn:'A003'}],p:[]}});ensureWeigh(a);Object.assign(__itm.S,{vid:v.id,aid:a.id})}`);
 // acuan koreksi suhu: dekat dengan tabel pabrikan (200 bar @15 -> 235 @50, 300 -> 366), tetap di suhu acuannya sendiri
 const acu=(P,t0,T,g='IG-541')=>T_(P,t0,T,g),T_=(P,t0,X,g)=>ar(`()=>gAcu({agent:'${g}',lw:{pb:'${P}',pt:'${t0}'}},${X})`);
-for(const[p,t0,x,h,tol]of [[200,15,50,235,4],[300,15,50,366,4],[200,15,15,200,.01],[200,21,21,200,.01]]){const g=await acu(p,t0,x);assert(Math.abs(g-h)<=tol,p+'@'+x+' '+g)}
-for(const[g,P,t0,X,h]of [['IG-100',200,15,30,214.9],['IG-01',200,15,30,216.2],['IG-55',300,15,30,325.4],['IG-541',150,15,30,161.5],['IG-541',300,15,0,272.5],['IG-541',200,21,30,209.5]]){const y=await acu(P,t0,X,g);assert(Math.abs(y-h)/h<.005,g+' '+y+' vs '+h)}
+for(const[p,t0,x,h,tol]of [[200,15,50,235,4],[300,15,50,366,4],[200,15,15,200,.01],[200,21,15,200,.01]]){const g=await acu(p,t0,x);assert(Math.abs(g-h)<=tol,p+'@'+x+' '+g)}
+for(const[g,P,t0,X,h]of [['IG-100',200,15,30,214.9],['IG-01',200,15,30,216.2],['IG-55',300,15,30,325.4],['IG-541',150,15,30,161.5],['IG-541',300,15,0,272.5],['IG-541',200,21,30,216.6]]){const y=await acu(P,t0,X,g);assert(Math.abs(y-h)/h<.005,g+' '+y+' vs '+h)}
 const kur=k=>ar(`a=>{const m=itemMissing(a,'V',{k:'${k}',m:${k==='E4'?"{u:'bar'}":'null'}});return [m.includes('nilai'),m.pm||0]}`),st4=()=>ar("a=>{const r=a.res['V:E4']||{};return [r.s||'',!!r.auto,r.rm||'',r.v||'']}");
-// label: tekanan & suhu acuan wajib, berat opsional
+// label: tekanan wajib (suhu acuan selalu 15 C), berat opsional
 await act(T,'opens',{k:'V',s:'G2'});await T.waitForSelector('#it-E10');await T.click('[data-a=st][data-key="V:E10"][data-v=ok]');assert.deepEqual(await kur('E10'),[true,1]);
 const isi=async(q,x)=>{await T.fill(q,x);await T.locator(q).blur();await T.waitForTimeout(120)};
-await isi('[data-lp=pb]','200');assert.deepEqual(await kur('E10'),[true,1]);await isi('[data-lp=pt]','15');assert.deepEqual(await kur('E10'),[false,1]);assert.match(await T.locator('#it-E10').innerText(),/opsional/);await shot('inert-label','#it-E10');
+await isi('[data-lp=pb]','200');assert.deepEqual(await kur('E10'),[false,1]);assert.equal(await T.locator('[data-lp]').count(),1);assert.match(await T.locator('#it-E10').innerText(),/opsional/);await shot('inert-label','#it-E10');
 // gauge per tabung + foto per tabung
 await act(T,'opens',{k:'V',s:'G3'});await T.waitForSelector('#it-E4');await T.click('[data-a=st][data-key="V:E4"][data-v=ok]');assert.equal(await T.locator('#it-E4 [data-gb]').count(),3);assert.equal(await T.locator('#it-E4 [data-val]').count(),0);assert.deepEqual(await kur('E4'),[true,3]);
 await isi('[data-gb=L1]','210');await isi('[data-gb=L2]','212,5');await isi('[data-gb=L3]','190');assert.deepEqual(await kur('E4'),[false,3]);assert.match(await T.locator('#it-E4').innerText(),/Isi suhu ruangan/);assert.deepEqual(await st4(),['ok',false,'','190 – 212,5']);
@@ -38,7 +38,7 @@ const jpg=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 for(const x of ['L1','L2','L3'])await foto('E4',x);assert.deepEqual(await kur('E4'),[false,0]);
 // Cylinder Weighing tetap muncul
 assert.deepEqual(await ar('(a,v)=>[areaSteps(a).includes("W"),wgh(a).length]'),[true,3]);
-await ar("a=>a.weigh.forEach((w,i)=>w.now=['118','117,5','118'][i].replace(',','.'))");const R=await ar(`(a,v)=>{const e=engData(v).enclosures[0],d=document.createElement('div');d.innerHTML=[].concat(docForm(v)).map(x=>typeof x==='string'?x:JSON.stringify(x)).join('');const t=d.textContent;return {m:e.weighing.method,w:e.weighing.rows.length,g:JSON.stringify(e.visual.E4),lp:t.includes('LABEL PRESSURE (BAR)')&&t.includes('CURRENT PRESSURE (BAR)'),lb:t.includes('200 bar @ 15 °C'),cap:e.photos.filter(p=>/Gauge|Label/.test(JSON.stringify(p))).length}}`);
+await ar("a=>a.weigh.forEach((w,i)=>w.now=['118','117,5','118'][i].replace(',','.'))");const R=await ar(`(a,v)=>{const e=engData(v).enclosures[0],d=document.createElement('div');d.innerHTML=[].concat(docForm(v)).map(x=>typeof x==='string'?x:JSON.stringify(x)).join('');const t=d.textContent;return {m:e.weighing.method,w:e.weighing.rows.length,g:JSON.stringify(e.visual.E4),lp:t.includes('LABEL PRESSURE (BAR)')&&t.includes('CURRENT PRESSURE (BAR)'),lb:t.includes('200 bar')&&!t.includes('200 bar @'),cap:e.photos.filter(p=>/Gauge|Label/.test(JSON.stringify(p))).length}}`);
 console.log(JSON.stringify(R));assert.equal(R.m,'weight');assert.equal(R.w,3);assert(R.lp&&R.lb);assert.match(R.g,/205 – 212,5/);
 // stamping: satu isian + satu foto untuk semua tabung agent (inert & CO2)
 await act(T,'opens',{k:'V',s:'G3'});await T.waitForSelector('#it-E3');await T.click('[data-a=st][data-key="V:E3"][data-v=ok]');assert.equal(await T.locator('#it-E3 [data-cyl=mfg]').count(),1);assert.match(await T.locator('#it-E3').innerText(),/Semua tabung \(3\)/);assert.deepEqual(await kur('E3'),[true,1]);
@@ -52,5 +52,5 @@ assert.deepEqual(await ar("a=>{const g=JSON.stringify(a.cyls);a.cyls.a[1]={sn:'A
 // visit lama (sudah dikirim, satu angka per ruangan) tidak berubah; ruangan clean agent & CO2 tetap satu isian
 assert.deepEqual(await ar(`(a,v)=>{const o=JSON.stringify(a.res['V:E4']);a.res['V:E4']={s:'ok',v:'200',ph:['x']};v.status='submitted';const x=[gTb(a),gSync(a)];v.status='progress';const y=['FM-200','CO2'].map(g=>{a.agent=g;return gTb(a)});a.agent='IG-541';a.res['V:E4']=JSON.parse(o);return [x,y]}`),[[false,false],[false,false]]);
 // visit berikutnya: acuan label terbawa, tekanan dibaca ulang
-assert.deepEqual(await ar(`(a,v)=>{const n={id:'x2',client:v.client,site:v.site,start:'2027-06-01',status:'progress',areas:[{id:'x2a',name:a.name,agent:'IG-541',eq:null,res:{},weigh:[],extra:[],br:{}}]};__itm.DB.visits.push(n);carryAreas(n);const b=n.areas[0],o=[b.lw&&b.lw.pb,b.lw&&b.lw.pt,!!b.res['V:E4']];__itm.DB.visits.pop();return o}`),['200','15',false]);
+assert.deepEqual(await ar(`(a,v)=>{const n={id:'x2',client:v.client,site:v.site,start:'2027-06-01',status:'progress',areas:[{id:'x2a',name:a.name,agent:'IG-541',eq:null,res:{},weigh:[],extra:[],br:{}}]};__itm.DB.visits.push(n);carryAreas(n);const b=n.areas[0],o=[b.lw&&b.lw.pb,!!b.res['V:E4']];__itm.DB.visits.pop();return o}`),['200',false]);
 assert.deepEqual(errs,[]);console.log('Inert gas: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
