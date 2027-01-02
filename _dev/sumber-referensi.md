@@ -6,6 +6,7 @@ Sistem CO2 memakai NFPA 12 sebagai pengganti NFPA 2001. NFPA 72 dan NFPA 12 ditu
 | Temuan | Kode di engine | Sumber |
 |---|---|---|
 | Hydrotest, tebal dinding tabung | HYDRO, HYSOON, V:E6 | Permenaker 37/2016 Pasal 75 & Lampiran Tabel 2; NFPA 2001 Container Test (CO2: NFPA 12, 4.6.5.2) |
+| Hydrotest inert gas khusus BRI (interval 10 tahun) | HYDRO, HYSOON, V:E6 | NFPA 2001 Container Test saja; Permenaker 37/2016 tidak dikutip karena batasnya 5 tahun |
 | Tekanan turun, agent susut, bocor | V:E4, V:E5, WEIGH | NFPA 2001 Inspection and Tests (CO2: NFPA 12, 4.8.3.5) |
 | Fisik tabung | V:E2 | NFPA 2001 Container Test (CO2: NFPA 12, 4.6.5.2) |
 | Label tabung | V:E10 | NFPA 2001 Agent Storage Containers (CO2: belum ketemu, kosong) |
