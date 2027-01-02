@@ -129,6 +129,7 @@ Diambil dari riwayat commit yang sudah ada di `main` dan PR #1:
   - Photo Documentation (disetujui pemilik 29 Des 2026): tinggi semua foto sama di semua halaman (5,79 cm, maksimal 3 baris per halaman); keterangan selalu 1 baris dan segaris dengan nomornya, memakai kalimat singkat `PCAP`; hasil ukur tebal di baris yang sama; foto butir Fail bertanda "FAIL" oranye.
   - Pengesahan 2 TTD: CHECKED BY ReedFOX (kiri), APPROVED BY klien (kanan); khusus BRI klien di kiri. Tanpa tanggal. Nama & jabatan APPROVED BY opsional, diisi manual oleh Admin, bawaan kosong (pemilik 26 Des 2026), karena penanda tangan Report bisa beda dari perwakilan klien di Form Checklist. Catatan tanda tangan elektronik hanya bila Jenis Tanda Tangan = Digital (bawaan Basah).
   - Tekanan uji ditampilkan dalam Psi (3 bar = 40 Psi), teknisi tetap mengisi bar. Attendance List tanpa TTD/paraf. Kolom NO, NAME, POSITION, COMPANY, isi rata tengah, tanpa kelompok per perusahaan (pemilik 26 Des 2026).
+  - Detector Response Time (pemilik 2 Jan 2027): Pass/Fail dan Remarks otomatis mengikuti detiknya, maksimal 10 detik = Pass.
   - Foto detektor: wajib satu per tipe yang terpasang (Smoke Photoelectric, Smoke Ionization, Heat, HSSD), bukan per unit.
   - Foto label tanggal produksi baterai (A7) wajib untuk Pass maupun Fail. Jam di foto mengikuti jam pengambilan (EXIF), bukan jam unggah.
 - Admin mengisi Nomor Kontrak/PO per visit (kartu "Data Proyek" di Review).
