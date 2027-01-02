@@ -22,6 +22,7 @@ const API={
  bastSimpan(t,vid,m,data){return G.simpan(t,vid,m,data)},
  login(pin){if(pin==='8888')return{token:tok('admin'),role:'admin',exp:Date.now()+864e5};if(pin==='0000')return{token:tok('teknisi'),role:'teknisi',exp:Date.now()+864e5};throw new Error('PIN salah. Periksa lagi PIN dari Admin.')},
  pull(t,since){const role=auth(t);const docs=Object.keys(st.ix).filter(id=>!st.ix[id].del&&st.ix[id].upd>(+since||0)).map(id=>JSON.parse(st.docs[id]));return{role,at:Date.now(),docs,ids:Object.keys(st.ix).filter(id=>!st.ix[id].del),people:st.people}},
+ remove(t,id){auth(t,'admin');if(st.ix[id]){st.ix[id].del=true;st.ix[id].upd=Date.now()}return{ok:true}},
  push(t,doc,base){const role=auth(t);let e=st.ix[doc.id];if(!e){if(role!=='admin')throw new Error('Visit ini belum dibuat Admin di server.');e=st.ix[doc.id]={rev:0}}
   const old=st.docs[doc.id]?JSON.parse(st.docs[doc.id]):null,conflict=!!(old&&old._rev&&base!=null&&+base!==+old._rev);if(conflict)keepNewer(old,doc);
   if(role!=='admin'&&st.docs[doc.id]){const cur=JSON.parse(st.docs[doc.id]);['lamp','formSrc','esign','repDate', 'aprN', 'aprJ','hid', 'bastNo', 'bastTgl', 'bastPub', 'bastN', 'bastJ', 'bastAl', 'bastArs', 'jad', 'prev'].forEach(f=>{if(cur[f]!==undefined)doc[f]=cur[f];else delete doc[f]})}

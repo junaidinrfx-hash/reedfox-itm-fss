@@ -44,7 +44,7 @@ const LAMP=(()=>{const KECIL=8*1024*1024;
   const ulang=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=3||e.auth)throw e;await new Promise(r=>setTimeout(r,1000*(i+1)))}};
   const simpan=async(ref,u)=>{try{await PH.setBlob(ref,new Blob([u],{type:'application/pdf'}))}catch(e){}};
   async function put(v,k,n,u,pct,info={}){if(!navigator.onLine)throw new Error('Unggah lampiran perlu koneksi internet.');if(v._rev==null)await SYNC.flush();
-    const m={kind:k,name:n};if(k==='bast'){m.tgl=bastTglS(v);if(bastNum(v))m.nama=bastFile(v)}
+    const m={kind:k,name:n};if(v.lama&&k==='bast')m.kind='lama';else if(k==='bast'){m.tgl=bastTglS(v);if(bastNum(v))m.nama=bastFile(v)}
     let id;if(u.length<=KECIL){const r=await api('fileAdd',[AUTH.token(),v.id,m,'data:application/pdf;base64,'+b64enc(u)]);id=r.id;info.ars=r.arsip}
     else{const s=await api('fileStart',[AUTH.token(),v.id,{...m,size:u.length}]);info.ars=s.arsip;let at=0,macet=0;pct(0);
       while(at<u.length){const r=await ulang(()=>api('filePart',[AUTH.token(),s.qid,at,b64enc(u.subarray(at,at+s.part))]));if(!r.done&&r.next<=at&&++macet>3)throw new Error('File gagal diunggah. Coba lagi.');at=r.done?u.length:r.next;pct(Math.round(at/u.length*100))}

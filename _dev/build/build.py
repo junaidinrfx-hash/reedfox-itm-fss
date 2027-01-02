@@ -40,6 +40,7 @@ R("const lampPut=async(v,k,n,u,pct)=>'data:application/pdf;base64,'+b64enc(u);",
 R("const bastReg=async v=>bastNum(v);", "const bastReg=BASTNO;")
 R("const bastSimpan=async(v,u)=>'';", "const bastSimpan=BASTSIMPAN;")
 R("const lampGet=async ref=>b64dec(ref.split(',')[1]);", "const lampGet=LAMP.get;")
+R("const visHapus=async v=>{};", "const visHapus=v=>api('remove',[AUTH.token(),v.id]);")
 # 5. simpan → antre kirim ke server
 R("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori browser penuh, foto terakhir tidak tersimpan.')}};",
   "const rawSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Memori perangkat penuh, data terakhir tidak tersimpan.')}};const save=()=>{rawSave();SYNC.touch()};")
@@ -49,7 +50,7 @@ R("app.innerHTML=(VIEWS[S.view]||VIEWS.home)()+(S.sheet?sheet():'');fitDocs();",
 R("demoBox.checked=localStorage.getItem(DEMOK)!=='0';", "demoBox.checked=false;")
 k = s.find('</style>'); s = s[:k] + '#sidet,#side{display:none!important}\n#wrap{padding:0!important}#app,#app.wide{width:100%!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important}\n#app:not(.wide) main.hb,#app:not(.wide) header.apb{padding-left:max(16px,calc((100% - 1120px)/2))!important;padding-right:max(16px,calc((100% - 1120px)/2))!important}\n#app.wide main,#app.wide>header{padding-left:max(16px,calc((100% - 1280px)/2));padding-right:max(16px,calc((100% - 1280px)/2))}\n.g4{font-size:11px;color:#B8BDD6;margin-top:2px}.g4.on{color:#8FD3B0}\n.lgbusy{font-size:12px;color:var(--muted);margin-top:8px}\n' + s[k:]
 # 8. nama & status di header teknisi
-R("function techMe(){return 'Budiman Setiansah'}", "function techMe(){const a=DB.visits.find(x=>x.status==='progress')||DB.visits[0];return (a&&a.lead)||''}")
+R("function techMe(){return 'Budiman Setiansah'}", "function techMe(){const a=DB.visits.find(x=>x.status==='progress')||DB.visits.find(x=>x.lead);return (a&&a.lead)||''}")
 R('<div class="am" style="font-size:12px">Lead Technician · PT ReedFOX Ultimate Indonesia</div>', '<div class="am" style="font-size:12px">${techMe()?\'Lead Technician · \':\'\'}PT ReedFOX Ultimate Indonesia</div>')
 R('<span class="grow">Penyimpanan data</span><span class="am">Di perangkat${on?\'\':\' · offline\'}</span>', '<span class="grow">Sinkron data</span><span class="am" data-sync></span>')
 # 9. login: tanda sedang memeriksa
