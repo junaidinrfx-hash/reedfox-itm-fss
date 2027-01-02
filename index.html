@@ -1290,7 +1290,7 @@ if(r&&r.auto){Object.assign(r,{s:r.ok0?'ok':'',auto:false,rm:''});delete r.ok0;r
 const DTMAX=10,isDt=k=>/^F:T\d+$/.test(k);
 function dtSync(a,k){const r=(a.res||{})[k];if(!r||!lwNeed(a))return false;const t=pn(r.v),b0=JSON.stringify(r),sdr=(r.rm||'').trim()&&r.rm!==r.dtR&&!(r.dtR&&r.rm0===r.dtR&&r.rm===r.aiOut);/* hasil rapikan AI dari teks otomatis ikut diperbarui */
 if(isNaN(t)){if(!r.auto)return false;r.s='';r.auto=false;if(!sdr)r.rm='';delete r.dtR}
-else if(t>DTMAX){const x='Melebihi batas '+DTMAX+' detik';if(!sdr||r.s!=='bad')r.rm=x;r.dtR=x;r.s='bad';r.auto=true}
+else if(t>DTMAX){const x='Respons lebih dari '+DTMAX+' detik';if(!sdr||r.s!=='bad')r.rm=x;r.dtR=x;r.s='bad';r.auto=true}
 else{r.s='ok';r.auto=true;r.rm='';delete r.dtR}
 return JSON.stringify(r)!==b0}
 const dtAll=a=>Object.keys(a.res||{}).filter(isDt).map(k=>dtSync(a,k)).some(Boolean);

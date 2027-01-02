@@ -16,18 +16,18 @@ await ar(`(a,v)=>{v.rtest=true;Object.assign(a,{eq:{A1:1,A3:3},eqOk:true});Objec
 const r=n=>ar(`a=>{const r=a.res['F:T${n}']||{};return [r.s||'',!!r.auto,r.rm||'',r.v||'']}`),isi=async(n,x)=>{await T.fill(`[data-val="F:T${n}"]`,x);await T.locator(`[data-val="F:T${n}"]`).blur();await T.waitForTimeout(150)},st=async(n,v)=>{await T.click(`[data-a=st][data-key="F:T${n}"][data-v=${v}]`);await T.waitForTimeout(80)};
 await act(T,'opens',{k:'F',s:'T'});await T.waitForSelector('#it-T1');
 // angka menentukan status & Remarks
-await isi(1,'10,80');assert.deepEqual(await r(1),['bad',true,'Melebihi batas 10 detik','10.80']);assert.match(await T.locator('#it-T1').innerText(),/otomatis Fail/);assert.equal(await T.locator('#rm-T1').inputValue(),'Melebihi batas 10 detik');
+await isi(1,'10,80');assert.deepEqual(await r(1),['bad',true,'Respons lebih dari 10 detik','10.80']);assert.match(await T.locator('#it-T1').innerText(),/otomatis Fail/);assert.equal(await T.locator('#rm-T1').inputValue(),'Respons lebih dari 10 detik');
 await isi(2,'9,95');assert.deepEqual(await r(2),['ok',true,'','9.95']);await shot('detektor','main');
-await isi(3,'10');assert.equal((await r(3))[0],'ok');await isi(3,'10,01');assert.equal((await r(3))[0],'bad');await isi(3,'14');assert.equal((await r(3))[2],'Melebihi batas 10 detik');
+await isi(3,'10');assert.equal((await r(3))[0],'ok');await isi(3,'10,01');assert.equal((await r(3))[0],'bad');await isi(3,'14');assert.equal((await r(3))[2],'Respons lebih dari 10 detik');
 // tombol tidak bisa melawan angkanya
 await st(1,'ok');assert.equal((await r(1))[0],'bad');await st(2,'bad');assert.equal((await r(2))[0],'ok');
 // Remarks yang diketik sendiri tetap; hasil AI dari teks otomatis ikut angka baru
 await T.fill('#rm-T1','Detektor kotor');await T.locator('#rm-T1').blur();await isi(1,'12');assert.equal((await r(1))[2],'Detektor kotor');
-await ar("a=>{const r=a.res['F:T3'];r.rm0=r.rm;r.rm='Respons detektor lambat 14 detik';r.aiOut=r.rm}");await isi(3,'15');assert.equal((await r(3))[2],'Melebihi batas 10 detik');
+await ar("a=>{const r=a.res['F:T3'];r.rm0=r.rm;r.rm='Respons detektor lambat 14 detik';r.aiOut=r.rm}");await isi(3,'15');assert.equal((await r(3))[2],'Respons lebih dari 10 detik');
 await isi(1,'8');assert.deepEqual(await r(1),['ok',true,'','8']);
 // angka dikosongkan: status kosong lagi, N/A bisa dipilih
 await isi(2,'');assert.deepEqual(await r(2),['',false,'','']);await st(2,'na');assert.equal((await r(2))[0],'na');
 // data yang sudah terlanjur diisi (Fail tanpa Remarks) terisi saat bagian dibuka; visit yang sudah dikirim tidak berubah
-await ar("a=>{a.res['F:T1']={s:'bad',v:'10.80'}}");await act(T,'opens',{k:'F',s:'T'});await T.waitForTimeout(150);assert.equal((await r(1))[2],'Melebihi batas 10 detik');
+await ar("a=>{a.res['F:T1']={s:'bad',v:'10.80'}}");await act(T,'opens',{k:'F',s:'T'});await T.waitForTimeout(150);assert.equal((await r(1))[2],'Respons lebih dari 10 detik');
 assert.equal(await ar("(a,v)=>{a.res['F:T1']={s:'ok',v:'12'};v.status='submitted';const u=dtSync(a,'F:T1');v.status='progress';return [u,a.res['F:T1'].s].join()}"),'false,ok');
 assert.deepEqual(errs,[]);console.log('Detector response time: semua langkah OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
