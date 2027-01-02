@@ -31,8 +31,8 @@ assert(urut.includes('weigh')&&urut.includes('notes')&&urut.includes('sec:F:R'),
 await aksi('openR');const balik=[await di()];for(let i=0;i<30&&balik[balik.length-1]!=='equip';i++){await T.click('footer.f [data-a=prevsec]');balik.push(await di())}
 assert.deepEqual(balik,urut.slice(1).reverse(),'Kembali = kebalikan Lanjut');
 await aksi('notes');await T.click('header.h [data-a=go]');assert.equal(await di(),'area');
-// 5. Pass Semua bisa dibatalkan, isian yang sudah ada tidak ikut hilang
-await aksi('opens',{k:'V',s:'G3'});const n0=await T.locator('.pf .on').count();assert.equal(n0,1);await T.click('[data-a=allpass]');assert(await T.locator('.pf .on').count()>n0);await T.click('.toast [data-a=allpassx]');assert.equal(await T.locator('.pf .on').count(),n0);assert.equal((await ar()).res['V:A3'].s,'ok');
+// 5. Pass Semua tidak ada untuk teknisi, hanya Admin; bisa dibatalkan, isian yang sudah ada tidak ikut hilang
+await aksi('opens',{k:'V',s:'G3'});const n0=await T.locator('.pf .on').count();assert.equal(n0,1);assert.equal(await T.locator('[data-a=allpass]').count(),0);await aksi('allpass');assert.equal(await T.locator('.pf .on').count(),n0);if(process.env.SHOT)await T.screenshot({path:process.env.SHOT+'/tanpa-pass-semua.png'});const peran=r=>T.evaluate(r=>{__itm.S.role=r;__itm.S._keep=true;__itm.render()},r),r0=await T.evaluate(()=>__itm.S.role);await peran('admin');await T.click('[data-a=allpass]');assert(await T.locator('.pf .on').count()>n0);await T.click('.toast [data-a=allpassx]');assert.equal(await T.locator('.pf .on').count(),n0);assert.equal((await ar()).res['V:A3'].s,'ok');await peran(r0);
 // 6. "Belum diisi" membawa ke item pertama yang belum lengkap
 await T.evaluate(()=>{document.querySelector('main').scrollTop=9999});await T.click('.need[data-a=tofirst]').catch(async()=>{await aksi('tofirst')});await T.waitForSelector('.it.kilat');
 // 7. Final Check: tombol utama selalu mengarah ke yang kurang, Submit hanya muncul bila lengkap
